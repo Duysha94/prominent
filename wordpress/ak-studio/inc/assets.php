@@ -31,6 +31,11 @@ add_action(
 			)
 		);
 
+		/** The glass mark can be switched off: add_filter( 'ak_studio_glass', '__return_false' ). */
+		if ( apply_filters( 'ak_studio_glass', true ) ) {
+			wp_enqueue_script( 'ak-glass', get_theme_file_uri( 'assets/js/glass.js' ), array( 'ak-studio' ), $v, $vend );
+		}
+
 		wp_dequeue_style( 'classic-theme-styles' );
 	},
 	20

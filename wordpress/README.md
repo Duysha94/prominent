@@ -5,7 +5,7 @@ The site is two pieces that install like any theme and plugin. Every page, proje
 | Piece | What it is |
 |---|---|
 | `ak-brand-core/` → **AK Brand Core** plugin | What the site *knows and does*: the AK blocks (Hero reel, Page header, Moving band, Services list, Work, Facts, Event, Project brief form, Latest journal entries), the block styles, the project model behind `/work/`, the brief form and its inbox, search and sharing data (meta, Open Graph, JSON-LD), cookie consent, and the **launch content installer** with all copy, photographs, website screenshots and films. |
-| `ak-studio/` → **AK Studio** theme | How the site *looks and moves*: header with the AK logo, footer, the design of every block on the site and in the editor, starter patterns for new pages and projects, and the motion layer (GSAP, ScrollTrigger, Lenis — bundled, no CDN). |
+| `ak-studio/` → **AK Studio** theme | How the site *looks and moves*: header with the AK logo, footer, the design of every block on the site and in the editor, starter patterns for new pages and projects, and the motion layer (GSAP, ScrollTrigger, Lenis and the glass AK mark — bundled, no CDN). |
 
 Build the two ZIPs with `./build-zips.sh` (they land in `dist/`, which is not committed).
 
@@ -89,3 +89,12 @@ Still worth a look: the hero numbers (15+ years, 10 websites, 40+ runway seasons
 ## Legacy
 
 `ak-zeyna-child/` and `import/ak-content.xml` are the previous Zeyna-based build, kept for reference and for rolling back.
+
+## The glass mark
+
+Since AK Studio 3.0.0 the AK mark, cut from glass, travels down the page above the content and bends the films, photographs and headlines under it. It is one file, `ak-studio/assets/js/glass.js` (WebGL 2, no library, about 25 KB compressed). The page underneath stays ordinary HTML: it can be read, selected and clicked as before.
+
+- **Where it rests** is set in `plan()`: one short entry per section of the home page, found by the section's own class. Remove a section in the editor and its stop disappears; other pages have two stops, beside the title and in the footer.
+- **When it stays off:** visitors who ask for less motion, data-saver connections and browsers without WebGL 2 see the site without it. On slow devices it lowers its own resolution and, if that is not enough, switches itself off.
+- **To switch it off for everyone:** `add_filter( 'ak_studio_glass', '__return_false' );`
+- Pictures served from another domain (an image CDN) are shown as usual, but the glass cannot bend them unless they come from the site's own address.

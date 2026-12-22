@@ -143,11 +143,13 @@
 	/* ── Arrival (front page hero) ─────────────────────────────────── */
 	const hero = d.querySelector('[data-hero]');
 	const heroRise = hero ? gsap.utils.toArray('[data-rise]', hero) : [];
+	let arrival = null;
 	if (hero && !reduced) {
 		const tl = gsap.timeline({ delay: 0.15 });
 		tl.from('.kinetic__track', { yPercent: 118, duration: 1.4, ease: 'expo.out', stagger: 0.12 }, 0)
 			.to(heroRise, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08 }, 0.55)
 			.from('.hero__media', { scale: 1.12, opacity: 0, duration: 2.2, ease: 'expo.out' }, 0);
+		arrival = tl;
 		hero.querySelectorAll('[data-count]').forEach((el) => {
 			const end = Number(el.dataset.count);
 			const o = { v: 0 };
@@ -177,7 +179,7 @@
 		ST.batch(rise, {
 			start: 'top 92%',
 			once: true,
-			onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 1.05, ease: 'expo.out', stagger: 0.08, overwrite: true }),
+			onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 1.05, ease: 'expo.out', stagger: 0.08, overwrite: 'auto' }),
 		});
 		ST.batch(reveals, {
 			start: 'top 94%',
@@ -187,9 +189,11 @@
 		splits.forEach((el) => {
 			const words = split(el);
 			if (!words.length) return;
+			/* Each word rolls up over the edge of its line; the serif accent swings in from the side. */
 			gsap.from(words, {
-				yPercent: 112, duration: 1.15, ease: 'expo.out', stagger: 0.035,
-				scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+				yPercent: 118, rotationX: -80, transformOrigin: '50% 100% -0.35em', duration: 1.25, ease: 'expo.out', stagger: 0.045,
+				skewX: (_i, w) => (w.closest('em') ? -16 : 0), xPercent: (_i, w) => (w.closest('em') ? 34 : 0),
+				scrollTrigger: { trigger: el, start: 'top 88%', once: true },
 			});
 		});
 	}
@@ -197,11 +201,30 @@
 	/* ── Depth: hero and image parallax ────────────────────────────── */
 	if (ST && !reduced) {
 		if (hero) {
-			const span = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true };
-			gsap.to('.hero__media', { yPercent: 16, ease: 'none', scrollTrigger: span });
-			gsap.to('.kinetic__row:nth-child(2)', { xPercent: -6, ease: 'none', scrollTrigger: span });
-			gsap.to('.kinetic__row:nth-child(4)', { xPercent: 6, ease: 'none', scrollTrigger: span });
-			gsap.to('.hero__inner', { opacity: 0.25, y: -60, ease: 'none', scrollTrigger: { trigger: hero, start: '55% top', end: 'bottom top', scrub: true } });
+			/* The first screen holds while the headline parts and the mark flies past
+			   the reader; then the page slides up over the film, the band leading. */
+			const lines = gsap.utils.toArray('.kinetic__row', hero);
+			const band = hero.nextElementSibling;
+			const holds = band && band.matches('.band:not(.band--outline)');
+			const still = { immediateRender: false };
+			if (holds) root.classList.add('has-hold');
+			const k = holds ? (small() ? 0.38 : 0.46) : 1;
+			const go = gsap.timeline({
+				defaults: { ease: 'power1.in', duration: k },
+				scrollTrigger: {
+					id: 'ak-hero', trigger: hero, start: () => (hero.offsetHeight > innerHeight + 2 ? 'bottom bottom' : 'top top'),
+					...(holds ? { endTrigger: band, end: 'top top', pin: true, pinSpacing: false, anticipatePin: 1 } : { end: 'bottom top' }),
+					scrub: true, invalidateOnRefresh: true, refreshPriority: 2,
+					onUpdate: (s) => { if (arrival && s.progress > 0.01) { arrival.progress(1); arrival = null; } },
+				},
+			});
+			go.fromTo('.hero__media', { scale: 1 }, { scale: 1.3, duration: 1, ease: 'none', ...still }, 0)
+				.fromTo('.hero__scrim', { opacity: 1 }, { opacity: 0.5, ...still }, 0);
+			lines.forEach((l, i) => {
+				const side = i % 2 ? 1 : -1;
+				go.fromTo(l, { xPercent: 0, scale: 1, opacity: 1 }, { xPercent: i === 1 ? 0 : side * -46, scale: i === 1 ? 2.1 : 1, opacity: 0, transformOrigin: '50% 50%', ...still }, 0);
+			});
+			go.fromTo(['.hero__lede', '.hero .stats', '.hero__meta'], { opacity: 1, y: 0 }, { opacity: 0, y: -70, duration: k * 0.45, stagger: k * 0.05, ...still }, 0);
 		}
 		gsap.utils.toArray('[data-parallax]').forEach((el) => {
 			const amount = Number(el.dataset.parallax) || 10;
@@ -212,6 +235,52 @@
 				scrollTrigger: { trigger: box, start: atTop ? 'top top' : 'top bottom', end: 'bottom top', scrub: true },
 			});
 		});
+	}
+
+	/* ── Depth: pieces swing into place as they come up the page ───── */
+	if (ST && !reduced) {
+		const k = small() ? 0.6 : 1;
+		const swing = (el, from, start = 'top 104%', end = 'top 60%', trigger = el) => gsap.fromTo(el, { transformPerspective: 1100, ...from }, {
+			x: 0, xPercent: 0, y: 0, yPercent: 0, z: 0, rotationX: 0, rotationY: 0, rotationZ: 0, scale: 1, ease: 'power2.out',
+			scrollTrigger: { trigger, start, end, scrub: 0.5 },
+		});
+		gsap.utils.toArray('.svc__link').forEach((el, i) => swing(el, { xPercent: (i % 2 ? 9 : -9) * k, rotationX: -46 * k, transformOrigin: '50% 100%' }, 'top 102%', 'top 66%', el.parentElement));
+		gsap.utils.toArray('.card-grid').forEach((g) => {
+			const cols = Math.max(1, getComputedStyle(g).gridTemplateColumns.split(' ').length);
+			[...g.children].forEach((el, i) => { const c = i % cols; swing(el, { y: (90 + c * 60) * k, z: -220 * k, rotationX: -30 * k, rotationY: (cols > 1 ? (c / (cols - 1) - 0.5) * -44 : 0) * k }, 'top 106%', 'top 58%'); });
+		});
+		gsap.utils.toArray('.post-grid').forEach((g) => [...g.children].forEach((el, i) => swing(el, { rotationY: (i % 3 - 1) * -38 * k, z: -200 * k })));
+		gsap.utils.toArray('.platforms__big').forEach((g) => [...g.children].forEach((el, i) => swing(el, { xPercent: (i % 2 ? -26 : 26) * (small() ? 0 : 1), rotationY: (i % 2 ? -42 : 42) * k, z: -160 }, 'top 100%', 'top 42%')));
+		gsap.utils.toArray('ol.is-style-steps-row > li').forEach((el, i) => swing(el, { rotationY: -64 * k, rotationX: 12, transformOrigin: '0% 50%', x: i * 24 * k }, 'top 98%', 'top 56%', el.parentElement));
+		gsap.utils.toArray('.is-style-founder .is-style-plate').forEach((el, i) => swing(el, { rotationY: (i % 2 ? -52 : 52) * k, z: -200 }, 'top 100%', 'top 46%'));
+		gsap.utils.toArray('.event__media').forEach((el) => { swing(el, { rotationY: 38 * k, scale: 0.8, z: -120 }, 'top 100%', 'top 34%'); });
+		gsap.utils.toArray('.event__media img').forEach((el) => gsap.fromTo(el, { scale: 1.4 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } }));
+		gsap.utils.toArray('.site-foot__word span').forEach((el) => gsap.fromTo(el, { xPercent: 14 }, { xPercent: -16, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'max', scrub: 0.6 } }));
+
+		/* The moving band answers the scroll. */
+		d.querySelectorAll('.band__track').forEach((el) => {
+			let rate = 1;
+			gsap.ticker.add(() => {
+				const a = el.getAnimations ? el.getAnimations()[0] : null;
+				const want = 1 + Math.min(Math.abs(velocity) * 0.22, 9);
+				rate += (want - rate) * 0.12;
+				if (a && Math.abs(a.playbackRate - rate) > 0.02) a.updatePlaybackRate ? a.updatePlaybackRate(rate) : (a.playbackRate = rate);
+			});
+		});
+
+		/* Pictures lean towards the pointer. */
+		if (fine) {
+			d.querySelectorAll('.card__media, .platform__media, .event__media').forEach((el) => {
+				if (el.closest('[data-rail]')) return;
+				const box = el.matches('.event__media') ? el.parentElement : el;
+				gsap.set(el, { transformPerspective: 900 });
+				if (box !== el) return;
+				const rx = gsap.quickTo(el, 'rotationX', { duration: 0.7, ease: 'power3' });
+				const ry = gsap.quickTo(el, 'rotationY', { duration: 0.7, ease: 'power3' });
+				el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - 0.5) * 15); rx(((e.clientY - r.top) / r.height - 0.5) * -13); });
+				el.addEventListener('pointerleave', () => { rx(0); ry(0); });
+			});
+		}
 	}
 
 	/* ── Video: load what is needed, play only what is seen ────────── */
@@ -286,11 +355,33 @@
 		mm.add('(min-width: 901px)', () => {
 			const dist = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
 			if (dist() < 40) return undefined;
+			/* The cards stand on the inside of a drum and turn to face the reader in the middle. */
+			const cards = [...track.children].map((el) => ({ el, img: el.querySelector('.card__media img') }));
+			let spots = [];
+			const spot = () => { spots = cards.map(({ el }) => el.offsetLeft + el.offsetWidth / 2); };
+			const bendRail = () => {
+				const x = Number(gsap.getProperty(track, 'x')) || 0;
+				cards.forEach(({ el, img }, i) => {
+					const c = Math.max(-1, Math.min(1, (spots[i] + x - innerWidth / 2) / innerWidth));
+					gsap.set(el, { rotationY: c * -34, z: -Math.abs(c) * 220, transformPerspective: 1200 });
+					if (img) gsap.set(img, { xPercent: c * -12, scale: 1.26 });
+				});
+			};
 			const tween = gsap.to(track, {
 				x: () => -dist(), ease: 'none',
-				scrollTrigger: { trigger: viewport, start: 'center center', end: () => '+=' + dist(), pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1 },
+				scrollTrigger: { id: 'ak-rail', trigger: viewport, start: 'center center', end: () => '+=' + dist(), pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1, refreshPriority: 1 },
+				onUpdate: () => bendRail(),
 			});
-			return () => tween.scrollTrigger && tween.scrollTrigger.kill();
+			rail.classList.add('is-deep');
+			spot();
+			bendRail();
+			ST.addEventListener('refresh', spot);
+			return () => {
+				ST.removeEventListener('refresh', spot);
+				rail.classList.remove('is-deep');
+				cards.forEach(({ el, img }) => gsap.set([el, img].filter(Boolean), { clearProps: 'transform' }));
+				if (tween.scrollTrigger) tween.scrollTrigger.kill();
+			};
 		});
 	}
 

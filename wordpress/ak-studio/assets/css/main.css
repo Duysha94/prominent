@@ -112,6 +112,32 @@ button { font: inherit; color: inherit; }
 .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
 .w__in { display: inline-block; will-change: transform; }
 
+/* ── The glass mark (assets/js/glass.js) ──────────────────────────────── */
+.glass { position: fixed; inset: 0; z-index: 40; width: 100%; height: 100%; pointer-events: none; }
+.has-glass .shape { opacity: 0; transition: opacity 0.6s var(--ease); }
+.has-glass .wp-block-group.is-style-statement::before, .has-glass .wp-block-group.is-style-statement::after { opacity: 0; }
+.has-glass .is-style-founder p.is-style-plate.is-style-plate { color: transparent; -webkit-text-stroke-color: transparent !important; }
+/* The page slides up over the held film; the band carries a dark skirt so nothing shows through. */
+main { overflow-x: clip; }
+.has-hold .hero + .band, .has-hold .pin-spacer + .band { margin-top: 85vh; margin-top: 85lvh; overflow: visible; }
+.has-hold .band:not(.band--outline)::before { content: ''; position: absolute; z-index: -1; inset: 50% -12vw auto; height: 115vh; background: var(--bg); transform: rotate(-1.4deg); transform-origin: 50% 0; }
+.has-hold .band ~ * { position: relative; z-index: 2; }
+@media (max-width: 900px) { .has-hold .hero + .band, .has-hold .pin-spacer + .band { margin-top: 60vh; margin-top: 60lvh; } }
+.entry > .pin-spacer.pin-spacer { margin-left: 0; max-width: none; }
+.has-glass .site-foot__body .is-style-display-xl em::before { content: '\A'; white-space: pre; }
+.is-deep .card__media img { transition: none; }
+.is-deep .work__viewport { overflow: visible; }
+
+/* Pages hand over to each other instead of blinking. */
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition { navigation: auto; }
+	.site-head { view-transition-name: site-head; }
+	::view-transition-old(root) { animation: page-out 0.45s var(--ease) both; }
+	::view-transition-new(root) { animation: page-in 0.7s var(--ease-out) both; }
+	@keyframes page-out { to { opacity: 0; transform: scale(0.96); } }
+	@keyframes page-in { from { opacity: 0; transform: translateY(6vh); } }
+}
+
 /* ── Film grain over everything ───────────────────────────────────────── */
 .grain {
 	position: fixed; inset: -60%; z-index: 80; pointer-events: none; opacity: 0.07;
@@ -806,6 +832,8 @@ body:not(.has-consent) .site-foot li:has(> [data-consent-open]) { display: none;
 
 /* ── Entrances (only when script runs) ────────────────────────────────── */
 .js [data-rise] { opacity: 0; transform: translateY(26px); }
+/* The first screen is readable at once: it only moves, it does not wait for the script to appear. */
+.js :is(.hero, .page-head) [data-rise] { opacity: 1; }
 .js [data-reveal] { clip-path: inset(100% 0 0 0); transition: clip-path 1.25s var(--ease-out); }
 .js [data-reveal].is-in { clip-path: inset(0 0 0 0); }
 
