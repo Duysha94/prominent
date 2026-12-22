@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AK Studio 3D concept</title>
+<meta name="claude:search" content="Interactive 3D website concept for AK Brand Development Studio. Scrolling flies a camera over the Thames at blue hour, across a bridge and up a city avenue where the studio's real campaigns, films and websites play on giant LED screens, one service per stop. At the end the visitor types a brand name and sees it on every screen in the city. Landing page redesign preview.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070c1a">
+<link rel="preload" href="fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.className = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'simple' : 'live'</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/"}}</script>
+</head>
+<body>
+<a class="skip" href="#work">Skip to our work</a>
+<div id="sky" aria-hidden="true"><picture><source media="(max-aspect-ratio: 4/5)" srcset="media/city-tall.webp"><img src="media/city.webp" alt="" fetchpriority="high"></picture><canvas id="world"></canvas><i id="shade"></i></div>
+
+<header id="top">
+  <a class="brand" href="#open" aria-label="AK Brand Development Studio, back to the start"><svg viewBox="0 0 2000 905" aria-hidden="true"><path d="M976.64,386.53l-102.19,346.84,124.65,170.76L1269.98,0,0,900.71l831.69-272.64c-18.98-14.46-177.94.31-179.42-8.56-3.28-19.71,294-197.47,324.34-232.99h.03Z"/><path d="M1984.4,127.69h-384.8c-.86,0-16.57,3.24-15.5,6.83l68.92,29.4-441.78,275.95-47.32,155.54,514.25,302.66,321.82,2.62-629.8-384.8L1984.44,127.66l-.03.03h0Z"/></svg><span>Brand Development Studio</span></a>
+  <button id="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main"><a href="#strategy">Services</a><a href="#work">Work</a><a href="#studio">Studio</a><a class="btn" href="#brief">Start a project</a></nav>
+</header>
+
+<main id="main">
+<div id="ride">
+  <section class="stop" id="open" data-u="0">
+    <div class="panel">
+      <h1>Brands that get noticed</h1>
+      <p class="line">We take people and businesses from the first idea to international presence: strategy, identity, websites, photo and film, shows, PR.</p>
+      <p class="acts"><a class="btn" href="#brief">Start a project</a><a class="btn quiet" href="#strategy">Take the ride</a></p>
+    </div>
+  </section>
+  <section class="stop service left" id="strategy" data-u="1" aria-labelledby="h-strategy">
+    <div class="panel">
+      <img class="still" src="media/film/lfd-westminster.jpg" alt="" loading="lazy">
+      <p class="ask">Who are we?</p>
+      <h2 id="h-strategy">Brand strategy</h2>
+      <p class="line">Concept, positioning and the story the brand tells, for labels, companies and founders.</p>
+      <ul><li>Brand concept</li><li>Positioning</li><li>Relaunch and repositioning</li><li>Personal brand</li></ul>
+      <p class="credit">On the screen: London Fashion Day, Westminster film</p>
+    </div>
+  </section>
+  <section class="stop service right" id="identity" data-u="2" aria-labelledby="h-identity">
+    <div class="panel">
+      <img class="still" src="media/film/ofd-s31-campaign.jpg" alt="" loading="lazy">
+      <p class="ask">What do we look like?</p>
+      <h2 id="h-identity">Identity and creative direction</h2>
+      <p class="line">Logo, visual language and guidelines built to hold up from a woven label to a billboard.</p>
+      <ul><li>Logo and identity</li><li>Visual direction</li><li>Guidelines</li><li>Storytelling</li></ul>
+      <p class="credit">On the screen: Odessa Fashion Day, Season 31 campaign</p>
+    </div>
+  </section>
+  <section class="stop service left" id="digital" data-u="3" aria-labelledby="h-digital">
+    <div class="panel">
+      <img class="still" src="media/web/lenieboya.webp" alt="" loading="lazy">
+      <p class="ask">Who builds the site?</p>
+      <h2 id="h-digital">Websites and digital</h2>
+      <p class="line">Websites, online stores and social presence that turn attention into orders.</p>
+      <ul><li>Design and development</li><li>Online stores</li><li>Social media</li><li>Content production</li></ul>
+      <p class="credit">On the screen: Lenie Boya online store</p>
+    </div>
+  </section>
+  <section class="stop service right" id="image" data-u="4" aria-labelledby="h-image">
+    <div class="panel">
+      <img class="still" src="media/photo/lfd-s8-campaign-portrait.webp" alt="" loading="lazy">
+      <p class="ask">Who shoots this?</p>
+      <h2 id="h-image">Photo and film</h2>
+      <p class="line">Campaigns, lookbooks and films: concept, casting, crew and post-production.</p>
+      <ul><li>Photo campaigns</li><li>Promotional films</li><li>Lookbooks</li><li>Creative direction</li></ul>
+      <p class="credit">On the screen: London Fashion Day, Season 8 campaign</p>
+    </div>
+  </section>
+  <section class="stop service left" id="experience" data-u="5" aria-labelledby="h-experience">
+    <div class="panel">
+      <img class="still" src="media/film/lfd-s7-runway.jpg" alt="" loading="lazy">
+      <p class="ask">Who produces the show?</p>
+      <h2 id="h-experience">Fashion shows and events</h2>
+      <p class="line">Runway shows, presentations and launches from the team behind London Fashion Day.</p>
+      <ul><li>Show production</li><li>Presentations</li><li>Product launches</li><li>Creative events</li></ul>
+      <p class="credit">On the screen: London Fashion Day, Season 7 runway</p>
+    </div>
+  </section>
+  <section class="stop service right" id="visibility" data-u="6" aria-labelledby="h-visibility">
+    <div class="panel">
+      <img class="still" src="media/film/lfd-s7-campaign.jpg" alt="" loading="lazy">
+      <p class="ask">Who gets us seen?</p>
+      <h2 id="h-visibility">PR and promotion</h2>
+      <p class="line">Press, partnerships and paid campaigns on Google, YouTube, Instagram and Facebook.</p>
+      <ul><li>Press and partnerships</li><li>Marketing strategy</li><li>Paid advertising</li><li>Audience growth</li></ul>
+      <p class="credit">On the screen: London Fashion Day, Season 7 campaign on Regent Street</p>
+    </div>
+  </section>
+  <section class="stop" id="yours" data-u="7" aria-labelledby="h-yours">
+    <div class="panel">
+      <h2 id="h-yours">Now put your name up there</h2>
+      <p class="acts"><label for="name">Your brand</label><input id="name" maxlength="16" autocomplete="organization" spellcheck="false" placeholder="Type a name"><button class="btn" id="fill" type="button">Fill the city with it</button></p>
+      <p><a class="line-link" href="#brief">Start this project</a></p>
+    </div>
+  </section>
+</div>
+<nav id="stops" aria-label="Services"><a href="#strategy" data-u="1">Strategy</a><a href="#identity" data-u="2">Identity</a><a href="#digital" data-u="3">Websites</a><a href="#image" data-u="4">Photo and film</a><a href="#experience" data-u="5">Shows</a><a href="#visibility" data-u="6">PR</a></nav>
+<p id="tour" role="status"><span></span><button type="button" id="undo">Show our work again</button></p>
+
+<div id="after">
+<section id="work" aria-labelledby="h-work">
+  <div class="head"><h2 id="h-work">Ten websites, designed and built by us</h2><p>Fashion labels, magazines, a salon, an interiors workshop and two fashion weeks.</p></div>
+  <div class="wall"><div class="tilt"><ul class="row a"><li><img src="media/web/lenieboya.webp" alt="Lenie Boya website" width="1280" height="800" loading="lazy"><h3>Lenie Boya</h3><p>Online store for a British luxury womenswear label</p></li><li><img src="media/web/wolax.webp" alt="Wolax Interiors website" width="1280" height="800" loading="lazy"><h3>Wolax Interiors</h3><p>Website for a London maker of bespoke furniture and interiors</p></li><li><img src="media/web/keka.webp" alt="KEKA website" width="1280" height="800" loading="lazy"><h3>KEKA</h3><p>Film-led brand site for a fashion label</p></li><li><img src="media/web/smyn-salon.webp" alt="Show Me Your Nails website" width="1280" height="800" loading="lazy"><h3>Show Me Your Nails</h3><p>Salon website in Marylebone, booking a few taps away</p></li><li><img src="media/web/prominent.webp" alt="PROMINENT Magazine website" width="1280" height="800" loading="lazy"><h3>PROMINENT Magazine</h3><p>London fashion and culture magazine</p></li></ul><ul class="row b"><li><img src="media/web/utrend.webp" alt="Ultimate Trend Store website" width="1280" height="800" loading="lazy"><h3>Ultimate Trend Store</h3><p>Online store for designer clothing, shipping worldwide</p></li><li><img src="media/web/coolbaba.webp" alt="COOL’BABA website" width="1280" height="800" loading="lazy"><h3>COOL’BABA</h3><p>Ukrainian magazine about fashion, culture and beauty</p></li><li><img src="media/web/lfd.webp" alt="London Fashion Day website" width="1280" height="800" loading="lazy"><h3>London Fashion Day</h3><p>Home of the runway platform, with registration and tickets</p></li><li><img src="media/web/frontier.webp" alt="Fashion Frontier website" width="1280" height="800" loading="lazy"><h3>Fashion Frontier</h3><p>Independent fashion news from London</p></li><li><img src="media/web/ofd.webp" alt="Odessa Fashion Day website" width="1280" height="800" loading="lazy"><h3>Odessa Fashion Day</h3><p>Bilingual home for news, seasons and registrations</p></li></ul></div></div>
+</section>
+
+<section id="films" aria-labelledby="h-films">
+  <div class="cinema"><video id="player" muted loop playsinline preload="none" poster="media/film/lfd-s7-runway.jpg" src="media/film/lfd-s7-runway.mp4" aria-label="Season 7 runway" width="960" height="540"></video>
+    <div class="reel"><h2 id="h-films">Shot and produced by the studio</h2><div class="picks"><button type="button" data-film="lfd-s7-runway" aria-pressed="true"><b>Season 7 runway</b> London Fashion Day</button><button type="button" data-film="lfd-s7-campaign" aria-pressed="false"><b>Season 7 campaign</b> Shot at sunrise on Regent Street</button><button type="button" data-film="ofd-s31-campaign" aria-pressed="false"><b>Season 31 campaign</b> Odessa Fashion Day</button><button type="button" data-film="lfd-westminster" aria-pressed="false"><b>Westminster film</b> London Fashion Day</button></div></div>
+  </div>
+</section>
+
+<section id="studio" aria-labelledby="h-studio">
+  <div class="words">
+    <h2 id="h-studio">Two founders who run two fashion weeks</h2>
+    <p>Every service we offer, we use on our own platforms first: London Fashion Day and Odessa Fashion Day.</p>
+    <dl><div><dt>seasons in London since 2023</dt><dd>8</dd></div><div><dt>seasons in Odesa since 2010</dt><dd>33</dd></div></dl>
+    <h3>Andrii Karakushan</h3><p>Digital, identity and media. A creative entrepreneur in brand development, digital presence and visual communication.</p>
+    <h3>Kostiantyn Lieontiev</h3><p>Fashion production and brand strategy. Heads London Fashion Day and Odessa Fashion Day.</p>
+  </div>
+  <div class="prints"><figure class="p1"><img src="media/photo/lfd-s6-kostiantyn-lieontiev-backstage.webp" alt="Kostiantyn Lieontiev backstage with a headset and a radio" loading="lazy" width="900" height="1350"><figcaption>Kostiantyn Lieontiev, London Fashion Day, Season 6</figcaption></figure><figure class="p2"><img src="media/photo/lfd-s7-campaign-on-set.webp" alt="A camera filming a model on a London street" loading="lazy" width="900" height="1350"><figcaption>On set, Season 7 campaign</figcaption></figure></div>
+</section>
+
+<section id="how" aria-labelledby="h-how">
+  <h2 id="h-how">How a project runs</h2>
+  <ol><li><h3>Brief</h3><p>Tell us about the brand, the date you are working towards and what you need. We read every brief ourselves.</p></li><li><h3>Proposal</h3><p>A written proposal: scope, team, timeline and fee, agreed before any work begins.</p></li><li><h3>Production</h3><p>Strategy, design, shoots, shows and builds in one plan, with one team accountable for all of it.</p></li><li><h3>Presence</h3><p>Launch, press and promotion. Then the numbers, so you know what worked and what to do next.</p></li></ol>
+</section>
+
+<section id="brief" aria-labelledby="h-brief">
+  <div class="words"><h2 id="h-brief">Tell us about <span id="who">your brand</span></h2><p>A few lines are enough. We read every brief ourselves and reply in writing.</p></div>
+  <form id="form" novalidate>
+    <p><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required></p>
+    <p><label for="f-mail">Email</label><input id="f-mail" name="email" type="email" autocomplete="email" required></p>
+    <p class="wide"><label for="f-brand">Brand or company</label><input id="f-brand" name="brand" autocomplete="organization"></p>
+    <fieldset class="wide"><legend>What do you need?</legend><label for="f-strategy"><input type="checkbox" id="f-strategy" name="need" value="strategy">Brand strategy</label><label for="f-identity"><input type="checkbox" id="f-identity" name="need" value="identity">Identity and creative direction</label><label for="f-digital"><input type="checkbox" id="f-digital" name="need" value="digital">Websites and digital</label><label for="f-image"><input type="checkbox" id="f-image" name="need" value="image">Photo and film</label><label for="f-experience"><input type="checkbox" id="f-experience" name="need" value="experience">Fashion shows and events</label><label for="f-visibility"><input type="checkbox" id="f-visibility" name="need" value="visibility">PR and promotion</label></fieldset>
+    <p class="wide"><label for="f-text">About the project</label><textarea id="f-text" name="message" rows="4"></textarea></p>
+    <p class="wide"><button class="btn" type="submit">Send the brief</button> <span id="sent" role="status"></span></p>
+  </form>
+</section>
+<footer><svg viewBox="0 0 2000 905" aria-hidden="true"><path d="M976.64,386.53l-102.19,346.84,124.65,170.76L1269.98,0,0,900.71l831.69-272.64c-18.98-14.46-177.94.31-179.42-8.56-3.28-19.71,294-197.47,324.34-232.99h.03Z"/><path d="M1984.4,127.69h-384.8c-.86,0-16.57,3.24-15.5,6.83l68.92,29.4-441.78,275.95-47.32,155.54,514.25,302.66,321.82,2.62-629.8-384.8L1984.44,127.66l-.03.03h0Z"/></svg><p>AK Brand Development Studio, London</p><p>Concept preview. The form does not send anything yet.</p></footer>
+</div>
+</main>
+<p id="tools"><button type="button" id="pause" aria-pressed="false">Pause motion</button><button type="button" id="simple">Simple view</button></p>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
