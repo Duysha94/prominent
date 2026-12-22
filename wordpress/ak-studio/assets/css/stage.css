@@ -19,13 +19,13 @@
 .has-stage .act:not(.is-live) .act__pin { pointer-events: none; }
 .act.is-live .act__pin { pointer-events: auto; }
 
-/* Words: one quiet entrance and exit, the same everywhere. */
-.act .cue, .act .act__count { opacity: 0; transition: opacity 0.35s ease; }
-.act.is-live .cue, .act.is-live .act__count { opacity: 1; transition: opacity 0.8s var(--ease-out); transition-delay: calc(var(--i, 0) * 60ms); }
+/* Words: one quiet entrance and exit, the same everywhere; the old ones are gone before the new ones come. */
+.act .cue, .act .act__count { opacity: 0; transition: opacity 0.18s ease; }
+.act.is-live .cue, .act.is-live .act__count { opacity: 1; transition: opacity 0.7s var(--ease-out); transition-delay: calc(0.18s + var(--i, 0) * 50ms); }
 
 /* 1 — Opening */
 .stage-on .act--hero .hero__media { opacity: 0 !important; transition: opacity 0.7s var(--ease); }
-.has-stage .act--hero .hero__inner { height: 100%; flex: none; box-sizing: border-box; transition: opacity 0.45s ease; }
+.has-stage .act--hero .hero__inner { height: 100%; flex: none; box-sizing: border-box; transition: opacity 0.2s ease; }
 .has-stage .act--hero:not(.is-live) .hero__inner { opacity: 0; }
 
 /* The one column every section speaks from */

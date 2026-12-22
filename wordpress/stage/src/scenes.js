@@ -92,7 +92,7 @@ export class Services extends Turns {
 		list.style.minHeight = Math.max(...tall) + 'px';
 		requestAnimationFrame(() => list.classList.remove('is-still'));
 	}
-	load() { this.faces = this.items.map((x) => { const a = x.querySelector('[data-svc-img]'); return still(a.dataset.svcFull || a.dataset.svcImg, [0.5, 0.3]); }); }
+	load() { this.faces = this.items.map((x) => { const a = x.querySelector('[data-svc-img]'); return still(a.dataset.svcFull || a.dataset.svcImg, [0.5, 0.43]); }); }
 	pose(s) { return { ...s.fit(this), ry: -0.15, rx: 0.015 }; }
 }
 
