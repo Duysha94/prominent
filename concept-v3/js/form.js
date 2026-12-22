@@ -1,0 +1,3 @@
+/* The last stop of every direction: one short, working form. */
+export const form = `<form class="brief" novalidate><label class="sr" for="email">Your email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="Your email" required><button class="btn" type="submit">Start a project</button><p class="note" role="status"></p></form>`;
+document.addEventListener('submit', (e) => { e.preventDefault(); const i = e.target.email, n = e.target.querySelector('.note'), ok = i.value && i.checkValidity(); i.setAttribute('aria-invalid', !ok); n.textContent = ok ? 'This is a design concept, so nothing was sent. On the finished site this opens your brief.' : 'Enter an email address like name@company.com.'; if (!ok) i.focus(); });
