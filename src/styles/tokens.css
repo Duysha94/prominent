@@ -5,6 +5,9 @@
 @import "tailwindcss";
 @import "./base.css";
 
+/* Agent skills are not site code: keep Tailwind from reading class names out of them. */
+@source not "../../.claude";
+
 /* Dark mode is driven by a data attribute on <html>, not the OS alone,
    so the toggle wins in both directions. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

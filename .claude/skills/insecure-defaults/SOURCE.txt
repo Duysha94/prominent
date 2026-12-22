@@ -1,0 +1,2 @@
+Source: https://github.com/trailofbits/skills @c8b8821 (plugins/insecure-defaults), CC BY-SA 4.0, Trail of Bits.
+references/ is unchanged. SKILL.md is an adaptation of the plugin's README and workflow, under the same licence: upstream ships a command and a multi-agent workflow, not a skill.

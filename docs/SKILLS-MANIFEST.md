@@ -16,30 +16,55 @@ animation, accessibility, performance and SEO skills that apply to this
 project. Skipped: React Native / Expo / Swift, Vercel deploy tooling,
 blockchain, Python, LLM, Figma/Stitch-specific and duplicate skills.
 
+**Update 2026-12-22, at the owner's request.** All skills moved to the latest
+upstream commit, and the skill set of the London Fashion Day project added: 79
+skills now. That set brings in some the first selection had skipped
+(`animate-expo`, `write-swift`). Notes:
+
+- `taste-skill` is now `design-taste-frontend`, its declared name. Version 2.6
+  is about 122 MB of assets and has a Stop hook, which runs a local page check
+  only while a build is armed (`.taste-skill/build.json`).
+- `visual-design` was removed upstream; its last published version is kept.
+- `ui-verify` now expects the `aw-verify` / `aw-tester` tooling of
+  `mthines/agent-skills`, which is not installed here.
+- `ask-emil`, `learn-taste`, `pick-ui-library`, `prototype` and
+  `review-animations` have one local change, as in the London Fashion Day
+  project: `disable-model-invocation: true` is removed.
+- `insecure-defaults` and `awesome-design-md` have a locally written `SKILL.md`
+  around unchanged upstream files.
+- `lfd-quality-gate` is not installed: it only runs that project's own scripts.
+- Tailwind (`@source not`) and oxlint (`ignorePatterns`) skip `.claude/`.
+
 | Repository | Commit | Count | Skills |
 |---|---|---|---|
-| `WordPress/agent-skills` | `eff3785` | 19 | `blueprint`, `wordpress-router`, `wp-abilities-api`, `wp-abilities-audit`, `wp-abilities-verify`, `wp-block-development`, `wp-block-themes`, `wp-env`, `wp-interactivity-api`, `wp-patterns`, `wp-performance`, `wp-phpstan`, `wp-playground`, `wp-plugin-development`, `wp-plugin-directory-guidelines`, `wp-project-triage`, `wp-rest-api`, `wp-wpcli-and-ops`, `wpds` |
+| `WordPress/agent-skills` | `e6d9f2b` | 20 | `blueprint`, `wordpress-router`, `wp-abilities-api`, `wp-abilities-audit`, `wp-abilities-verify`, `wp-ability-development`, `wp-block-development`, `wp-block-themes`, `wp-env`, `wp-interactivity-api`, `wp-patterns`, `wp-performance`, `wp-phpstan`, `wp-playground`, `wp-plugin-development`, `wp-plugin-directory-guidelines`, `wp-project-triage`, `wp-rest-api`, `wp-wpcli-and-ops`, `wpds` |
 | `greensock/gsap-skills` | `aed9cfd` | 8 | `gsap-core`, `gsap-frameworks`, `gsap-performance`, `gsap-plugins`, `gsap-react`, `gsap-scrolltrigger`, `gsap-timeline`, `gsap-utils` |
 | `lackeyjb/playwright-skill` | `dd47a6a` | 1 | `playwright-skill` |
-| `vercel-labs/agent-skills` | `1a2c79d` | 4 | `composition-patterns`, `react-best-practices`, `react-view-transitions`, `web-design-guidelines` |
-| `emilkowalski/skills` | `a81dbca` | 12 | `animate`, `animation-performance`, `animation-vocabulary`, `apple-design`, `break-ui`, `emil-design-eng`, `find-animation-opportunities`, `improve-animations`, `pick-ui-library`, `prototype`, `remove-animations`, `review-animations` |
-| `Leonxlnx/taste-skill` | `12af471` | 1 | `taste-skill` |
-| `PracticalSwan/agent-skills` | `6cf6351` | 3 | `core-web-vitals`, `php-development`, `seo` |
-| `JPeetz/agent-skills` | `e711966` | 2 | `accessibility-compliance-audit`, `design-to-code` |
-| `mthines/agent-skills` | `ab1b41c` | 3 | `ui-verify`, `ux`, `visual-design` |
-| `wshobson/agents` | `7e2fb55` | 6 | `design-system-patterns`, `interaction-design`, `responsive-design`, `tailwind-design-system`, `visual-design-foundations`, `wcag-audit-patterns` |
+| `vercel-labs/agent-skills` | `18e8440` | 4 | `composition-patterns`, `react-best-practices`, `react-view-transitions`, `web-design-guidelines` |
+| `emilkowalski/skills` | `82d613b` | 23 | `animate`, `animate-expo`, `animation-performance`, `animation-vocabulary`, `apple-design`, `ask-emil`, `ask-sonner`, `break-ui`, `choreograph`, `emil-design-eng`, `find-animation-opportunities`, `fix-layout-shift`, `gestures`, `improve-animations`, `interrupt-ui`, `learn-taste`, `mobile-native`, `pick-ui-library`, `prototype`, `remove-animations`, `review-animations`, `ui-research`, `write-swift` |
+| `Leonxlnx/taste-skill` | `bada7b7` | 1 | `design-taste-frontend` |
+| `PracticalSwan/agent-skills` | `e6ef69b` | 3 | `core-web-vitals`, `php-development`, `seo` |
+| `JPeetz/agent-skills` | `25c984b` | 2 | `accessibility-compliance-audit`, `design-to-code` |
+| `mthines/agent-skills` | `4605702` | 1 | `visual-design` |
+| `mthines/agent-skills` | `ec47801` | 2 | `ui-verify`, `ux` |
+| `wshobson/agents` | `9b7e23a` | 6 | `design-system-patterns`, `interaction-design`, `responsive-design`, `tailwind-design-system`, `visual-design-foundations`, `wcag-audit-patterns` |
+| `trailofbits/skills` | `c8b8821` | 5 | `differential-review`, `insecure-defaults`, `post-patch-validation`, `sharp-edges`, `variant-analysis` |
+| `microsoft/playwright-cli` | `e21cc1f` | 1 | `playwright-cli` |
+| `microsoft/skills` | `a50fc3f` | 1 | `frontend-design-review` |
+| `VoltAgent/awesome-design-md` | `990a5dc` | 1 | `awesome-design-md` |
 
 Exact per-skill source paths: [`.claude/skills/SOURCES.tsv`](../.claude/skills/SOURCES.tsv).
 Licences: [`.claude/skills/_licenses/`](../.claude/skills/_licenses/) — all MIT
-or GPL-compatible except `vercel-labs/agent-skills` and `JPeetz/agent-skills`,
-which ship no licence file at the repository root.
+or GPL-compatible except `trailofbits/skills` (CC BY-SA 4.0), and `vercel-labs/agent-skills` and
+`JPeetz/agent-skills`, which ship no licence file at the repository root.
 
-**Review before install:** bundled scripts were read for network, `eval` and
+**Review before install:** bundled scripts were searched for network, `eval` and
 `child_process` use. Only local use was found (`wp-cli` inspection, the
 Playwright runner, the taste-skill page inspector). No prompt-injection text.
 
 **To update:** re-clone the repository, diff the skill directory against
-`.claude/skills/<name>`, and bump the commit in `SOURCES.tsv`.
+`.claude/skills/<name>`, bump the commit in `SOURCES.tsv`, and re-apply the
+local changes listed above.
 
 ### Coverage gaps closed
 
