@@ -11,9 +11,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AK_STUDIO_VERSION', '3.0.0' );
+define( 'AK_STUDIO_VERSION', '3.1.0' );
 
 require_once get_theme_file_path( 'inc/data.php' );
 require_once get_theme_file_path( 'inc/setup.php' );
+require_once get_theme_file_path( 'inc/stage.php' );
 require_once get_theme_file_path( 'inc/assets.php' );
 require_once get_theme_file_path( 'inc/template-tags.php' );

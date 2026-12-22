@@ -354,8 +354,9 @@ function ak_bk_render_services( array $a ): string {
 		$q     = wp_strip_all_tags( (string) ( $h['question'] ?? '' ) );
 		$line  = wp_strip_all_tags( (string) ( $h['lede'] ?? '' ) ) ?: get_the_excerpt( $page );
 		$img   = ! empty( $h['mediaId'] ) ? wp_get_attachment_image_url( (int) $h['mediaId'], 'medium_large' ) : ( $h['mediaUrl'] ?? '' );
+		$full  = ! empty( $h['mediaId'] ) ? wp_get_attachment_image_url( (int) $h['mediaId'], '1536x1536' ) : $img;
 		$name  = (string) get_post_meta( $page->ID, 'ak_short_title', true ) ?: get_the_title( $page );
-		$items .= '<li class="svc__item" data-rise><a class="svc__link" href="' . esc_url( get_permalink( $page ) ) . '" data-svc-img="' . esc_url( (string) $img ) . '" data-cursor="' . esc_attr__( 'Open', 'ak-brand-core' ) . '">'
+		$items .= '<li class="svc__item" data-rise><a class="svc__link" href="' . esc_url( get_permalink( $page ) ) . '" data-svc-img="' . esc_url( (string) $img ) . '" data-svc-full="' . esc_url( (string) $full ) . '" data-cursor="' . esc_attr__( 'Open', 'ak-brand-core' ) . '">'
 			. '<span class="svc__num">' . esc_html( str_pad( (string) $n, 2, '0', STR_PAD_LEFT ) ) . '</span>'
 			. '<span class="svc__name">' . esc_html( $name ) . '</span>'
 			. '<span class="svc__q">' . esc_html( $q ) . '</span>'
@@ -365,7 +366,7 @@ function ak_bk_render_services( array $a ): string {
 	if ( '' === $items ) {
 		return '';
 	}
-	return '<div class="ak-services ak-wide"><ol class="svc" data-svc>' . $items . '</ol><div class="svc__float" aria-hidden="true" data-svc-float><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" decoding="async"></div></div>';
+	return '<div class="ak-services ak-wide"><ol class="svc" data-svc>' . $items . '</ol><div class="svc__float" aria-hidden="true" data-svc-float><img alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" decoding="async"></div></div>';
 }
 
 /**
@@ -531,7 +532,7 @@ function ak_bk_render_screens( array $a ): string {
 	$out    = '<div class="screens ak-wide"' . $glow . '>' . $stage;
 	$zoom   = static function ( array $p, string $sizes, string $size ): string {
 		$full = ! empty( $p['id'] ) ? (string) wp_get_attachment_url( (int) $p['id'] ) : (string) $p['url'];
-		return '<a class="screens__zoom" href="' . esc_url( $full ) . '">' . ak_bk_image( (int) ( $p['id'] ?? 0 ), (string) $p['url'], $sizes, array( 'alt' => '' ), $size ) . '</a>';
+		return '<a class="screens__zoom" href="' . esc_url( $full ) . '" aria-label="' . esc_attr__( 'Enlarge the screenshot', 'ak-brand-core' ) . '">' . ak_bk_image( (int) ( $p['id'] ?? 0 ), (string) $p['url'], $sizes, array( 'alt' => '' ), $size ) . '</a>';
 	};
 	if ( $pages ) {
 		$out .= '<div class="screens__pages">';

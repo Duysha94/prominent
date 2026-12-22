@@ -140,8 +140,40 @@
 		return el.querySelectorAll('.w__in');
 	};
 
-	/* ── Arrival (front page hero) ─────────────────────────────────── */
+	/* ── The stage: on capable screens the front page is one 3D shot ── */
 	const hero = d.querySelector('[data-hero]');
+	const stageCfg = window.akStage;
+	const canStage = () => {
+		if (!hero || !stageCfg || !stageCfg.src || reduced || saveData || !ST || innerHeight < 440) return false;
+		if (window.akStageKeep) return true;
+		try {
+			const gl = d.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+			if (!gl) return false;
+			/* Drawn by the processor instead of a graphics card, the scenes would only slow the page down. */
+			const info = gl.getExtension('WEBGL_debug_renderer_info');
+			if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))) return false;
+			const lose = gl.getExtension('WEBGL_lose_context');
+			if (lose) lose.loseContext();
+			return true;
+		} catch (e) { return false; }
+	};
+	const staged = canStage();
+	if (staged) {
+		const main = hero.parentElement;
+		const mark = (sel, name) => { const x = main.querySelector(sel); const el = x && [...main.children].find((c) => c.contains(x)); if (el && !el.dataset.act) el.dataset.act = name; };
+		mark('[data-hero]', 'hero');
+		mark('.is-style-statement', 'idea');
+		mark('[data-svc]', 'services');
+		mark('.card__media--screens', 'sites');
+		mark('[data-rail]', 'work');
+		mark('.platforms__big', 'platforms');
+		mark('.is-style-founder', 'founders');
+		root.classList.add('will-stage');
+	}
+	/* Sections that play on the stage bring their own entrances. */
+	let mine = (el) => !el.closest('[data-act]');
+
+	/* ── Arrival (front page hero) ─────────────────────────────────── */
 	const heroRise = hero ? gsap.utils.toArray('[data-rise]', hero) : [];
 	let arrival = null;
 	if (hero && !reduced) {
@@ -159,7 +191,8 @@
 
 	/* ── Entrances everywhere else ─────────────────────────────────── */
 	// Blocks typed in the editor join in, but only those not yet on screen (no flash).
-	const below = (el) => el.getBoundingClientRect().top > innerHeight * 0.9;
+	const below = (el) => mine(el) && el.getBoundingClientRect().top > innerHeight * 0.9;
+	const entrances = () => {
 	if (!reduced) {
 		d.querySelectorAll('.entry :is(.is-style-display, .is-style-display-xl), .site-foot__body .is-style-display-xl').forEach((el) => { if (below(el) && !el.closest('[data-split]')) el.setAttribute('data-split', ''); });
 		d.querySelectorAll('.entry :is(.is-style-eyebrow, .is-style-lead, .wp-block-buttons, .wp-block-details, .ak-faq > .wp-block-group__inner-container > h2, ol.is-style-steps-row > li, ul.is-style-cards > li, ul.is-style-timeline > li, .wp-block-quote, .is-style-founder, .facts)').forEach((el) => {
@@ -169,9 +202,9 @@
 			if (below(el) && !el.closest('[data-reveal]')) el.setAttribute('data-reveal', '');
 		});
 	}
-	const rise = gsap.utils.toArray('[data-rise]').filter((el) => !heroRise.includes(el));
-	const reveals = gsap.utils.toArray('[data-reveal]');
-	const splits = gsap.utils.toArray('[data-split]');
+	const rise = gsap.utils.toArray('[data-rise]').filter((el) => !heroRise.includes(el) && mine(el));
+	const reveals = gsap.utils.toArray('[data-reveal]').filter(mine);
+	const splits = gsap.utils.toArray('[data-split]').filter(mine);
 	if (reduced || !ST) {
 		gsap.set(rise, { opacity: 1, y: 0 });
 		reveals.forEach((el) => el.classList.add('is-in'));
@@ -198,9 +231,13 @@
 		});
 	}
 
+	};
+	entrances();
+
 	/* ── Depth: hero and image parallax ────────────────────────────── */
+	const depth = () => {
 	if (ST && !reduced) {
-		if (hero) {
+		if (hero && mine(hero)) {
 			/* The first screen holds while the headline parts and the mark flies past
 			   the reader; then the page slides up over the film, the band leading. */
 			const lines = gsap.utils.toArray('.kinetic__row', hero);
@@ -237,25 +274,30 @@
 		});
 	}
 
+	};
+	depth();
+
 	/* ── Depth: pieces swing into place as they come up the page ───── */
+	const swings = () => {
 	if (ST && !reduced) {
+		const all = (sel) => gsap.utils.toArray(sel).filter(mine);
 		const k = small() ? 0.6 : 1;
 		const swing = (el, from, start = 'top 104%', end = 'top 60%', trigger = el) => gsap.fromTo(el, { transformPerspective: 1100, ...from }, {
 			x: 0, xPercent: 0, y: 0, yPercent: 0, z: 0, rotationX: 0, rotationY: 0, rotationZ: 0, scale: 1, ease: 'power2.out',
 			scrollTrigger: { trigger, start, end, scrub: 0.5 },
 		});
-		gsap.utils.toArray('.svc__link').forEach((el, i) => swing(el, { xPercent: (i % 2 ? 9 : -9) * k, rotationX: -46 * k, transformOrigin: '50% 100%' }, 'top 102%', 'top 66%', el.parentElement));
-		gsap.utils.toArray('.card-grid').forEach((g) => {
+		all('.svc__link').forEach((el, i) => swing(el, { xPercent: (i % 2 ? 9 : -9) * k, rotationX: -46 * k, transformOrigin: '50% 100%' }, 'top 102%', 'top 66%', el.parentElement));
+		all('.card-grid').forEach((g) => {
 			const cols = Math.max(1, getComputedStyle(g).gridTemplateColumns.split(' ').length);
 			[...g.children].forEach((el, i) => { const c = i % cols; swing(el, { y: (90 + c * 60) * k, z: -220 * k, rotationX: -30 * k, rotationY: (cols > 1 ? (c / (cols - 1) - 0.5) * -44 : 0) * k }, 'top 106%', 'top 58%'); });
 		});
-		gsap.utils.toArray('.post-grid').forEach((g) => [...g.children].forEach((el, i) => swing(el, { rotationY: (i % 3 - 1) * -38 * k, z: -200 * k })));
-		gsap.utils.toArray('.platforms__big').forEach((g) => [...g.children].forEach((el, i) => swing(el, { xPercent: (i % 2 ? -26 : 26) * (small() ? 0 : 1), rotationY: (i % 2 ? -42 : 42) * k, z: -160 }, 'top 100%', 'top 42%')));
-		gsap.utils.toArray('ol.is-style-steps-row > li').forEach((el, i) => swing(el, { rotationY: -64 * k, rotationX: 12, transformOrigin: '0% 50%', x: i * 24 * k }, 'top 98%', 'top 56%', el.parentElement));
-		gsap.utils.toArray('.is-style-founder .is-style-plate').forEach((el, i) => swing(el, { rotationY: (i % 2 ? -52 : 52) * k, z: -200 }, 'top 100%', 'top 46%'));
-		gsap.utils.toArray('.event__media').forEach((el) => { swing(el, { rotationY: 38 * k, scale: 0.8, z: -120 }, 'top 100%', 'top 34%'); });
-		gsap.utils.toArray('.event__media img').forEach((el) => gsap.fromTo(el, { scale: 1.4 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } }));
-		gsap.utils.toArray('.site-foot__word span').forEach((el) => gsap.fromTo(el, { xPercent: 14 }, { xPercent: -16, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'max', scrub: 0.6 } }));
+		all('.post-grid').forEach((g) => [...g.children].forEach((el, i) => swing(el, { rotationY: (i % 3 - 1) * -38 * k, z: -200 * k })));
+		all('.platforms__big').forEach((g) => [...g.children].forEach((el, i) => swing(el, { xPercent: (i % 2 ? -26 : 26) * (small() ? 0 : 1), rotationY: (i % 2 ? -42 : 42) * k, z: -160 }, 'top 100%', 'top 42%')));
+		all('ol.is-style-steps-row > li').forEach((el, i) => swing(el, { rotationY: -64 * k, rotationX: 12, transformOrigin: '0% 50%', x: i * 24 * k }, 'top 98%', 'top 56%', el.parentElement));
+		all('.is-style-founder .is-style-plate').forEach((el, i) => swing(el, { rotationY: (i % 2 ? -52 : 52) * k, z: -200 }, 'top 100%', 'top 46%'));
+		all('.event__media').forEach((el) => { swing(el, { rotationY: 38 * k, scale: 0.8, z: -120 }, 'top 100%', 'top 34%'); });
+		all('.event__media img').forEach((el) => gsap.fromTo(el, { scale: 1.4 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } }));
+		all('.site-foot__word span').forEach((el) => gsap.fromTo(el, { xPercent: 14 }, { xPercent: -16, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'max', scrub: 0.6 } }));
 
 		/* The moving band answers the scroll. */
 		d.querySelectorAll('.band__track').forEach((el) => {
@@ -282,6 +324,9 @@
 			});
 		}
 	}
+
+	};
+	swings();
 
 	/* ── Video: load what is needed, play only what is seen ────────── */
 	const pickSrc = (v) => (small() && v.dataset.srcSm ? v.dataset.srcSm : v.dataset.src);
@@ -329,7 +374,7 @@
 		swapText(kind, v.dataset.kind || '');
 		runBar();
 	};
-	if (clips.length && !reduced && !saveData) {
+	const reel = () => { if (clips.length && !reduced && !saveData) {
 		play(clips[0]);
 		if (clips.length > 1) {
 			setTimeout(() => load(clips[1]), 2500);
@@ -344,11 +389,25 @@
 			}
 			d.addEventListener('visibilitychange', () => (d.hidden ? stop() : start()));
 		}
-	}
+	} };
+	if (staged) {
+		/* The stage plays the films; the page keeps their titles in step. */
+		if (clips.length) play(clips[0]);
+		runBar();
+		hero.addEventListener('ak:clip', (e) => {
+			const v = clips[e.detail];
+			swapText(num, String(e.detail + 1).padStart(2, '0'));
+			swapText(label, v.dataset.label || '');
+			swapText(kind, v.dataset.kind || '');
+			runBar();
+		});
+		hero.addEventListener('ak:on', () => clips.forEach((c) => c.pause()));
+	} else reel();
 
 	/* ── Selected work: pinned horizontal rail on wide screens ─────── */
 	const rail = d.querySelector('[data-rail]');
-	if (rail && ST && !reduced) {
+	const railway = () => {
+	if (rail && mine(rail) && ST && !reduced) {
 		const viewport = rail.querySelector('.work__viewport');
 		const track = rail.querySelector('[data-rail-track]');
 		const mm = gsap.matchMedia();
@@ -385,10 +444,13 @@
 		});
 	}
 
+	};
+	railway();
+
 	/* ── Services: a photograph follows the pointer ────────────────── */
 	const svc = d.querySelector('[data-svc]');
 	const float = d.querySelector('[data-svc-float]');
-	if (svc && float && fine && !reduced) {
+	if (svc && float && fine && !reduced && !staged) {
 		const img = float.querySelector('img');
 		gsap.set(float, { xPercent: -50, yPercent: -50 });
 		const xTo = gsap.quickTo(float, 'x', { duration: 0.55, ease: 'power3' });
@@ -564,6 +626,27 @@
 			cursor.classList.toggle('is-hover', Boolean(t));
 			if (tag) tag.textContent = (t && t.dataset.cursor) || '';
 		});
+	}
+
+	/* ── Raise the stage once the page itself has settled ───────────── */
+	if (staged) {
+		const plain = () => {
+			/* It could not open: the sections get the page's ordinary motion back. */
+			const was = new Set(d.querySelectorAll('[data-act]'));
+			was.forEach((el) => delete el.dataset.act);
+			root.classList.remove('will-stage', 'has-stage', 'stage-on');
+			mine = (el) => [...was].some((x) => x.contains(el));
+			entrances(); depth(); swings(); reel(); railway();
+			ST.refresh();
+		};
+		const raise = () => {
+			const s = d.createElement('script');
+			s.src = stageCfg.src;
+			s.onload = () => window.akOpenStage({ gsap, ST, lenis, giveUp: plain }).then((ok) => { if (!ok) plain(); }).catch((e) => { console.warn(e); plain(); });
+			s.onerror = plain;
+			d.head.append(s);
+		};
+		if (d.readyState === 'complete') raise(); else addEventListener('load', raise);
 	}
 
 	/* Layout can change after fonts and images settle: keep triggers honest. */

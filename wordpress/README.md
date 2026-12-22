@@ -5,7 +5,7 @@ The site is two pieces that install like any theme and plugin. Every page, proje
 | Piece | What it is |
 |---|---|
 | `ak-brand-core/` → **AK Brand Core** plugin | What the site *knows and does*: the AK blocks (Hero reel, Page header, Moving band, Services list, Work, Facts, Event, Project brief form, Latest journal entries), the block styles, the project model behind `/work/`, the brief form and its inbox, search and sharing data (meta, Open Graph, JSON-LD), cookie consent, and the **launch content installer** with all copy, photographs, website screenshots and films. |
-| `ak-studio/` → **AK Studio** theme | How the site *looks and moves*: header with the AK logo, footer, the design of every block on the site and in the editor, starter patterns for new pages and projects, and the motion layer (GSAP, ScrollTrigger, Lenis and the glass AK mark — bundled, no CDN). |
+| `ak-studio/` → **AK Studio** theme | How the site *looks and moves*: header with the AK logo, footer, the design of every block on the site and in the editor, starter patterns for new pages and projects, and the motion layer (GSAP, ScrollTrigger, Lenis and the 3D front page — bundled, no CDN). |
 
 Build the two ZIPs with `./build-zips.sh` (they land in `dist/`, which is not committed).
 
@@ -90,11 +90,24 @@ Still worth a look: the hero numbers (15+ years, 10 websites, 40+ runway seasons
 
 `ak-zeyna-child/` and `import/ak-content.xml` are the previous Zeyna-based build, kept for reference and for rolling back.
 
-## The glass mark
+## The front page in 3D
 
-Since AK Studio 3.0.0 the AK mark, cut from glass, travels down the page above the content and bends the films, photographs and headlines under it. It is one file, `ak-studio/assets/js/glass.js` (WebGL 2, no library, about 25 KB compressed). The page underneath stays ordinary HTML: it can be read, selected and clicked as before.
+Since AK Studio 3.1.0 the front page plays as one continuous 3D shot. Its sections stay ordinary blocks: the words, links and order are edited in WordPress as before, and the scene behind each one is built from what the section holds.
 
-- **Where it rests** is set in `plan()`: one short entry per section of the home page, found by the section's own class. Remove a section in the editor and its stop disappears; other pages have two stops, beside the title and in the footer.
-- **When it stays off:** visitors who ask for less motion, data-saver connections and browsers without WebGL 2 see the site without it. On slow devices it lowers its own resolution and, if that is not enough, switches itself off.
-- **To switch it off for everyone:** `add_filter( 'ak_studio_glass', '__return_false' );`
-- Pictures served from another domain (an image CDN) are shown as usual, but the glass cannot bend them unless they come from the site's own address.
+| Section | Scene | How it gives way to the next |
+| --- | --- | --- |
+| Opening (`ak/hero`) | The three lines of words wrap around the visitor, the hero films play on the far wall, the AK mark in glass stands between | The camera flies through the glass letter A |
+| Statement | A campaign photograph with the services band as a satin ribbon winding through it | The ribbon sweeps across the screen |
+| Services list | One photograph per service behind fluted glass, which sweeps across to change it | The picture turns away in blades of glass |
+| Websites | Real screenshots as screens hanging in space, desktop and phone | The camera flies through the glass letter K |
+| Selected work | A round hall: the chosen projects in front, the archive on the wall behind | The next section slides over it |
+| Platforms | Each platform's film full screen, bent by the glass mark | The next section slides over it |
+| Founders | One glass letter each, with websites inside the A and the runway inside the K | The next section slides over it |
+| Footer | Ribbon, mark and light behind the closing line | |
+
+- **Where the code is:** source in `stage/src/` (one file per scene in `acts/`, the changes between scenes in `cuts.js`), built into `ak-studio/assets/js/stage.js` with `bash stage/build.sh`. WebGL 2, no 3D library, about 31 KB compressed. Layout of the words over the scenes: `ak-studio/assets/css/stage.css`.
+- **Sections are optional.** Remove one in the editor and the shot goes on without it; sections without a scene (steps, event, journal, form) pass over the picture as plain pages.
+- **When it stays off:** visitors who ask for less motion, data-saver connections, browsers without WebGL 2 or a graphics card, and phones held sideways get the same page with the lighter scroll motion. On slow devices the scenes lower their own resolution and, if that is not enough, step aside.
+- **To switch it off for everyone:** `add_filter( 'ak_studio_stage', '__return_false' );`
+- **The statement's photograph** is the image named `lfd-s8-campaign-movement` in the media library. Pictures have to come from the site's own address: a scene cannot use files from another domain (an image CDN) unless that domain allows it.
+

@@ -31,9 +31,10 @@ add_action(
 			)
 		);
 
-		/** The glass mark can be switched off: add_filter( 'ak_studio_glass', '__return_false' ). */
-		if ( apply_filters( 'ak_studio_glass', true ) ) {
-			wp_enqueue_script( 'ak-glass', get_theme_file_uri( 'assets/js/glass.js' ), array( 'ak-studio' ), $v, $vend );
+		/** The front page's 3D stage can be switched off: add_filter( 'ak_studio_stage', '__return_false' ). */
+		if ( is_front_page() && apply_filters( 'ak_studio_stage', true ) ) {
+			wp_enqueue_style( 'ak-stage', get_theme_file_uri( 'assets/css/stage.css' ), array( 'ak-studio' ), $v );
+			wp_localize_script( 'ak-studio', 'akStage', ak_studio_stage_data( $v ) );
 		}
 
 		wp_dequeue_style( 'classic-theme-styles' );
