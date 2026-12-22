@@ -30,7 +30,7 @@ export default class Sites {
 	}
 	/* The screenshot inside its browser window, as one picture. */
 	window(url, name) {
-		const t = texture(), img = new Image();
+		const t = texture(), img = Object.assign(new Image(), { crossOrigin: 'anonymous' });
 		img.src = url;
 		img.decode().then(() => {
 			const w = small() ? 1000 : 1536, bar = Math.round(w * 0.031), h = Math.round(w * img.naturalHeight / img.naturalWidth) + bar, c = Object.assign(document.createElement('canvas'), { width: w, height: h }), x = c.getContext('2d');

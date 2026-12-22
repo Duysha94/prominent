@@ -26,7 +26,7 @@ export default class Founders {
 	sheet(urls) {
 		const t = texture(), w = 512, h = 320, c = Object.assign(document.createElement('canvas'), { width: w * 3, height: h * 2 }), x = c.getContext('2d');
 		if (!urls.length) return t;
-		Promise.all(Array.from({ length: 6 }, (_, i) => { const m = new Image(); m.src = urls[i % urls.length]; return m.decode().then(() => { x.imageSmoothingQuality = 'high'; x.drawImage(m, (i % 3) * w, i > 2 ? h : 0, w, h); }).catch(() => {}); })).then(() => fill(t, c));
+		Promise.all(Array.from({ length: 6 }, (_, i) => { const m = Object.assign(new Image(), { crossOrigin: 'anonymous' }); m.src = urls[i % urls.length]; return m.decode().then(() => { x.imageSmoothingQuality = 'high'; x.drawImage(m, (i % 3) * w, i > 2 ? h : 0, w, h); }).catch(() => {}); })).then(() => fill(t, c));
 		return t;
 	}
 	step() {}

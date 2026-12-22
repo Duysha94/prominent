@@ -9,7 +9,7 @@ export const photo = (url, { wrap, cap = small() ? 1100 : 2048 } = {}) => {
 	const t = texture();
 	kept.set(url, t);
 	t.done = (async () => {
-		const img = new Image();
+		const img = Object.assign(new Image(), { crossOrigin: 'anonymous' });
 		img.src = url;
 		await img.decode();
 		let src = img;
@@ -41,7 +41,7 @@ export const film = (poster, src) => {
 	f.want = () => { f.wanted = true; };
 	f.step = () => {
 		if (f.wanted && !f.video && src) {
-			f.video = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, preload: 'auto', src });
+			f.video = Object.assign(document.createElement('video'), { crossOrigin: 'anonymous', muted: true, loop: true, playsInline: true, preload: 'auto', src });
 			f.video.setAttribute('playsinline', '');
 		}
 		const v = f.video;
