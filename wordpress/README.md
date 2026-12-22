@@ -92,22 +92,23 @@ Still worth a look: the hero numbers (15+ years, 10 websites, 40+ runway seasons
 
 ## The front page in 3D
 
-Since AK Studio 3.1.0 the front page plays as one continuous 3D shot. Its sections stay ordinary blocks: the words, links and order are edited in WordPress as before, and the scene behind each one is built from what the section holds.
+Since AK Studio 3.2.0 the front page has one 3D object: a pane of thick glass with the studio's work set inside it. It stays with the visitor from section to section. The sections are ordinary blocks: words, links and order are edited in WordPress as before, and the pane shows the pictures and films each section already holds.
 
-| Section | Scene | How it gives way to the next |
-| --- | --- | --- |
-| Opening (`ak/hero`) | The three lines of words wrap around the visitor, the hero films play on the far wall, the AK mark in glass stands between | The camera flies through the glass letter A |
-| Statement | A campaign photograph with the services band as a satin ribbon winding through it | The ribbon sweeps across the screen |
-| Services list | One photograph per service behind fluted glass, which sweeps across to change it | The picture turns away in blades of glass |
-| Websites | Real screenshots as screens hanging in space, desktop and phone | The camera flies through the glass letter K |
-| Selected work | A round hall: the chosen projects in front, the archive on the wall behind | The next section slides over it |
-| Platforms | Each platform's film full screen, bent by the glass mark | The next section slides over it |
-| Founders | One glass letter each, with websites inside the A and the runway inside the K | The next section slides over it |
-| Footer | Ribbon, mark and light behind the closing line | |
+| Section | What the pane does |
+| --- | --- |
+| Opening (`ak/hero`) | Fills the screen with the hero films. The AK mark in amber glass hangs in front and opens as the page moves |
+| Statement | Draws back beside the words, the film still playing |
+| Services list | One photograph per service; the pane turns over to change it |
+| Websites | One website per turn, its phone version on a small pane in front |
+| Selected work | Takes its place in a row of panes that moves sideways |
+| Platforms | Comes back with each platform's film |
+| Footer | The mark again, whole and lit from behind |
 
-- **Where the code is:** source in `stage/src/` (one file per scene in `acts/`, the changes between scenes in `cuts.js`), built into `ak-studio/assets/js/stage.js` with `bash stage/build.sh`. WebGL 2, no 3D library, about 31 KB compressed. Layout of the words over the scenes: `ak-studio/assets/css/stage.css`.
-- **Sections are optional.** Remove one in the editor and the shot goes on without it; sections without a scene (steps, event, journal, form) pass over the picture as plain pages.
+Three rules keep it calm, and are worth keeping in later changes: one object at a time, one way of changing pictures (the turn), and no words over pictures after the first screen. The last one is enforced: the script measures the words and gives the pane only the space they leave free.
+
+- **Where the code is:** source in `stage/src/` (`pane.js` the glass pane, `glass.js` the mark, `scenes.js` what each section shows, `index.js` the frame), built into `ak-studio/assets/js/stage.js` with `bash stage/build.sh`. WebGL 2, no 3D library. Layout of the words beside the pane: `ak-studio/assets/css/stage.css`.
+- **Sections are optional.** Remove one in the editor and the pane goes on without it; the others (steps, event, founders, journal, form) are plain page sections.
 - **When it stays off:** visitors who ask for less motion, data-saver connections, browsers without WebGL 2 or a graphics card, and phones held sideways get the same page with the lighter scroll motion. On slow devices the scenes lower their own resolution and, if that is not enough, step aside.
 - **To switch it off for everyone:** `add_filter( 'ak_studio_stage', '__return_false' );`
-- **The statement's photograph** is the image named `lfd-s8-campaign-movement` in the media library. Pictures have to come from the site's own address: a scene cannot use files from another domain (an image CDN) unless that domain allows it.
+- **Pictures have to come from the site's own address:** the stage cannot use files from another domain (an image CDN) unless that domain allows it.
 

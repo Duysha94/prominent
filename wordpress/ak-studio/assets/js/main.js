@@ -83,34 +83,6 @@
 		matchMedia('(min-width: 901px)').addEventListener('change', (m) => { if (m.matches) setMenu(false); });
 	}
 
-	/* ── Kinetic headline: rows drift forever, faster when the page moves ── */
-	const rows = [...d.querySelectorAll('.kinetic__row')].map((row) => {
-		const track = row.querySelector('.kinetic__track');
-		return { row, track, dir: Number(row.dataset.dir) || -1, speed: Number(row.dataset.speed) || 0.5, x: 0, w: 1, set: gsap.quickSetter(track, 'x', 'px') };
-	});
-	const measure = () => rows.forEach((r) => {
-		r.w = r.track.scrollWidth / 2 || 1;
-		r.x = -r.w * (r.dir < 0 ? 0.15 : 0.6);
-		r.set(r.x);
-	});
-	if (rows.length) {
-		measure();
-		addEventListener('resize', measure);
-		if (d.fonts) d.fonts.ready.then(measure);
-	}
-	if (!reduced && rows.length) {
-		gsap.ticker.add((_t, dt) => {
-			const boost = 1 + Math.min(Math.abs(velocity) * 0.08, 7);
-			for (const r of rows) {
-				r.x += r.dir * r.speed * 100 * (dt / 1000) * boost;
-				if (r.x <= -r.w) r.x += r.w;
-				if (r.x > 0) r.x -= r.w;
-				r.set(r.x);
-			}
-			velocity *= 0.9;
-		});
-	}
-
 	/* ── Split headings into words that rise from a mask ───────────── */
 	const split = (el) => {
 		if (el.dataset.splitDone) return [];
@@ -240,7 +212,6 @@
 		if (hero && mine(hero)) {
 			/* The first screen holds while the headline parts and the mark flies past
 			   the reader; then the page slides up over the film, the band leading. */
-			const lines = gsap.utils.toArray('.kinetic__row', hero);
 			const band = hero.nextElementSibling;
 			const holds = band && band.matches('.band:not(.band--outline)');
 			const still = { immediateRender: false };
@@ -255,13 +226,8 @@
 					onUpdate: (s) => { if (arrival && s.progress > 0.01) { arrival.progress(1); arrival = null; } },
 				},
 			});
-			go.fromTo('.hero__media', { scale: 1 }, { scale: 1.3, duration: 1, ease: 'none', ...still }, 0)
-				.fromTo('.hero__scrim', { opacity: 1 }, { opacity: 0.5, ...still }, 0);
-			lines.forEach((l, i) => {
-				const side = i % 2 ? 1 : -1;
-				go.fromTo(l, { xPercent: 0, scale: 1, opacity: 1 }, { xPercent: i === 1 ? 0 : side * -46, scale: i === 1 ? 2.1 : 1, opacity: 0, transformOrigin: '50% 50%', ...still }, 0);
-			});
-			go.fromTo(['.hero__lede', '.hero .stats', '.hero__meta'], { opacity: 1, y: 0 }, { opacity: 0, y: -70, duration: k * 0.45, stagger: k * 0.05, ...still }, 0);
+			go.fromTo('.hero__media', { scale: 1 }, { scale: 1.12, duration: 1, ease: 'none', ...still }, 0)
+				.fromTo('.hero__inner', { opacity: 1, y: 0 }, { opacity: 0, y: -60, duration: k * 0.7, ...still }, 0);
 		}
 		gsap.utils.toArray('[data-parallax]').forEach((el) => {
 			const amount = Number(el.dataset.parallax) || 10;
@@ -286,16 +252,11 @@
 			x: 0, xPercent: 0, y: 0, yPercent: 0, z: 0, rotationX: 0, rotationY: 0, rotationZ: 0, scale: 1, ease: 'power2.out',
 			scrollTrigger: { trigger, start, end, scrub: 0.5 },
 		});
-		all('.svc__link').forEach((el, i) => swing(el, { xPercent: (i % 2 ? 9 : -9) * k, rotationX: -46 * k, transformOrigin: '50% 100%' }, 'top 102%', 'top 66%', el.parentElement));
-		all('.card-grid').forEach((g) => {
-			const cols = Math.max(1, getComputedStyle(g).gridTemplateColumns.split(' ').length);
-			[...g.children].forEach((el, i) => { const c = i % cols; swing(el, { y: (90 + c * 60) * k, z: -220 * k, rotationX: -30 * k, rotationY: (cols > 1 ? (c / (cols - 1) - 0.5) * -44 : 0) * k }, 'top 106%', 'top 58%'); });
+		/* One gesture for every picture: it turns a little to face the reader. */
+		all('.card-grid .card__media, .post-grid .card__media, .post-grid img, .platform__media, .is-style-founder .is-style-plate, .event__media').forEach((el) => {
+			if (el.parentElement.closest('.card__media')) return;
+			swing(el, { rotationY: -20 * k, z: -90 * k }, 'top 100%', 'top 58%', el.parentElement);
 		});
-		all('.post-grid').forEach((g) => [...g.children].forEach((el, i) => swing(el, { rotationY: (i % 3 - 1) * -38 * k, z: -200 * k })));
-		all('.platforms__big').forEach((g) => [...g.children].forEach((el, i) => swing(el, { xPercent: (i % 2 ? -26 : 26) * (small() ? 0 : 1), rotationY: (i % 2 ? -42 : 42) * k, z: -160 }, 'top 100%', 'top 42%')));
-		all('ol.is-style-steps-row > li').forEach((el, i) => swing(el, { rotationY: -64 * k, rotationX: 12, transformOrigin: '0% 50%', x: i * 24 * k }, 'top 98%', 'top 56%', el.parentElement));
-		all('.is-style-founder .is-style-plate').forEach((el, i) => swing(el, { rotationY: (i % 2 ? -52 : 52) * k, z: -200 }, 'top 100%', 'top 46%'));
-		all('.event__media').forEach((el) => { swing(el, { rotationY: 38 * k, scale: 0.8, z: -120 }, 'top 100%', 'top 34%'); });
 		all('.event__media img').forEach((el) => gsap.fromTo(el, { scale: 1.4 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } }));
 		all('.site-foot__word span').forEach((el) => gsap.fromTo(el, { xPercent: 14 }, { xPercent: -16, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'max', scrub: 0.6 } }));
 

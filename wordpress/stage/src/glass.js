@@ -4,16 +4,18 @@ import { gl, program, mesh, draw, target } from './gl.js';
 import { mul, trs, apply } from './math.js';
 import GEO from './mark.json';
 
-const VERT = `layout(location=0) in vec3 pos;layout(location=1) in vec3 nor;uniform mat4 MV;uniform mat4 P;centroid out vec3 w;centroid out vec3 n;centroid out vec3 l;
-void main(){l=pos/60000.;w=(MV*vec4(l,1.)).xyz;n=mat3(MV)*(nor/127.);gl_Position=P*vec4(w,1.);}`;
-const BACK = `centroid in vec3 w;centroid in vec3 n;centroid in vec3 l;out vec4 o;uniform vec3 c;uniform float s;void main(){o=vec4(normalize(n),(length(w)-length(c))/s);}`;
-const FRONT = `centroid in vec3 w;centroid in vec3 n;centroid in vec3 l;out vec4 o;uniform sampler2D page;uniform sampler2D next;uniform sampler2D back;uniform mat4 P;uniform mat4 MV;uniform vec2 px;uniform float s;uniform vec3 c;uniform float time;uniform float light;uniform float show;uniform int taps;uniform float deep;uniform float inside;uniform float still;uniform vec3 tint;uniform float rim;
-float box(float x,float c,float h,float f){return smoothstep(h+f,h-f,abs(x-c));}
+/* The studio around the glass, shared by everything made of it. Needs `light`. */
+export const STUDIO = `float box(float x,float c,float h,float f){return smoothstep(h+f,h-f,abs(x-c));}
 /* The studio around the glass: tall white strips, a top box, the brand's orange from below. */
 vec3 studio(vec3 d){float a=atan(d.x,d.z)+light;a=mod(a+3.14159,6.28318)-3.14159;float y=d.y;vec3 k=vec3(.012,.013,.016);
 k+=vec3(1.,.97,.93)*4.2*box(a,-.95,.07,.05)*box(y,.1,.75,.12);k+=vec3(.95,.97,1.)*1.9*box(a+y*.55,.5,.17,.05)*box(y,.1,.62,.2);k+=vec3(.95,.97,1.)*.9*box(a+y*.55,.16,.05,.03)*box(y,.1,.62,.2);k+=vec3(1.,.8,.66)*.8*box(a+y*.55,-.42,.2,.16)*box(y,-.05,.5,.3);k+=vec3(1.)*3.*box(a,2.35,.05,.05)*box(y,0.,.8,.1);
 k+=vec3(1.,.42,.1)*2.4*box(a,-2.3,.3,.2)*box(y,-.1,.7,.2);k+=vec3(1.,.95,.88)*1.5*smoothstep(.74,.95,y);k+=vec3(1.,.36,.07)*1.7*smoothstep(-.35,-.95,y);return k;}
-mat3 R;
+`;
+const VERT = `layout(location=0) in vec3 pos;layout(location=1) in vec3 nor;uniform mat4 MV;uniform mat4 P;centroid out vec3 w;centroid out vec3 n;centroid out vec3 l;
+void main(){l=pos/60000.;w=(MV*vec4(l,1.)).xyz;n=mat3(MV)*(nor/127.);gl_Position=P*vec4(w,1.);}`;
+const BACK = `centroid in vec3 w;centroid in vec3 n;centroid in vec3 l;out vec4 o;uniform vec3 c;uniform float s;void main(){o=vec4(normalize(n),(length(w)-length(c))/s);}`;
+const FRONT = `centroid in vec3 w;centroid in vec3 n;centroid in vec3 l;out vec4 o;uniform sampler2D page;uniform sampler2D next;uniform sampler2D back;uniform mat4 P;uniform mat4 MV;uniform vec2 px;uniform float s;uniform vec3 c;uniform float time;uniform float light;uniform float show;uniform int taps;uniform float deep;uniform float inside;uniform float still;uniform vec3 tint;uniform float rim;
+${STUDIO}mat3 R;
 void far(ivec2 f,vec3 b0,vec3 N,float dw,out vec3 B,out float t){vec4 b=texelFetch(back,clamp(f,ivec2(0),textureSize(back,0)-1),0);if(length(b.xyz)<.1){B=-N;t=s*.02;return;}B=normalize(b.xyz);float z=dot(B,R[2]),k=smoothstep(.75,1.,abs(z));if(abs(z)>.985)B=R[2]*sign(z);B=normalize(B+b0*k*sign(z));t=clamp(b.w*s-dw,s*.004,s*.5);}
 vec2 seen(vec3 q){vec4 k=P*vec4(q,1.);return k.xy/k.w*.5+.5;}
 vec2 bend(vec3 I,vec3 N,vec3 B,float t,float ior,out vec3 q){vec3 a=refract(I,N,1./ior);vec3 p=w+a*t;vec3 b=refract(a,-B,ior);if(dot(b,b)<.01)b=reflect(a,-B);q=b;float z=min(b.z,-.22);vec3 h=p+vec3(b.xy/-z,-1.)*deep*s;vec3 g=p+I/-I.z*deep*s;return seen(vec3(mix(h.xy,g.xy,still),h.z));}
