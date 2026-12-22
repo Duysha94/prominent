@@ -1,10 +1,12 @@
 /**
  * Brief form: sends in place when JavaScript is available; without it the
- * form posts normally and the page reloads with a confirmation.
+ * form posts normally and the page reloads with a confirmation. Its texts
+ * come from the form block (data-texts).
  */
 (() => {
-	const t = window.akBrief || {};
 	document.querySelectorAll('form[data-brief]').forEach((form) => {
+		let t = {};
+		try { t = JSON.parse(form.dataset.texts || '{}'); } catch (e) { /* the server's messages still work */ }
 		const body = form.querySelector('[data-brief-body]');
 		const done = form.querySelector('[data-brief-done]');
 		const error = form.querySelector('[data-brief-error]');
@@ -43,22 +45,22 @@
 			// Client-side pass first: the same rules the server applies.
 			const problems = {};
 			const val = (n) => (form.elements[n] ? String(form.elements[n].value || '').trim() : '');
-			if (!val('ak_name')) problems.ak_name = form.elements.ak_name.validationMessage || 'Required';
-			if (form.elements.ak_email && !form.elements.ak_email.checkValidity()) problems.ak_email = form.elements.ak_email.validationMessage;
-			if (val('ak_message').length < 10) problems.ak_message = form.elements.ak_message.validationMessage || 'Please tell us a little more.';
-			if (form.elements.ak_consent && !form.elements.ak_consent.checked) problems.ak_consent = form.elements.ak_consent.validationMessage || 'Required';
+			if (!val('ak_name')) problems.ak_name = t.errorName;
+			if (form.elements.ak_email && !form.elements.ak_email.checkValidity()) problems.ak_email = t.errorEmail;
+			if (val('ak_message').length < 10) problems.ak_message = t.errorMessage;
+			if (form.elements.ak_consent && !form.elements.ak_consent.checked) problems.ak_consent = t.errorConsent;
 			const keys = Object.keys(problems);
 			if (keys.length) {
 				let first = null;
 				keys.forEach((k) => { const el = mark(k, problems[k]); first = first || el; });
-				showError(t.invalid || 'Please check the highlighted fields.');
+				showError(t.errorFields);
 				if (first) first.focus();
 				return;
 			}
 
 			button.disabled = true;
 			form.setAttribute('aria-busy', 'true');
-			if (label) label.textContent = t.sending || 'Sending…';
+			if (label) label.textContent = t.sending;
 			try {
 				const data = new FormData(form);
 				data.append('ak_ajax', '1');
@@ -76,10 +78,10 @@
 				if (window.turnstile) form.querySelectorAll('.cf-turnstile').forEach((w) => { try { window.turnstile.reset(w); } catch (x) {} });
 				let first = null;
 				Object.entries(json.fields || {}).forEach(([k, m]) => { const el = mark(k, m); first = first || el; });
-				showError(json.message || t.failed);
+				showError(json.message || t.errorFailed);
 				(first || error).focus && (first || error).focus();
 			} catch (err) {
-				showError(t.failed || 'Something went wrong.');
+				showError(t.errorFailed);
 			} finally {
 				button.disabled = false;
 				form.removeAttribute('aria-busy');

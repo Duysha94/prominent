@@ -185,9 +185,9 @@ function ak_brand_project( $post = null ): array {
  * The six disciplines as top-level capability terms, plus relationship and type terms (idempotent).
  */
 function ak_brand_seed_capabilities(): void {
-	foreach ( ak_brand_movements() as $movement ) {
-		if ( ! term_exists( $movement['slug'], 'ak_capability' ) ) {
-			wp_insert_term( $movement['name'], 'ak_capability', array( 'slug' => $movement['slug'] ) );
+	foreach ( ak_brand_disciplines() as $slug => $name ) {
+		if ( ! term_exists( $slug, 'ak_capability' ) ) {
+			wp_insert_term( $name, 'ak_capability', array( 'slug' => $slug ) );
 		}
 	}
 	foreach ( array( 'ak-owned' => 'Managed by AK', 'client' => 'Client', 'collaboration' => 'Collaboration' ) as $slug => $name ) {
@@ -197,12 +197,8 @@ function ak_brand_seed_capabilities(): void {
 	}
 	$order = 0;
 	foreach ( array( 'website' => 'Websites', 'shoot' => 'Photo & film', 'show' => 'Shows & events', 'brand' => 'Brands', 'platform' => 'Platforms' ) as $slug => $name ) {
-		$term = term_exists( $slug, 'ak_project_type' );
-		if ( ! $term ) {
-			$term = wp_insert_term( $name, 'ak_project_type', array( 'slug' => $slug ) );
-		} else {
-			wp_update_term( (int) $term['term_id'], 'ak_project_type', array( 'name' => $name ) );
-		}
+		// Created once: a type renamed under Work → Project type keeps its new name.
+		$term = term_exists( $slug, 'ak_project_type' ) ?: wp_insert_term( $name, 'ak_project_type', array( 'slug' => $slug ) );
 		if ( ! is_wp_error( $term ) ) {
 			update_term_meta( (int) $term['term_id'], 'ak_order', ++$order );
 		}

@@ -14,7 +14,10 @@
 	const small = () => matchMedia('(max-width: 900px)').matches;
 	const saveData = Boolean(navigator.connection && navigator.connection.saveData);
 
-	const i18n = window.akStudio || { close: 'Close', prev: 'Previous image', next: 'Next image', play: 'Play film' };
+	const i18n = window.akStudio || {}; // Words from Settings → AK Studio → Small words.
+
+	/* On a slow connection the first screen has been read by now: leave it still. */
+	const late = performance.now() > 2500;
 
 	/* The page column is measured from the viewport minus the scrollbar. */
 	const setSbw = () => root.style.setProperty('--sbw', Math.max(0, innerWidth - root.clientWidth) + 'px');
@@ -69,18 +72,65 @@
 	addEventListener('scroll', onScroll, { passive: true });
 	onScroll();
 	if (menuBtn && head) {
-		const setMenu = (open) => {
+		const rest = [...d.body.children].filter((el) => el !== head && !/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(el.tagName) && !el.matches('.grain, .cursor, #wpadminbar'));
+		const isOpen = () => head.classList.contains('is-open');
+		const setMenu = (open, refocus = true) => {
+			if (open === isOpen()) return;
 			head.classList.toggle('is-open', open);
 			menuBtn.setAttribute('aria-expanded', String(open));
-			menuBtn.textContent = open ? menuBtn.dataset.close || 'Close' : menuBtn.dataset.open || 'Menu';
+			menuBtn.textContent = open ? menuBtn.dataset.close : menuBtn.dataset.open;
+			rest.forEach((el) => { el.inert = open; });
 			if (lenis) open ? lenis.stop() : lenis.start();
 			root.style.overflow = open ? 'hidden' : '';
+			if (open) {
+				const first = head.querySelector('.nav a');
+				if (first) first.focus({ preventScroll: true });
+			} else if (refocus) {
+				menuBtn.focus({ preventScroll: true });
+			}
 		};
 		menuBtn.dataset.open = menuBtn.textContent.trim();
-		menuBtn.addEventListener('click', () => setMenu(!head.classList.contains('is-open')));
-		d.querySelectorAll('.nav a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
-		addEventListener('keydown', (e) => { if (e.key === 'Escape' && head.classList.contains('is-open')) { setMenu(false); menuBtn.focus(); } });
-		matchMedia('(min-width: 901px)').addEventListener('change', (m) => { if (m.matches) setMenu(false); });
+		menuBtn.addEventListener('click', () => setMenu(!isOpen()));
+		d.querySelectorAll('.nav a').forEach((a) => a.addEventListener('click', () => setMenu(false, false)));
+		addEventListener('keydown', (e) => {
+			if (!isOpen()) return;
+			if (e.key === 'Escape') { setMenu(false); return; }
+			if (e.key !== 'Tab') return;
+			// Round the menu: button → links → button.
+			const stops = [...head.querySelectorAll('.nav a'), menuBtn];
+			const at = stops.indexOf(d.activeElement);
+			e.preventDefault();
+			stops[(at + (e.shiftKey ? -1 : 1) + stops.length) % stops.length].focus();
+		});
+		matchMedia('(min-width: 901px)').addEventListener('change', (m) => { if (m.matches) setMenu(false, false); });
+	}
+
+	/* ── Kinetic headline: rows drift forever, faster when the page moves ── */
+	const rows = [...d.querySelectorAll('.kinetic__row')].map((row) => {
+		const track = row.querySelector('.kinetic__track');
+		return { row, track, dir: Number(row.dataset.dir) || -1, speed: Number(row.dataset.speed) || 0.5, x: 0, w: 1, set: gsap.quickSetter(track, 'x', 'px') };
+	});
+	const measure = () => rows.forEach((r) => {
+		r.w = r.track.scrollWidth / 2 || 1;
+		r.x = -r.w * (r.dir < 0 ? 0.15 : 0.6);
+		r.set(r.x);
+	});
+	if (rows.length) {
+		measure();
+		addEventListener('resize', measure);
+		if (d.fonts) d.fonts.ready.then(measure);
+	}
+	if (!reduced && rows.length) {
+		gsap.ticker.add((_t, dt) => {
+			const boost = 1 + Math.min(Math.abs(velocity) * 0.08, 7);
+			for (const r of rows) {
+				r.x += r.dir * r.speed * 100 * (dt / 1000) * boost;
+				if (r.x <= -r.w) r.x += r.w;
+				if (r.x > 0) r.x -= r.w;
+				r.set(r.x);
+			}
+			velocity *= 0.9;
+		});
 	}
 
 	/* ── Split headings into words that rise from a mask ───────────── */
@@ -112,48 +162,15 @@
 		return el.querySelectorAll('.w__in');
 	};
 
-	/* ── The stage: on capable screens the front page is one 3D shot ── */
-	const hero = d.querySelector('[data-hero]');
-	const stageCfg = window.akStage;
-	const canStage = () => {
-		if (!hero || !stageCfg || !stageCfg.src || reduced || saveData || !ST || innerHeight < 440) return false;
-		if (window.akStageKeep) return true;
-		try {
-			const gl = d.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
-			if (!gl) return false;
-			/* Drawn by the processor instead of a graphics card, the scenes would only slow the page down. */
-			const info = gl.getExtension('WEBGL_debug_renderer_info');
-			if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))) return false;
-			const lose = gl.getExtension('WEBGL_lose_context');
-			if (lose) lose.loseContext();
-			return true;
-		} catch (e) { return false; }
-	};
-	const staged = canStage();
-	if (staged) {
-		const main = hero.parentElement;
-		const mark = (sel, name) => { const x = main.querySelector(sel); const el = x && [...main.children].find((c) => c.contains(x)); if (el && !el.dataset.act) el.dataset.act = name; };
-		mark('[data-hero]', 'hero');
-		mark('.is-style-statement', 'idea');
-		mark('[data-svc]', 'services');
-		mark('.card__media--screens', 'sites');
-		mark('[data-rail]', 'work');
-		mark('.platforms__big', 'platforms');
-		mark('.is-style-founder', 'founders');
-		root.classList.add('will-stage');
-	}
-	/* Sections that play on the stage bring their own entrances. */
-	let mine = (el) => !el.closest('[data-act]');
-
 	/* ── Arrival (front page hero) ─────────────────────────────────── */
+	const hero = d.querySelector('[data-hero]');
 	const heroRise = hero ? gsap.utils.toArray('[data-rise]', hero) : [];
-	let arrival = null;
-	if (hero && !reduced) {
+	if (hero && !reduced && !late) {
+		gsap.set(heroRise, { opacity: 0, y: 26 });
 		const tl = gsap.timeline({ delay: 0.15 });
 		tl.from('.kinetic__track', { yPercent: 118, duration: 1.4, ease: 'expo.out', stagger: 0.12 }, 0)
 			.to(heroRise, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08 }, 0.55)
 			.from('.hero__media', { scale: 1.12, opacity: 0, duration: 2.2, ease: 'expo.out' }, 0);
-		arrival = tl;
 		hero.querySelectorAll('[data-count]').forEach((el) => {
 			const end = Number(el.dataset.count);
 			const o = { v: 0 };
@@ -163,8 +180,7 @@
 
 	/* ── Entrances everywhere else ─────────────────────────────────── */
 	// Blocks typed in the editor join in, but only those not yet on screen (no flash).
-	const below = (el) => mine(el) && el.getBoundingClientRect().top > innerHeight * 0.9;
-	const entrances = () => {
+	const below = (el) => el.getBoundingClientRect().top > innerHeight * 0.9;
 	if (!reduced) {
 		d.querySelectorAll('.entry :is(.is-style-display, .is-style-display-xl), .site-foot__body .is-style-display-xl').forEach((el) => { if (below(el) && !el.closest('[data-split]')) el.setAttribute('data-split', ''); });
 		d.querySelectorAll('.entry :is(.is-style-eyebrow, .is-style-lead, .wp-block-buttons, .wp-block-details, .ak-faq > .wp-block-group__inner-container > h2, ol.is-style-steps-row > li, ul.is-style-cards > li, ul.is-style-timeline > li, .wp-block-quote, .is-style-founder, .facts)').forEach((el) => {
@@ -174,9 +190,11 @@
 			if (below(el) && !el.closest('[data-reveal]')) el.setAttribute('data-reveal', '');
 		});
 	}
-	const rise = gsap.utils.toArray('[data-rise]').filter((el) => !heroRise.includes(el) && mine(el));
-	const reveals = gsap.utils.toArray('[data-reveal]').filter(mine);
-	const splits = gsap.utils.toArray('[data-split]').filter(mine);
+	const headRise = gsap.utils.toArray('.page-head [data-rise]');
+	if (headRise.length && !reduced && !late) gsap.fromTo(headRise, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1.05, ease: 'expo.out', stagger: 0.08 });
+	const rise = gsap.utils.toArray('[data-rise]').filter((el) => !heroRise.includes(el) && !headRise.includes(el));
+	const reveals = gsap.utils.toArray('[data-reveal]');
+	const splits = gsap.utils.toArray('[data-split]');
 	if (reduced || !ST) {
 		gsap.set(rise, { opacity: 1, y: 0 });
 		reveals.forEach((el) => el.classList.add('is-in'));
@@ -184,7 +202,7 @@
 		ST.batch(rise, {
 			start: 'top 92%',
 			once: true,
-			onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 1.05, ease: 'expo.out', stagger: 0.08, overwrite: 'auto' }),
+			onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 1.05, ease: 'expo.out', stagger: 0.08, overwrite: true }),
 		});
 		ST.batch(reveals, {
 			start: 'top 94%',
@@ -192,42 +210,24 @@
 			onEnter: (batch) => batch.forEach((el, i) => setTimeout(() => el.classList.add('is-in'), i * 90)),
 		});
 		splits.forEach((el) => {
+			if (late && !below(el)) return;
 			const words = split(el);
 			if (!words.length) return;
-			/* Each word rolls up over the edge of its line; the serif accent swings in from the side. */
 			gsap.from(words, {
-				yPercent: 118, rotationX: -80, transformOrigin: '50% 100% -0.35em', duration: 1.25, ease: 'expo.out', stagger: 0.045,
-				skewX: (_i, w) => (w.closest('em') ? -16 : 0), xPercent: (_i, w) => (w.closest('em') ? 34 : 0),
-				scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+				yPercent: 112, duration: 1.15, ease: 'expo.out', stagger: 0.035,
+				scrollTrigger: { trigger: el, start: 'top 90%', once: true },
 			});
 		});
 	}
 
-	};
-	entrances();
-
 	/* ── Depth: hero and image parallax ────────────────────────────── */
-	const depth = () => {
 	if (ST && !reduced) {
-		if (hero && mine(hero)) {
-			/* The first screen holds while the headline parts and the mark flies past
-			   the reader; then the page slides up over the film, the band leading. */
-			const band = hero.nextElementSibling;
-			const holds = band && band.matches('.band:not(.band--outline)');
-			const still = { immediateRender: false };
-			if (holds) root.classList.add('has-hold');
-			const k = holds ? (small() ? 0.38 : 0.46) : 1;
-			const go = gsap.timeline({
-				defaults: { ease: 'power1.in', duration: k },
-				scrollTrigger: {
-					id: 'ak-hero', trigger: hero, start: () => (hero.offsetHeight > innerHeight + 2 ? 'bottom bottom' : 'top top'),
-					...(holds ? { endTrigger: band, end: 'top top', pin: true, pinSpacing: false, anticipatePin: 1 } : { end: 'bottom top' }),
-					scrub: true, invalidateOnRefresh: true, refreshPriority: 2,
-					onUpdate: (s) => { if (arrival && s.progress > 0.01) { arrival.progress(1); arrival = null; } },
-				},
-			});
-			go.fromTo('.hero__media', { scale: 1 }, { scale: 1.12, duration: 1, ease: 'none', ...still }, 0)
-				.fromTo('.hero__inner', { opacity: 1, y: 0 }, { opacity: 0, y: -60, duration: k * 0.7, ...still }, 0);
+		if (hero) {
+			const span = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true };
+			gsap.to('.hero__media', { yPercent: 16, ease: 'none', scrollTrigger: span });
+			gsap.to('.kinetic__row:nth-child(2)', { xPercent: -6, ease: 'none', scrollTrigger: span });
+			gsap.to('.kinetic__row:nth-child(4)', { xPercent: 6, ease: 'none', scrollTrigger: span });
+			gsap.to('.hero__inner', { opacity: 0.25, y: -60, ease: 'none', scrollTrigger: { trigger: hero, start: '55% top', end: 'bottom top', scrub: true } });
 		}
 		gsap.utils.toArray('[data-parallax]').forEach((el) => {
 			const amount = Number(el.dataset.parallax) || 10;
@@ -240,58 +240,14 @@
 		});
 	}
 
-	};
-	depth();
-
-	/* ── Depth: pieces swing into place as they come up the page ───── */
-	const swings = () => {
-	if (ST && !reduced) {
-		const all = (sel) => gsap.utils.toArray(sel).filter(mine);
-		const k = small() ? 0.6 : 1;
-		const swing = (el, from, start = 'top 104%', end = 'top 60%', trigger = el) => gsap.fromTo(el, { transformPerspective: 1100, ...from }, {
-			x: 0, xPercent: 0, y: 0, yPercent: 0, z: 0, rotationX: 0, rotationY: 0, rotationZ: 0, scale: 1, ease: 'power2.out',
-			scrollTrigger: { trigger, start, end, scrub: 0.5 },
-		});
-		/* One gesture for every picture: it turns a little to face the reader. */
-		all('.card-grid .card__media, .post-grid .card__media, .post-grid img, .platform__media, .is-style-founder .is-style-plate, .event__media').forEach((el) => {
-			if (el.parentElement.closest('.card__media')) return;
-			swing(el, { rotationY: -20 * k, z: -90 * k }, 'top 100%', 'top 58%', el.parentElement);
-		});
-		all('.event__media img').forEach((el) => gsap.fromTo(el, { scale: 1.4 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } }));
-		all('.site-foot__word span').forEach((el) => gsap.fromTo(el, { xPercent: 14 }, { xPercent: -16, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'max', scrub: 0.6 } }));
-
-		/* The moving band answers the scroll. */
-		d.querySelectorAll('.band__track').forEach((el) => {
-			let rate = 1;
-			gsap.ticker.add(() => {
-				const a = el.getAnimations ? el.getAnimations()[0] : null;
-				const want = 1 + Math.min(Math.abs(velocity) * 0.22, 9);
-				rate += (want - rate) * 0.12;
-				if (a && Math.abs(a.playbackRate - rate) > 0.02) a.updatePlaybackRate ? a.updatePlaybackRate(rate) : (a.playbackRate = rate);
-			});
-		});
-
-		/* Pictures lean towards the pointer. */
-		if (fine) {
-			d.querySelectorAll('.card__media, .platform__media, .event__media').forEach((el) => {
-				if (el.closest('[data-rail]')) return;
-				const box = el.matches('.event__media') ? el.parentElement : el;
-				gsap.set(el, { transformPerspective: 900 });
-				if (box !== el) return;
-				const rx = gsap.quickTo(el, 'rotationX', { duration: 0.7, ease: 'power3' });
-				const ry = gsap.quickTo(el, 'rotationY', { duration: 0.7, ease: 'power3' });
-				el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - 0.5) * 15); rx(((e.clientY - r.top) / r.height - 0.5) * -13); });
-				el.addEventListener('pointerleave', () => { rx(0); ry(0); });
-			});
-		}
-	}
-
-	};
-	swings();
-
 	/* ── Video: load what is needed, play only what is seen ────────── */
 	const pickSrc = (v) => (small() && v.dataset.srcSm ? v.dataset.srcSm : v.dataset.src);
-	const load = (v) => { if (v && !v.getAttribute('src') && v.dataset.src) { v.src = pickSrc(v); v.load(); } };
+	const load = (v) => {
+		if (!v || v.getAttribute('src') || !v.dataset.src) return;
+		if (v.dataset.poster) v.poster = v.dataset.poster;
+		v.src = pickSrc(v);
+		v.load();
+	};
 	const play = (v) => { if (saveData) return; load(v); const p = v.play(); if (p) p.catch(() => {}); };
 
 	const autos = [...d.querySelectorAll('video[data-autoplay]')];
@@ -335,83 +291,47 @@
 		swapText(kind, v.dataset.kind || '');
 		runBar();
 	};
-	const reel = () => { if (clips.length && !reduced && !saveData) {
-		play(clips[0]);
-		if (clips.length > 1) {
-			setTimeout(() => load(clips[1]), 2500);
-			runBar();
-			const start = () => { if (!timer) timer = setInterval(next, HOLD * 1000); };
-			const stop = () => { clearInterval(timer); timer = null; };
-			start();
-			if (hero && 'IntersectionObserver' in window) {
-				new IntersectionObserver(([e]) => {
-					if (e.isIntersecting) { start(); clips[cur].play().catch(() => {}); } else { stop(); clips.forEach((c) => c.pause()); }
-				}).observe(hero);
-			}
-			d.addEventListener('visibilitychange', () => (d.hidden ? stop() : start()));
+	// The films wait until the page itself has arrived: text and the first still come first.
+	const reel = () => {
+		let seen = true;
+		const start = () => {
+			if (!seen || d.hidden) return;
+			play(clips[cur]);
+			if (clips.length > 1 && !timer) { runBar(); timer = setInterval(next, HOLD * 1000); }
+		};
+		const stop = () => { clearInterval(timer); timer = null; clips.forEach((c) => c.pause()); };
+		start();
+		if (clips.length > 1) setTimeout(() => seen && load(clips[1]), 2500);
+		if (hero && 'IntersectionObserver' in window) {
+			new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) start(); else stop(); }).observe(hero);
 		}
-	} };
-	if (staged) {
-		/* The stage plays the films; the page keeps their titles in step. */
-		if (clips.length) play(clips[0]);
-		runBar();
-		hero.addEventListener('ak:clip', (e) => {
-			const v = clips[e.detail];
-			swapText(num, String(e.detail + 1).padStart(2, '0'));
-			swapText(label, v.dataset.label || '');
-			swapText(kind, v.dataset.kind || '');
-			runBar();
-		});
-		hero.addEventListener('ak:on', () => clips.forEach((c) => c.pause()));
-	} else reel();
+		d.addEventListener('visibilitychange', () => (d.hidden ? stop() : start()));
+	};
+	if (clips.length && !reduced && !saveData) {
+		if (d.readyState === 'complete') reel(); else addEventListener('load', () => setTimeout(reel, 0));
+	}
 
 	/* ── Selected work: pinned horizontal rail on wide screens ─────── */
 	const rail = d.querySelector('[data-rail]');
-	const railway = () => {
-	if (rail && mine(rail) && ST && !reduced) {
+	if (rail && ST && !reduced) {
 		const viewport = rail.querySelector('.work__viewport');
 		const track = rail.querySelector('[data-rail-track]');
 		const mm = gsap.matchMedia();
 		mm.add('(min-width: 901px)', () => {
 			const dist = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
 			if (dist() < 40) return undefined;
-			/* The cards stand on the inside of a drum and turn to face the reader in the middle. */
-			const cards = [...track.children].map((el) => ({ el, img: el.querySelector('.card__media img') }));
-			let spots = [];
-			const spot = () => { spots = cards.map(({ el }) => el.offsetLeft + el.offsetWidth / 2); };
-			const bendRail = () => {
-				const x = Number(gsap.getProperty(track, 'x')) || 0;
-				cards.forEach(({ el, img }, i) => {
-					const c = Math.max(-1, Math.min(1, (spots[i] + x - innerWidth / 2) / innerWidth));
-					gsap.set(el, { rotationY: c * -34, z: -Math.abs(c) * 220, transformPerspective: 1200 });
-					if (img) gsap.set(img, { xPercent: c * -12, scale: 1.26 });
-				});
-			};
 			const tween = gsap.to(track, {
 				x: () => -dist(), ease: 'none',
-				scrollTrigger: { id: 'ak-rail', trigger: viewport, start: 'center center', end: () => '+=' + dist(), pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1, refreshPriority: 1 },
-				onUpdate: () => bendRail(),
+				scrollTrigger: { trigger: viewport, start: 'center center', end: () => '+=' + dist(), pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1 },
 			});
-			rail.classList.add('is-deep');
-			spot();
-			bendRail();
-			ST.addEventListener('refresh', spot);
-			return () => {
-				ST.removeEventListener('refresh', spot);
-				rail.classList.remove('is-deep');
-				cards.forEach(({ el, img }) => gsap.set([el, img].filter(Boolean), { clearProps: 'transform' }));
-				if (tween.scrollTrigger) tween.scrollTrigger.kill();
-			};
+			return () => tween.scrollTrigger && tween.scrollTrigger.kill();
 		});
 	}
-
-	};
-	railway();
 
 	/* ── Services: a photograph follows the pointer ────────────────── */
 	const svc = d.querySelector('[data-svc]');
 	const float = d.querySelector('[data-svc-float]');
-	if (svc && float && fine && !reduced && !staged) {
+	if (svc && float && fine && !reduced) {
 		const img = float.querySelector('img');
 		gsap.set(float, { xPercent: -50, yPercent: -50 });
 		const xTo = gsap.quickTo(float, 'x', { duration: 0.55, ease: 'power3' });
@@ -587,27 +507,6 @@
 			cursor.classList.toggle('is-hover', Boolean(t));
 			if (tag) tag.textContent = (t && t.dataset.cursor) || '';
 		});
-	}
-
-	/* ── Raise the stage once the page itself has settled ───────────── */
-	if (staged) {
-		const plain = () => {
-			/* It could not open: the sections get the page's ordinary motion back. */
-			const was = new Set(d.querySelectorAll('[data-act]'));
-			was.forEach((el) => delete el.dataset.act);
-			root.classList.remove('will-stage', 'has-stage', 'stage-on');
-			mine = (el) => [...was].some((x) => x.contains(el));
-			entrances(); depth(); swings(); reel(); railway();
-			ST.refresh();
-		};
-		const raise = () => {
-			const s = d.createElement('script');
-			s.src = stageCfg.src;
-			s.onload = () => window.akOpenStage({ gsap, ST, lenis, giveUp: plain }).then((ok) => { if (!ok) plain(); }).catch((e) => { console.warn(e); plain(); });
-			s.onerror = plain;
-			d.head.append(s);
-		};
-		if (d.readyState === 'complete') raise(); else addEventListener('load', raise);
 	}
 
 	/* Layout can change after fonts and images settle: keep triggers honest. */

@@ -106,10 +106,10 @@ add_action(
  */
 function ak_studio_nav_fallback(): void {
 	$items = array();
-	foreach ( array( 'work' => __( 'Work', 'ak-studio' ), 'services' => __( 'Services', 'ak-studio' ), 'show-in-london' => __( 'Show in London', 'ak-studio' ), 'about' => __( 'Studio', 'ak-studio' ), 'journal' => __( 'Journal', 'ak-studio' ), 'contact' => __( 'Contact', 'ak-studio' ) ) as $path => $label ) {
+	foreach ( array( 'work', 'services', 'show-in-london', 'about', 'journal', 'contact' ) as $path ) {
 		$page = get_page_by_path( $path );
 		if ( $page && 'publish' === $page->post_status ) {
-			$items[ get_permalink( $page ) ] = $label;
+			$items[ get_permalink( $page ) ] = get_the_title( $page );
 		}
 	}
 	echo '<ul class="nav__list">';

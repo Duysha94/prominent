@@ -1,6 +1,7 @@
 <?php
 /**
- * Category, tag and date archives of the journal.
+ * Category, tag and date archives of the journal. The words around the list are
+ * those of the Journal page.
  *
  * @package AK_Studio
  */
@@ -13,12 +14,12 @@ get_header();
 	<?php
 	ak_studio_title_header(
 		array(
-			'eyebrow' => esc_html__( 'Journal', 'ak-studio' ),
-			'heading' => esc_html( wp_strip_all_tags( get_the_archive_title() ) ),
+			'eyebrow' => ak_studio_page_link( (int) get_option( 'page_for_posts' ) ),
+			'heading' => esc_html( wp_strip_all_tags( is_category() || is_tag() ? single_term_title( '', false ) : get_the_archive_title() ) ),
 			'lede'    => wp_strip_all_tags( get_the_archive_description() ),
 		)
 	);
-	get_template_part( 'template-parts/post-list' );
+	ak_studio_listing( (int) get_option( 'page_for_posts' ) );
 	?>
 </main>
 <?php

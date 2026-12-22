@@ -21,7 +21,7 @@ get_header();
 		}
 	} else {
 		ak_studio_title_header( array( 'heading' => esc_html( wp_strip_all_tags( get_the_archive_title() ) ) ) );
-		get_template_part( 'template-parts/post-list' );
+		ak_studio_listing();
 	}
 	?>
 </main>

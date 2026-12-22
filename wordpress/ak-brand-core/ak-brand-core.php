@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       AK Brand Core
  * Plugin URI:        https://akbrand.studio
- * Description:       Everything the AK Brand Development Studio site knows and edits, independent of the theme: the page blocks (hero reel, page header, services, work, event, facts, brief form, journal, moving band), the project model, the project brief form and its inbox, search and sharing data, cookie consent, and the launch content installer.
- * Version:           2.4.1
+ * Description:       Everything the AK Brand Development Studio site knows and edits, independent of the theme: the page blocks, the shared texts (footer, 404, search, cookie banner), the project model, the brief form and its inbox, search and sharing data, and the photo sizes kept in the media library.
+ * Version:           3.3.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            AK Brand Development Studio
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AK_BRAND_CORE_VERSION', '2.4.1' );
+define( 'AK_BRAND_CORE_VERSION', '3.3.0' );
 define( 'AK_BRAND_CORE_FILE', __FILE__ );
 define( 'AK_BRAND_CORE_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -29,15 +29,11 @@ require_once AK_BRAND_CORE_DIR . 'includes/seo.php';
 require_once AK_BRAND_CORE_DIR . 'includes/consent.php';
 require_once AK_BRAND_CORE_DIR . 'includes/focus.php';
 require_once AK_BRAND_CORE_DIR . 'includes/blocks.php';
-require_once AK_BRAND_CORE_DIR . 'includes/content/blocks.php';
-require_once AK_BRAND_CORE_DIR . 'includes/content/media.php';
-require_once AK_BRAND_CORE_DIR . 'includes/content/media-focus.php';
-require_once AK_BRAND_CORE_DIR . 'includes/content/pages.php';
-require_once AK_BRAND_CORE_DIR . 'includes/content/projects.php';
-require_once AK_BRAND_CORE_DIR . 'includes/content/posts.php';
-require_once AK_BRAND_CORE_DIR . 'includes/content/patterns.php';
-require_once AK_BRAND_CORE_DIR . 'includes/content/seo-core.php';
-require_once AK_BRAND_CORE_DIR . 'includes/installer.php';
+require_once AK_BRAND_CORE_DIR . 'includes/markup.php';
+require_once AK_BRAND_CORE_DIR . 'includes/patterns.php';
+require_once AK_BRAND_CORE_DIR . 'includes/library.php';
+require_once AK_BRAND_CORE_DIR . 'includes/sizes.php';
+require_once AK_BRAND_CORE_DIR . 'includes/upgrade.php';
 
 /**
  * Rewrite rules for /work/ exist only once the post type is registered,
@@ -82,7 +78,7 @@ add_filter(
 		array_unshift(
 			$links,
 			'<a href="' . esc_url( admin_url( 'options-general.php?page=ak-studio' ) ) . '">' . esc_html__( 'Settings', 'ak-brand-core' ) . '</a>',
-			'<a href="' . esc_url( admin_url( 'tools.php?page=ak-install' ) ) . '">' . esc_html__( 'Launch content', 'ak-brand-core' ) . '</a>'
+			'<a href="' . esc_url( admin_url( 'upload.php?page=ak-photo-copies' ) ) . '">' . esc_html__( 'Photo copies', 'ak-brand-core' ) . '</a>'
 		);
 		return $links;
 	}

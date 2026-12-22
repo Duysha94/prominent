@@ -21,39 +21,20 @@ function ak_studio_get( string $key ): string {
 	}
 	$fallback = array(
 		'name'    => get_bloginfo( 'name' ),
-		'short'   => 'AK',
 		'promise' => get_bloginfo( 'description' ),
 		'email'   => get_option( 'admin_email' ),
-		'city'    => 'London',
 	);
 	return (string) ( $fallback[ $key ] ?? '' );
 }
 
 /**
- * The footage bundled with the theme. The Hero reel block plays it until
- * films are chosen in the block's sidebar.
- *
- * @return array<int,array<string,string>>
+ * A small word of the interface (menu, close, pointer labels…), edited in
+ * Settings → AK Studio → Small words.
  */
-function ak_studio_reel(): array {
-	$clips = array(
-		array( 'file' => 'lfd-s7-campaign', 'label' => 'Photo & film', 'kind' => 'London Fashion Day · Season 7 campaign', 'focus' => '55% 35%' ),
-		array( 'file' => 'lfd-s7-runway', 'label' => 'Shows & events', 'kind' => 'London Fashion Day · Season 7', 'focus' => '50% 45%' ),
-		array( 'file' => 'ofd-s31-campaign', 'label' => 'Photo & film', 'kind' => 'Odessa Fashion Day · Season 31 campaign', 'focus' => '30% 30%' ),
-		array( 'file' => 'lfd-westminster', 'label' => 'Photo & film', 'kind' => 'Campaign film · Westminster Bridge', 'focus' => '55% 30%' ),
-	);
-	$reel  = array();
-	foreach ( $clips as $clip ) {
-		$base   = 'assets/media/' . $clip['file'];
-		$reel[] = array(
-			'video'   => get_theme_file_uri( $base . '.mp4' ),
-			'videoSm' => get_theme_file_uri( $base . '-sm.mp4' ),
-			'poster'  => get_theme_file_uri( $base . '.jpg' ),
-			'label'   => $clip['label'],
-			'kind'    => $clip['kind'],
-			'focus'   => $clip['focus'],
-		);
+function ak_studio_word( string $key ): string {
+	if ( function_exists( 'ak_brand_word' ) ) {
+		return ak_brand_word( $key );
 	}
-	return $reel;
+	$plain = array( 'menu' => 'Menu', 'close' => 'Close', 'skip' => 'Skip to content', 'main_menu' => 'Main menu', 'min_read' => '%d min', 'all_work' => '←', 'play' => 'Play', 'prev_image' => 'Previous', 'next_image' => 'Next' );
+	return $plain[ $key ] ?? '';
 }
-add_filter( 'ak_brand_default_reel', static fn( $clips ) => $clips ? $clips : ak_studio_reel() );

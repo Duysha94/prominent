@@ -3,8 +3,8 @@
  * The project brief: the form, its handler, and where briefs live afterwards.
  *
  * Every brief is saved in the dashboard (Briefs) before any email is sent, so
- * a mail-server problem never loses a lead. Spam is kept out without a
- * captcha: a honeypot, a signed timestamp and a per-visitor rate limit.
+ * a mail-server problem never loses a lead. Every word of the form, its
+ * messages included, is a text of the Project brief form block.
  *
  * @package AK_Brand_Core
  */
@@ -53,6 +53,65 @@ function ak_brand_register_brief(): void {
 	);
 }
 
+/* ── Texts ─────────────────────────────────────────────────────────── */
+
+/**
+ * Every text of the form: editor label, text as shipped, and the group it is
+ * edited in ("" = typed straight into the form in the editor).
+ *
+ * @return array<string,array{0:string,1:string,2?:string}>
+ */
+function ak_brand_brief_texts(): array {
+	return array(
+		'nameLabel'           => array( 'Name', 'Your name' ),
+		'emailLabel'          => array( 'Email', 'Email' ),
+		'brandLabel'          => array( 'Brand (empty hides the field)', 'Brand or company' ),
+		'linkLabel'           => array( 'Website (empty hides the field)', 'Website or Instagram' ),
+		'phoneLabel'          => array( 'Phone (empty hides the field)', 'Phone or WhatsApp' ),
+		'timelineLabel'       => array( 'Date (empty hides the field)', 'Key date or deadline' ),
+		'needsLabel'          => array( 'Question above the services', 'What do you need?' ),
+		'runwayLabel'         => array( 'Extra choice after the services (empty hides it)', 'A runway show in London' ),
+		'messageLabel'        => array( 'Message', 'Tell us about the brand and what you need' ),
+		'consentText'         => array( 'Consent', 'I agree that the studio may use these details to reply to my enquiry, as described in the <a href="/privacy-policy/">privacy policy</a>.' ),
+		'submitLabel'         => array( 'Button', 'Send the brief' ),
+		'note'                => array( 'Note next to the button', 'We reply by email. No newsletters, no sharing.' ),
+		'linkPlaceholder'     => array( 'Example in the website field', '@yourbrand', 'examples' ),
+		'timelinePlaceholder' => array( 'Example in the date field', 'e.g. a show in February', 'examples' ),
+		'doneTitle'           => array( 'Heading', 'Thank you — your brief is with us.', 'done' ),
+		'doneText'            => array( 'Text', 'We read every brief ourselves and will reply by email. If something is urgent, write to {email}.', 'done' ),
+		'sending'             => array( 'Button while sending', 'Sending…', 'messages' ),
+		'errorFields'         => array( 'Some fields need attention', 'Please check the highlighted fields.', 'messages' ),
+		'errorName'           => array( 'No name', 'Please tell us your name.', 'messages' ),
+		'errorEmail'          => array( 'Wrong email', 'Please enter a valid email address.', 'messages' ),
+		'errorMessage'        => array( 'Message too short', 'Please tell us a little about the brand and what you need.', 'messages' ),
+		'errorLinks'          => array( 'Too many links', 'Please include no more than five links.', 'messages' ),
+		'errorConsent'        => array( 'Consent not ticked', 'Please confirm we may use your details to reply.', 'messages' ),
+		'errorSpam'           => array( 'Spam check not passed', 'The spam check did not go through. Please wait a moment for it to finish and send again.', 'messages' ),
+		'errorLimit'          => array( 'Too many briefs in a row', 'Several briefs have just arrived from this connection. Please try again in an hour, or email us at {email}.', 'messages' ),
+		'errorExpired'        => array( 'Page open for too long', 'This form has expired. Please reload the page and send it again.', 'messages' ),
+		'errorFailed'         => array( 'Not sent', 'Something went wrong and the brief was not sent. Please try again, or email us at {email}.', 'messages' ),
+	);
+}
+
+/**
+ * One text of a form: what was typed in its block, or the text as shipped.
+ *
+ * @param array<string,mixed> $texts Block attributes.
+ */
+function ak_brand_brief_text( array $texts, string $key ): string {
+	return isset( $texts[ $key ] ) ? (string) $texts[ $key ] : ak_brand_brief_texts()[ $key ][1];
+}
+
+/**
+ * The same as plain text with {email} filled in, for messages and attributes.
+ *
+ * @param array<string,mixed> $texts Block attributes.
+ */
+function ak_brand_brief_message( array $texts, string $key ): string {
+	$text = trim( wp_strip_all_tags( ak_brand_brief_text( $texts, $key ) ) );
+	return str_replace( '{email}', ak_brand_studio( 'email' ), '' !== $text ? $text : ak_brand_brief_texts()[ $key ][1] );
+}
+
 /* ── Rendering ─────────────────────────────────────────────────────── */
 
 /**
@@ -67,7 +126,8 @@ function ak_brand_brief_token(): string {
    Uses the Simple Cloudflare Turnstile plugin when it is set up (the same
    keys and settings as its [cf7_simple_turnstile] tag for Contact Form 7),
    otherwise the keys in Settings → AK Studio. Without keys the form relies
-   on its honeypot, signed timestamp and rate limit. */
+   on its honeypot, signed timestamp and limits, and the automatic reply
+   does not repeat what the visitor typed. */
 
 /**
  * 'plugin', 'own' or '' when Turnstile is not configured.
@@ -130,98 +190,95 @@ function ak_brand_turnstile_passed(): bool {
 /**
  * The brief form.
  *
- * @param array<string,mixed> $args compact (bool), service (preselected value), source (label), id.
+ * @param array<string,mixed> $args compact (bool), service (preselected value), source (label), id, texts (block attributes).
  */
 function ak_brand_brief_form( array $args = array() ): string {
-	$args     = wp_parse_args( $args, array( 'compact' => false, 'service' => '', 'id' => 'brief', 'source' => '' ) );
+	$args     = wp_parse_args( $args, array( 'compact' => false, 'service' => '', 'id' => 'brief', 'source' => '', 'texts' => array() ) );
+	$texts    = (array) $args['texts'];
 	$id       = sanitize_html_class( (string) $args['id'] );
 	$compact  = (bool) $args['compact'];
-	$services = ak_brand_brief_services();
-	$privacy  = get_privacy_policy_url();
+	$services = ak_brand_brief_services( ak_brand_brief_text( $texts, 'runwayLabel' ) );
 	$sent     = isset( $_GET['brief'] ) && 'sent' === $_GET['brief']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display flag only.
 	$f        = static fn( string $name ): string => $id . '-' . $name;
+	$t        = static fn( string $key ): string => ak_bk_inline( ak_brand_brief_text( $texts, $key ) );
+	$privacy  = get_privacy_policy_url();
+	$consent  = $privacy ? str_replace( 'href="/privacy-policy/"', 'href="' . esc_url( $privacy ) . '"', $t( 'consentText' ) ) : $t( 'consentText' );
+	$email    = antispambot( ak_brand_studio( 'email' ) );
+	$email    = '<a href="mailto:' . esc_attr( $email ) . '">' . esc_html( $email ) . '</a>';
+	$js       = array();
+	foreach ( array( 'sending', 'errorFields', 'errorName', 'errorEmail', 'errorMessage', 'errorConsent', 'errorFailed' ) as $key ) {
+		$js[ $key ] = ak_brand_brief_message( $texts, $key );
+	}
+
+	$field = static function ( string $name, string $key, string $type, string $attrs, bool $required = false ) use ( $f, $t, $texts ): string {
+		$label = $t( $key );
+		if ( '' === trim( wp_strip_all_tags( $label ) ) ) {
+			if ( ! $required ) {
+				return ''; // An emptied label takes an optional field off the form.
+			}
+			$label = esc_html( ak_brand_brief_texts()[ $key ][1] );
+		}
+		return '<p class="field"><label for="' . esc_attr( $f( $name ) ) . '">' . $label . ( $required ? ' <span aria-hidden="true">*</span>' : '' ) . '</label>'
+			. '<input type="' . esc_attr( $type ) . '" id="' . esc_attr( $f( $name ) ) . '" name="ak_' . esc_attr( $name ) . '" ' . $attrs . ( $required ? ' required' : '' ) . '></p>';
+	};
+	$hint  = static fn( string $key ): string => ' placeholder="' . esc_attr( wp_strip_all_tags( ak_brand_brief_text( $texts, $key ) ) ) . '"';
 
 	wp_enqueue_script( 'ak-brief' );
 
 	ob_start();
 	?>
-	<form class="brief<?php echo $compact ? ' brief--compact' : ''; ?>" id="<?php echo esc_attr( $id ); ?>-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" novalidate data-brief>
+	<form class="brief<?php echo $compact ? ' brief--compact' : ''; ?>" id="<?php echo esc_attr( $id ); ?>-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" novalidate data-brief data-texts="<?php echo esc_attr( (string) wp_json_encode( $js ) ); ?>">
 		<div class="brief__done" role="status" tabindex="-1" <?php echo $sent ? '' : 'hidden'; ?> data-brief-done>
-			<p class="brief__done-title"><?php esc_html_e( 'Thank you — your brief is with us.', 'ak-brand-core' ); ?></p>
-			<p><?php esc_html_e( 'We read every brief ourselves and will reply by email. If something is urgent, write to', 'ak-brand-core' ); ?> <a href="mailto:<?php echo esc_attr( antispambot( ak_brand_studio( 'email' ) ) ); ?>"><?php echo esc_html( antispambot( ak_brand_studio( 'email' ) ) ); ?></a>.</p>
+			<p class="brief__done-title"><?php echo $t( 'doneTitle' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
+			<p><?php echo str_replace( '{email}', $email, $t( 'doneText' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 		</div>
 		<div class="brief__body" <?php echo $sent ? 'hidden' : ''; ?> data-brief-body>
 			<input type="hidden" name="action" value="ak_brief">
 			<input type="hidden" name="ak_t" value="<?php echo esc_attr( ak_brand_brief_token() ); ?>">
+			<input type="hidden" name="ak_page" value="<?php echo esc_attr( (string) ( is_singular() ? get_queried_object_id() : 0 ) ); ?>">
 			<input type="hidden" name="ak_source" value="<?php echo esc_attr( $args['source'] ? (string) $args['source'] : ( is_singular() ? get_the_title() : wp_get_document_title() ) ); ?>">
 			<div class="brief__trap" aria-hidden="true"><label for="<?php echo esc_attr( $f( 'website2' ) ); ?>">Leave empty</label><input type="text" id="<?php echo esc_attr( $f( 'website2' ) ); ?>" name="ak_website2" tabindex="-1" autocomplete="off"></div>
 
 			<div class="brief__error" role="alert" tabindex="-1" hidden data-brief-error></div>
 
 			<div class="brief__grid">
-				<p class="field">
-					<label for="<?php echo esc_attr( $f( 'name' ) ); ?>"><?php esc_html_e( 'Your name', 'ak-brand-core' ); ?> <span aria-hidden="true">*</span></label>
-					<input type="text" id="<?php echo esc_attr( $f( 'name' ) ); ?>" name="ak_name" autocomplete="name" required maxlength="120">
-				</p>
-				<p class="field">
-					<label for="<?php echo esc_attr( $f( 'email' ) ); ?>"><?php esc_html_e( 'Email', 'ak-brand-core' ); ?> <span aria-hidden="true">*</span></label>
-					<input type="email" id="<?php echo esc_attr( $f( 'email' ) ); ?>" name="ak_email" autocomplete="email" required maxlength="190" inputmode="email">
-				</p>
-				<?php if ( ! $compact ) : ?>
-					<p class="field">
-						<label for="<?php echo esc_attr( $f( 'brand' ) ); ?>"><?php esc_html_e( 'Brand or company', 'ak-brand-core' ); ?></label>
-						<input type="text" id="<?php echo esc_attr( $f( 'brand' ) ); ?>" name="ak_brand" autocomplete="organization" maxlength="160">
-					</p>
-					<p class="field">
-						<label for="<?php echo esc_attr( $f( 'link' ) ); ?>"><?php esc_html_e( 'Website or Instagram', 'ak-brand-core' ); ?></label>
-						<input type="text" id="<?php echo esc_attr( $f( 'link' ) ); ?>" name="ak_link" maxlength="300" placeholder="@yourbrand">
-					</p>
-					<p class="field">
-						<label for="<?php echo esc_attr( $f( 'phone' ) ); ?>"><?php esc_html_e( 'Phone or WhatsApp', 'ak-brand-core' ); ?></label>
-						<input type="tel" id="<?php echo esc_attr( $f( 'phone' ) ); ?>" name="ak_phone" autocomplete="tel" maxlength="40">
-					</p>
-					<p class="field">
-						<label for="<?php echo esc_attr( $f( 'timeline' ) ); ?>"><?php esc_html_e( 'Key date or deadline', 'ak-brand-core' ); ?></label>
-						<input type="text" id="<?php echo esc_attr( $f( 'timeline' ) ); ?>" name="ak_timeline" maxlength="160" placeholder="<?php esc_attr_e( 'e.g. a show in February', 'ak-brand-core' ); ?>">
-					</p>
-				<?php endif; ?>
+				<?php
+				// phpcs:disable WordPress.Security.EscapeOutput -- built from escaped parts above.
+				echo $field( 'name', 'nameLabel', 'text', 'autocomplete="name" maxlength="120"', true );
+				echo $field( 'email', 'emailLabel', 'email', 'autocomplete="email" maxlength="190" inputmode="email"', true );
+				if ( ! $compact ) {
+					echo $field( 'brand', 'brandLabel', 'text', 'autocomplete="organization" maxlength="160"' );
+					echo $field( 'link', 'linkLabel', 'text', 'maxlength="300"' . $hint( 'linkPlaceholder' ) );
+					echo $field( 'phone', 'phoneLabel', 'tel', 'autocomplete="tel" maxlength="40"' );
+					echo $field( 'timeline', 'timelineLabel', 'text', 'maxlength="160"' . $hint( 'timelinePlaceholder' ) );
+				}
+				// phpcs:enable
+				?>
 			</div>
 
-			<fieldset class="brief__chips">
-				<legend><?php esc_html_e( 'What do you need?', 'ak-brand-core' ); ?></legend>
-				<?php foreach ( $services as $value => $label ) : ?>
-					<label class="chip"><input type="checkbox" name="ak_services[]" value="<?php echo esc_attr( $value ); ?>" <?php checked( $args['service'], $value ); ?>><span><?php echo esc_html( $label ); ?></span></label>
-				<?php endforeach; ?>
-			</fieldset>
-
+			<?php if ( $services ) : ?>
+				<fieldset class="brief__chips">
+					<legend><?php echo $t( 'needsLabel' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></legend>
+					<?php foreach ( $services as $value => $label ) : ?>
+						<label class="chip"><input type="checkbox" name="ak_services[]" value="<?php echo esc_attr( $value ); ?>" <?php checked( $args['service'], $value ); ?>><span><?php echo esc_html( $label ); ?></span></label>
+					<?php endforeach; ?>
+				</fieldset>
+			<?php endif; ?>
 
 			<p class="field field--wide">
-				<label for="<?php echo esc_attr( $f( 'message' ) ); ?>"><?php esc_html_e( 'Tell us about the brand and what you need', 'ak-brand-core' ); ?> <span aria-hidden="true">*</span></label>
+				<label for="<?php echo esc_attr( $f( 'message' ) ); ?>"><?php echo $t( 'messageLabel' ) ?: esc_html( ak_brand_brief_texts()['messageLabel'][1] ); // phpcs:ignore WordPress.Security.EscapeOutput ?> <span aria-hidden="true">*</span></label>
 				<textarea id="<?php echo esc_attr( $f( 'message' ) ); ?>" name="ak_message" rows="<?php echo $compact ? 4 : 6; ?>" required maxlength="5000"></textarea>
 			</p>
 
 			<p class="field field--check">
-				<label><input type="checkbox" name="ak_consent" value="1" required>
-					<span>
-					<?php
-					if ( $privacy ) {
-						printf(
-							/* translators: %s: privacy policy link */
-							esc_html__( 'I agree that the studio may use these details to reply to my enquiry, as described in the %s.', 'ak-brand-core' ),
-							'<a href="' . esc_url( $privacy ) . '">' . esc_html__( 'privacy policy', 'ak-brand-core' ) . '</a>'
-						);
-					} else {
-						esc_html_e( 'I agree that the studio may use these details to reply to my enquiry.', 'ak-brand-core' );
-					}
-					?>
-					</span></label>
+				<label><input type="checkbox" name="ak_consent" value="1" required><span><?php echo $consent; // phpcs:ignore WordPress.Security.EscapeOutput ?></span></label>
 			</p>
 
 			<?php echo ak_brand_turnstile_field( (string) $args['id'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- widget markup from the Turnstile plugin or escaped above. ?>
 
 			<div class="brief__submit">
-				<button type="submit" class="btn btn--accent" data-magnetic><span data-brief-label><?php esc_html_e( 'Send the brief', 'ak-brand-core' ); ?></span><svg class="btn__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
-				<p class="brief__note"><?php esc_html_e( 'We reply by email. No newsletters, no sharing.', 'ak-brand-core' ); ?></p>
+				<button type="submit" class="btn btn--accent" data-magnetic><span data-brief-label><?php echo $t( 'submitLabel' ) ?: esc_html( ak_brand_brief_texts()['submitLabel'][1] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span><?php echo ak_bk_arrow(); // phpcs:ignore WordPress.Security.EscapeOutput ?></button>
+				<?php if ( $t( 'note' ) ) : ?><p class="brief__note"><?php echo $t( 'note' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p><?php endif; ?>
 			</div>
 		</div>
 	</form>
@@ -247,19 +304,107 @@ add_action(
 	'wp_enqueue_scripts',
 	static function () {
 		wp_register_script( 'ak-brief', plugins_url( 'assets/brief.js', AK_BRAND_CORE_FILE ), array(), AK_BRAND_CORE_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
-		wp_localize_script(
-			'ak-brief',
-			'akBrief',
-			array(
-				'sending' => __( 'Sending…', 'ak-brand-core' ),
-				'invalid' => __( 'Please check the highlighted fields.', 'ak-brand-core' ),
-				'failed'  => __( 'Something went wrong and the brief was not sent. Please try again, or email us directly.', 'ak-brand-core' ),
-			)
-		);
 	}
 );
 
 /* ── Handling ──────────────────────────────────────────────────────── */
+
+/**
+ * The visitor's address. Behind a proxy or CDN every visitor arrives from the
+ * proxy's address, so a forwarded address is used — but only when the
+ * connection really comes from a private network or from Cloudflare, as
+ * anyone can send the header.
+ */
+function ak_brand_visitor_ip(): string {
+	$ip     = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+	$public = static fn( string $x ): bool => false !== filter_var( $x, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE );
+	$header = static fn( string $h ): string => isset( $_SERVER[ $h ] ) ? trim( sanitize_text_field( wp_unslash( $_SERVER[ $h ] ) ) ) : '';
+	$local  = false !== filter_var( $ip, FILTER_VALIDATE_IP ) && ! $public( $ip );
+	if ( ( $local || ak_brand_is_cloudflare( $ip ) ) && $public( $header( 'HTTP_CF_CONNECTING_IP' ) ) ) {
+		return $header( 'HTTP_CF_CONNECTING_IP' );
+	}
+	if ( $local ) {
+		// The last public address is the one the site's own proxy saw.
+		foreach ( array_reverse( array_map( 'trim', explode( ',', $header( 'HTTP_X_FORWARDED_FOR' ) ) ) ) as $hop ) {
+			if ( $public( $hop ) ) {
+				return $hop;
+			}
+		}
+	}
+	return $ip;
+}
+
+/**
+ * Whether an address belongs to Cloudflare (cloudflare.com/ips).
+ */
+function ak_brand_is_cloudflare( string $ip ): bool {
+	$ranges = array( '173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18', '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13', '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22', '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32' );
+	$bin    = filter_var( $ip, FILTER_VALIDATE_IP ) ? (string) inet_pton( $ip ) : '';
+	foreach ( $ranges as $range ) {
+		list( $net, $bits ) = explode( '/', $range );
+		$net   = (string) inet_pton( $net );
+		$bytes = intdiv( (int) $bits, 8 );
+		$rest  = (int) $bits % 8;
+		if ( '' === $bin || strlen( $net ) !== strlen( $bin ) || 0 !== strncmp( $bin, $net, $bytes ) ) {
+			continue;
+		}
+		$mask = 0xff << ( 8 - $rest ) & 0xff;
+		if ( 0 === $rest || ( ord( $bin[ $bytes ] ) & $mask ) === ( ord( $net[ $bytes ] ) & $mask ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * Count something once more within a time window; false once it is over the limit.
+ */
+function ak_brand_brief_count( string $what, int $max, int $seconds ): bool {
+	$key   = 'ak_brief_' . substr( hash_hmac( 'sha256', $what, wp_salt( 'auth' ) ), 0, 20 );
+	$count = (int) get_transient( $key );
+	if ( $count >= $max ) {
+		return false;
+	}
+	set_transient( $key, $count + 1, $seconds );
+	return true;
+}
+
+/**
+ * Limits against floods, counted only for complete briefs that passed the
+ * spam check: 3 an hour per email address, 15 an hour per connection (an
+ * office, a hotel or a mobile network can share one).
+ */
+function ak_brand_brief_within_limit( string $email ): bool {
+	return ak_brand_brief_count( 'mail|' . strtolower( $email ), 3, HOUR_IN_SECONDS )
+		&& ak_brand_brief_count( 'ip|' . ak_brand_visitor_ip(), 15, HOUR_IN_SECONDS );
+}
+
+/** One automatic reply a day per email address. */
+function ak_brand_brief_may_reply( string $email ): bool {
+	return ak_brand_brief_count( 'reply|' . strtolower( $email ), 1, DAY_IN_SECONDS );
+}
+
+/** A name safe to repeat in an email: no addresses, no links, a sensible length. */
+function ak_brand_plain_name( string $name ): string {
+	return preg_match( '#[/@:]|www\.|\.\w{2,}#i', $name ) ? '' : mb_substr( $name, 0, 60 );
+}
+
+/**
+ * The automatic reply with its placeholders filled in. When there is nothing
+ * to quote, the sentence that introduces the quote ("…this is what you sent us:")
+ * goes too, and "Hello ," loses its stray space.
+ *
+ * @param array<string,string> $vars Placeholder => value.
+ */
+function ak_brand_brief_reply_body( string $body, array $vars ): string {
+	$body = str_replace( "\r", '', $body );
+	foreach ( array( '{summary}', '{message}' ) as $quote ) {
+		if ( '' === $vars[ $quote ] ) {
+			$body = preg_replace( '/(?:[^\n]*:[ \t]*\n+)?' . preg_quote( $quote, '/' ) . '\n*/', '', $body );
+		}
+	}
+	return str_replace( ' ,', ',', strtr( (string) $body, $vars ) );
+}
 
 add_action( 'admin_post_nopriv_ak_brief', 'ak_brand_handle_brief' );
 add_action( 'admin_post_ak_brief', 'ak_brand_handle_brief' );
@@ -276,11 +421,16 @@ function ak_brand_handle_brief(): void {
 		}
 		wp_die( esc_html( $message ), esc_html__( 'Brief not sent', 'ak-brand-core' ), array( 'response' => $code, 'back_link' => true ) );
 	};
+	// The messages and the list of choices are texts of the form block on the page it was sent from.
+	$page   = isset( $_POST['ak_page'] ) ? absint( $_POST['ak_page'] ) : 0;
+	$texts  = $page && 'publish' === get_post_status( $page ) ? ak_bk_first_block_attrs( $page, 'ak/brief' ) : array();
+	$say    = static fn( string $key ): string => ak_brand_brief_message( $texts, $key );
+	$back   = static fn(): string => add_query_arg( 'brief', 'sent', wp_get_referer() ?: home_url( '/' ) ) . '#brief-form';
 	$get    = static fn( string $k, int $max = 300 ): string => isset( $_POST[ $k ] ) ? mb_substr( sanitize_text_field( wp_unslash( $_POST[ $k ] ) ), 0, $max ) : '';
 
 	// Bots fill the hidden field; humans never see it. Pretend success.
 	if ( ! empty( $_POST['ak_website2'] ) ) {
-		$ajax ? wp_send_json( array( 'ok' => true ) ) : wp_safe_redirect( add_query_arg( 'brief', 'sent', wp_get_referer() ?: home_url( '/' ) ) . '#brief' );
+		$ajax ? wp_send_json( array( 'ok' => true ) ) : wp_safe_redirect( $back() );
 		exit;
 	}
 
@@ -290,15 +440,7 @@ function ak_brand_handle_brief(): void {
 	$valid = 2 === count( $parts ) && hash_equals( substr( hash_hmac( 'sha256', $parts[0], wp_salt( 'nonce' ) ), 0, 20 ), $parts[1] );
 	$age   = $valid ? time() - (int) $parts[0] : -1;
 	if ( ! $valid || $age < 3 || $age > 30 * DAY_IN_SECONDS ) {
-		$fail( __( 'This form has expired. Please reload the page and send it again.', 'ak-brand-core' ) );
-	}
-
-	// Rate limit: 5 briefs per visitor per hour.
-	$ip    = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-	$rkey  = 'ak_brief_rl_' . substr( hash_hmac( 'sha256', $ip, wp_salt( 'auth' ) ), 0, 16 );
-	$count = (int) get_transient( $rkey );
-	if ( $count >= 5 ) {
-		$fail( __( 'Too many briefs from this connection. Please try again in an hour, or email us directly.', 'ak-brand-core' ), array(), 429 );
+		$fail( $say( 'errorExpired' ) );
 	}
 
 	$name     = $get( 'ak_name', 120 );
@@ -309,35 +451,36 @@ function ak_brand_handle_brief(): void {
 	$timeline = $get( 'ak_timeline', 160 );
 	$source   = $get( 'ak_source', 200 );
 	$message  = isset( $_POST['ak_message'] ) ? mb_substr( sanitize_textarea_field( wp_unslash( $_POST['ak_message'] ) ), 0, 5000 ) : '';
-	$allowed  = ak_brand_brief_services();
+	$allowed  = ak_brand_brief_services( ak_brand_brief_text( $texts, 'runwayLabel' ) );
 	$services = isset( $_POST['ak_services'] ) && is_array( $_POST['ak_services'] ) ? array_values( array_intersect( array_map( 'sanitize_key', wp_unslash( $_POST['ak_services'] ) ), array_keys( $allowed ) ) ) : array();
 	$consent  = ! empty( $_POST['ak_consent'] );
 	// phpcs:enable
 
 	$errors = array();
 	if ( '' === $name ) {
-		$errors['ak_name'] = __( 'Please tell us your name.', 'ak-brand-core' );
+		$errors['ak_name'] = $say( 'errorName' );
 	}
 	if ( ! is_email( $email ) ) {
-		$errors['ak_email'] = __( 'Please enter a valid email address.', 'ak-brand-core' );
+		$errors['ak_email'] = $say( 'errorEmail' );
 	}
 	if ( mb_strlen( trim( $message ) ) < 10 ) {
-		$errors['ak_message'] = __( 'Please tell us a little about the brand and what you need.', 'ak-brand-core' );
+		$errors['ak_message'] = $say( 'errorMessage' );
 	}
 	if ( ! $consent ) {
-		$errors['ak_consent'] = __( 'Please confirm we may use your details to reply.', 'ak-brand-core' );
+		$errors['ak_consent'] = $say( 'errorConsent' );
 	}
 	if ( preg_match_all( '#https?://#i', $message ) > 5 ) {
-		$errors['ak_message'] = __( 'Please include no more than five links.', 'ak-brand-core' );
+		$errors['ak_message'] = $say( 'errorLinks' );
 	}
 	if ( $errors ) {
-		$fail( __( 'Please check the highlighted fields.', 'ak-brand-core' ), $errors, 422 );
+		$fail( $say( 'errorFields' ), $errors, 422 );
 	}
 	if ( ! ak_brand_turnstile_passed() ) {
-		$fail( __( 'The spam check did not go through. Please wait a moment for it to finish and send again.', 'ak-brand-core' ), array(), 403 );
+		$fail( $say( 'errorSpam' ), array(), 403 );
 	}
-
-	set_transient( $rkey, $count + 1, HOUR_IN_SECONDS );
+	if ( ! ak_brand_brief_within_limit( $email ) ) {
+		$fail( $say( 'errorLimit' ), array(), 429 );
+	}
 
 	$labels = array_map( static fn( $s ) => $allowed[ $s ], $services );
 	$title  = $name . ( $brand ? ' — ' . $brand : '' );
@@ -351,7 +494,7 @@ function ak_brand_handle_brief(): void {
 		true
 	);
 	if ( is_wp_error( $id ) ) {
-		$fail( __( 'Something went wrong and the brief was not sent. Please try again, or email us directly.', 'ak-brand-core' ), array(), 500 );
+		$fail( $say( 'errorFailed' ), array(), 500 );
 	}
 	$meta = array(
 		'_ak_name'     => $name,
@@ -393,7 +536,7 @@ function ak_brand_handle_brief(): void {
 	update_post_meta( $id, '_ak_mailed', $sent ? 1 : 0 );
 
 	// Automatic reply to the client, from the studio.
-	if ( 'off' !== ak_brand_studio( 'reply_on' ) ) {
+	if ( 'off' !== ak_brand_studio( 'reply_on' ) && ak_brand_brief_may_reply( $email ) ) {
 		$studio  = ak_brand_studio( 'name' );
 		$from    = ak_brand_studio( 'email' );
 		$facts   = array_filter(
@@ -403,13 +546,16 @@ function ak_brand_handle_brief(): void {
 				$timeline ? __( 'Key date', 'ak-brand-core' ) . ': ' . $timeline : '',
 			)
 		);
-		$summary = trim( implode( "\n", $facts ) . "\n\n" . $message );
+		// What the visitor typed is quoted back only after the spam check has confirmed a person:
+		// otherwise the form could be used to send someone else's text to any address.
+		$checked = '' !== ak_brand_turnstile_mode();
+		$summary = $checked ? trim( implode( "\n", $facts ) . "\n\n" . $message ) : ( $labels ? __( 'Needs', 'ak-brand-core' ) . ': ' . implode( ', ', $labels ) : '' );
 		$vars    = array(
-			'{name}'    => $name,
-			'{brand}'   => $brand,
+			'{name}'    => $checked ? $name : ak_brand_plain_name( $name ),
+			'{brand}'   => $checked ? $brand : '',
 			'{needs}'   => implode( ', ', $labels ),
-			'{date}'    => $timeline,
-			'{message}' => $message,
+			'{date}'    => $checked ? $timeline : '',
+			'{message}' => $checked ? $message : '',
 			'{summary}' => $summary,
 			'{studio}'  => $studio,
 			'{email}'   => $from,
@@ -419,7 +565,7 @@ function ak_brand_handle_brief(): void {
 		if ( $from && $host && str_ends_with( strtolower( $from ), '@' . preg_replace( '/^www\./', '', strtolower( $host ) ) ) ) {
 			$headers[] = 'From: ' . $studio . ' <' . $from . '>';
 		}
-		$replied = wp_mail( $email, strtr( ak_brand_studio( 'reply_subject' ), $vars ), strtr( ak_brand_studio( 'reply_body' ), $vars ), $headers );
+		$replied = wp_mail( $email, strtr( ak_brand_studio( 'reply_subject' ), $vars ), ak_brand_brief_reply_body( ak_brand_studio( 'reply_body' ), $vars ), $headers );
 		update_post_meta( $id, '_ak_replied', $replied ? 1 : 0 );
 	}
 
@@ -434,7 +580,7 @@ function ak_brand_handle_brief(): void {
 	if ( $ajax ) {
 		wp_send_json( array( 'ok' => true ) );
 	}
-	wp_safe_redirect( add_query_arg( 'brief', 'sent', wp_get_referer() ?: home_url( '/' ) ) . '#brief' );
+	wp_safe_redirect( $back() );
 	exit;
 }
 
@@ -598,8 +744,10 @@ add_action(
 			array(
 				'post_type'      => 'ak_brief',
 				'post_status'    => 'private',
-				'meta_key'       => '_ak_mailed', // phpcs:ignore WordPress.DB.SlowDBQuery
-				'meta_value'     => '0', // phpcs:ignore WordPress.DB.SlowDBQuery
+				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery -- once somebody has answered the brief, the warning goes.
+					array( 'key' => '_ak_mailed', 'value' => '0' ),
+					array( 'key' => '_ak_status', 'value' => 'new' ),
+				),
 				'fields'         => 'ids',
 				'posts_per_page' => 1,
 				'date_query'     => array( array( 'after' => '14 days ago' ) ),

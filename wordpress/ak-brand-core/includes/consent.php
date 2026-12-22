@@ -4,7 +4,8 @@
  *
  * Analytics storage is denied by default before any Google tag loads (Site Kit
  * included); it is granted only when the visitor accepts. The choice lives in
- * one first-party cookie, ak_consent, as described in the cookie policy.
+ * one first-party cookie, ak_consent, as described in the cookie policy. The
+ * wording is the "Cookie banner" pattern.
  *
  * @package AK_Brand_Core
  */
@@ -47,16 +48,12 @@ add_action(
 		if ( ! ak_brand_consent_active() ) {
 			return;
 		}
-		$policy = get_page_by_path( 'cookie-policy' );
+		$banner = ak_brand_render_pattern( 'consent' );
+		if ( false === strpos( $banner, 'data-consent-choice="denied"' ) ) {
+			$banner = ak_bk_render_cookie_banner( ak_brand_consent_defaults() ); // Without a banner nobody could say no.
+		}
+		echo $banner; // phpcs:ignore WordPress.Security.EscapeOutput -- rendered blocks.
 		?>
-<div class="consent" role="region" aria-label="<?php esc_attr_e( 'Cookie choice', 'ak-brand-core' ); ?>" hidden data-consent>
-	<p class="consent__text"><?php esc_html_e( 'We use analytics cookies to see which pages are useful. They are only set if you accept.', 'ak-brand-core' ); ?>
-		<?php if ( $policy ) : ?><a href="<?php echo esc_url( get_permalink( $policy ) ); ?>"><?php esc_html_e( 'Cookie policy', 'ak-brand-core' ); ?></a><?php endif; ?></p>
-	<div class="consent__actions">
-		<button type="button" class="btn btn--sm btn--ghost" data-consent-choice="denied"><?php esc_html_e( 'No thanks', 'ak-brand-core' ); ?></button>
-		<button type="button" class="btn btn--sm btn--accent" data-consent-choice="granted"><?php esc_html_e( 'Accept analytics', 'ak-brand-core' ); ?></button>
-	</div>
-</div>
 <script>
 (function(){var box=document.querySelector('[data-consent]');if(!box)return;
 function show(){box.hidden=false;}
@@ -75,13 +72,12 @@ document.addEventListener('click',function(e){var o=e.target.closest('[data-cons
 );
 
 /**
- * A "Cookie settings" link for the footer (empty when no banner is active).
+ * The banner's texts as shipped.
+ *
+ * @return array<string,string>
  */
-function ak_brand_consent_link(): string {
-	if ( ! ak_brand_consent_active() ) {
-		return '';
-	}
-	return '<a href="#" data-consent-open>' . esc_html__( 'Cookie settings', 'ak-brand-core' ) . '</a>';
+function ak_brand_consent_defaults(): array {
+	return array_map( static fn( $x ) => (string) $x['default'], ak_bk_definitions()['cookie-banner']['attributes'] );
 }
 
 /* Lets the theme hide "Cookie settings" links when there is no banner to reopen. */

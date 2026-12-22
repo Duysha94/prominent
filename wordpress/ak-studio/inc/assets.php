@@ -24,28 +24,19 @@ add_action(
 			'ak-studio',
 			'akStudio',
 			array(
-				'close' => __( 'Close', 'ak-studio' ),
-				'prev'  => __( 'Previous image', 'ak-studio' ),
-				'next'  => __( 'Next image', 'ak-studio' ),
-				'play'  => __( 'Play film', 'ak-studio' ),
+				'close' => ak_studio_word( 'close' ),
+				'prev'  => ak_studio_word( 'prev_image' ),
+				'next'  => ak_studio_word( 'next_image' ),
+				'play'  => ak_studio_word( 'play' ),
 			)
 		);
-
-		/** The front page's 3D stage can be switched off: add_filter( 'ak_studio_stage', '__return_false' ). */
-		if ( is_front_page() && apply_filters( 'ak_studio_stage', true ) ) {
-			wp_enqueue_style( 'ak-stage', get_theme_file_uri( 'assets/css/stage.css' ), array( 'ak-studio' ), $v );
-			wp_localize_script( 'ak-studio', 'akStage', ak_studio_stage_data( $v ) );
-		}
 
 		wp_dequeue_style( 'classic-theme-styles' );
 	},
 	20
 );
 
-/**
- * The display faces are needed for the first paint; the first film's poster
- * is the largest image on a page that opens with the hero reel.
- */
+/* The display faces are needed for the first paint. */
 add_action(
 	'wp_head',
 	static function () {
@@ -54,16 +45,6 @@ add_action(
 				'<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n",
 				esc_url( get_theme_file_uri( 'assets/fonts/' . $font ) )
 			);
-		}
-		if ( is_singular() && function_exists( 'ak_bk_first_block_attrs' ) ) {
-			$hero = ak_bk_first_block_attrs( get_queried_object_id(), 'ak/hero' );
-			if ( $hero ) {
-				$clips  = ! empty( $hero['clips'] ) ? (array) $hero['clips'] : ak_studio_reel();
-				$poster = (string) ( $clips[0]['poster'] ?? '' );
-				if ( $poster ) {
-					printf( '<link rel="preload" href="%s" as="image" fetchpriority="high">' . "\n", esc_url( $poster ) );
-				}
-			}
 		}
 	},
 	1
@@ -80,5 +61,11 @@ add_action(
 	0
 );
 
-/* The theme's share image when a page has none of its own. */
-add_filter( 'ak_brand_default_share_image', static fn() => get_theme_file_uri( 'assets/media/lfd-s7-campaign.jpg' ) );
+/* After the stylesheet, so the browser already knows the fonts it is asked about. */
+add_action(
+	'wp_head',
+	static function () {
+		echo "<script>(function(h,f){var on=function(){h.add('fonts-in')};if(f&&f.load){Promise.all([f.load('820 1em Archivo'),f.load('italic 400 1em \"Instrument Serif\"')]).then(on,on)}setTimeout(on,1500)})(document.documentElement.classList,document.fonts)</script>\n";
+	},
+	99
+);

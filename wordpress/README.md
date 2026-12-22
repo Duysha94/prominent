@@ -1,32 +1,37 @@
 # WordPress deliverable — AK Brand Development Studio
 
-The site is two pieces that install like any theme and plugin. Every page, project and journal entry is built from **blocks in the page editor**: all texts, headings, films, photographs, captions, buttons and links are edited there — nothing a visitor reads is written into the theme.
+The site is a plugin and a theme. Every page, project and journal entry is built from **blocks in the page editor**, and the texts around them (footer, page not found, search, cookie banner, end of a project or an entry) are blocks too: nothing a visitor reads is written into the theme.
 
 | Piece | What it is |
 |---|---|
-| `ak-brand-core/` → **AK Brand Core** plugin | What the site *knows and does*: the AK blocks (Hero reel, Page header, Moving band, Services list, Work, Facts, Event, Project brief form, Latest journal entries), the block styles, the project model behind `/work/`, the brief form and its inbox, search and sharing data (meta, Open Graph, JSON-LD), cookie consent, and the **launch content installer** with all copy, photographs, website screenshots and films. |
-| `ak-studio/` → **AK Studio** theme | How the site *looks and moves*: header with the AK logo, footer, the design of every block on the site and in the editor, starter patterns for new pages and projects, and the motion layer (GSAP, ScrollTrigger, Lenis and the 3D front page — bundled, no CDN). |
+| `ak-brand-core/` → **AK Brand Core** plugin | What the site *knows and does*: the AK blocks, block styles, the project model behind `/work/`, the brief form and its inbox, search and sharing data, cookie consent, photo sizes. |
+| `ak-studio/` → **AK Studio** theme | How the site *looks and moves*: header, footer, the design of every block on the site and in the editor, starter patterns, and the motion layer (GSAP, ScrollTrigger, Lenis, bundled). It carries no photographs and no films. |
+| `ak-launch-content/` → **AK Launch Content** plugin | All copy, photographs, screenshots and films for a **new** installation. An existing site does not need it. It can be deleted once the content is in. |
 
-Build the two ZIPs with `./build-zips.sh` (they land in `dist/`, which is not committed).
+Build the ZIPs with `./build-zips.sh` (they land in `dist/`, which is not committed). The numbers in their names are the order of installation.
 
-## Launch, step by step
+## Updating a site that already runs 2.x
 
-1. **Back up the live site** (database and `wp-content/uploads`). Nothing below deletes the current theme or Elementor, but a backup makes every step reversible.
-2. **Plugins → Add New → Upload** `ak-brand-core.zip`, then **Activate**. It is about 115 MB because it carries the photographs (originals, up to 2560 px) and the films (1080p); if the host's upload limit is lower, copy the `ak-brand-core` folder to `wp-content/plugins/` with the hosting file manager or SFTP and activate it from the Plugins screen.
-3. **Appearance → Themes → Add New → Upload** `ak-studio.zip`, then **Activate** (about 48 MB — the hero reel films are bundled with the theme in 1080p, with lighter 720p versions for phones).
-4. **Tools → AK launch content → Install.** It imports the media, creates 15 pages, 21 projects (10 websites, seasons, shoots and films, the platforms and KEKA) and 6 journal entries, the shared *Call to action* and *Site footer* patterns, the two menus, the front page, the journal, the site icon and the privacy page. It runs in small steps, so shared hosting does not time out.
-   - Pages that already exist at the same address (on the live site: Home, About, Services, Journal, Contact) are kept unless you tick **Replace them with the launch copy** — tick it for the launch. Old content stays in revisions.
-   - Running it again later only adds what is missing and refreshes items nobody has edited since.
+1. **Back up** the database and `wp-content/uploads`.
+2. **Plugins → Add New → Upload** `1-ak-brand-core.zip` → **Replace current with uploaded**. Then open any screen of the dashboard once. The plugin moves the first-screen films from the old theme into the Media Library, turns the texts that used to live in the theme into blocks, and puts the sentences about the November 2026 seasons into the past tense. A notice lists what it did. Pages you have edited keep your edits; the previous wording is in each page's revisions.
+3. **Appearance → Themes → Add New → Upload** `2-ak-studio.zip` → **Replace current with uploaded**. Do this *after* the plugin: the old theme still holds the short films. In the other order the first screen plays longer films from the library instead.
+4. **Media → Photo copies**: look for extra copies and delete them; tick the launch pictures no page uses; then **Convert to WebP** (about two seconds per photo, keep the page open).
+
+## A new installation, step by step
+
+1. **Back up the site** (database and `wp-content/uploads`).
+2. **Plugins → Add New → Upload** `1-ak-brand-core.zip`, then **Activate**.
+3. **Appearance → Themes → Add New → Upload** `2-ak-studio.zip`, then **Activate**.
+4. **Plugins → Add New → Upload** `3-ak-launch-content-new-sites-only.zip` (about 130 MB; if the host's upload limit is lower, copy the `ak-launch-content` folder to `wp-content/plugins/` with SFTP), **Activate**, then **Tools → AK launch content → Install.** It imports the media, creates 15 pages, 21 projects and 6 journal entries, the shared texts, the menus, the front page, the journal, the site icon and the privacy page, in small steps so shared hosting does not time out.
+   - Pages that already exist at the same address are kept unless you tick **Replace them with the launch copy**. Old content stays in revisions.
+   - Running it again only adds what is missing and refreshes items nobody has edited since.
+   - Afterwards the plugin can be deactivated and deleted.
 5. **Settings → AK Studio** — check the studio email (`ak@akbrand.studio`); add a phone number and the Instagram, Facebook and LinkedIn addresses when you have them (until then the footer names them as plain text; each becomes a link once its address is saved). Legal details wait for the company registration; empty fields stay hidden.
 6. **Email delivery.** Every brief is saved under **Briefs** in the dashboard first, so no lead is lost. Then two emails go out: the brief to the studio (*Send briefs to*, or the studio email) and an automatic reply to the client with a copy of what they sent. Send a test brief from `/contact/` with your own address in it and check that both arrive (and not in spam). If they do not, install an SMTP plugin (for example *WP Mail SMTP*) with the studio mailbox. Until mail works, the dashboard shows a warning.
 7. **Spam protection (Cloudflare Turnstile).** The brief form only accepts a brief after Cloudflare's check. If the *Simple Cloudflare Turnstile* plugin is set up (site key and secret key in its settings), the form uses it automatically — nothing to paste: the `[cf7_simple_turnstile]` code is only for Contact Form 7 forms, which this site does not use. Set its **Theme** to *Dark* to match the site. Without that plugin, put the two keys from Cloudflare (Turnstile → your site) in **Settings → AK Studio → Project briefs**.
 8. **Search engines (Yoast SEO).** The installer fills in Yoast on every page, project and journal entry: SEO title, meta description, focus keyphrase, synonyms and related keyphrases, and marks the service pages as cornerstone content. Fields you have filled in by hand are kept. The whole SEO core — which search each page is for, and the extended keywords — is in [`SEO.md`](SEO.md); each page's extended keywords are also in the editor sidebar under **SEO keywords**. Then add the site to Google Search Console and submit `sitemap_index.xml`.
 9. **Analytics.** If Google Site Kit stays active, the cookie banner appears automatically and Google Analytics only stores cookies after a visitor accepts (Google Consent Mode).
 10. When everything looks right, the old theme and Elementor can be deactivated.
-
-## Updating a site that already runs an earlier version
-
-Upload the new `ak-brand-core.zip` and `ak-studio.zip` (Plugins / Themes → Add New → Upload → **Replace current with uploaded**), then run **Tools → AK launch content → Install** again. It swaps the photographs and films for the original-quality files — same items in the Media Library, so every page that uses them stays as it is — sets the focus points, and refreshes the pages, projects and entries nobody has edited since the last install. Anything you have edited is kept and listed.
 
 ## Editing the site
 
@@ -36,7 +41,9 @@ Upload the new `ak-brand-core.zip` and `ak-studio.zip` (Plugins / Themes → Add
 - **Films, photographs, links and numbers** of the AK blocks are in the right-hand sidebar (**Block** tab): the hero reel's films and posters, captions, numbers and button links; a page header's photo or silent film; the event's date, image and buttons; which projects a Work block shows.
 - **Looks** are chosen under **Block → Styles**: paragraphs (Eyebrow, Lead, Letter plate), headings (Display, Display XL), lists (Steps, Steps in a row, Cards, Timeline, Marquee, Credits), groups (Section, Statement, Panel, Call to action, Founder), columns (Split), galleries (Masonry with lightbox) and videos (Film with play button).
 - **Add a section:** the **+** inserter → **Patterns → AK Studio** (heading and text, projects, steps, questions, photographs, project brief).
-- **Shared blocks:** *Call to action* and *Site footer* are synced patterns — edit them once under **Appearance → Patterns** (or from any page that uses them) and every page updates.
+- **Shared texts** are synced patterns under **Appearance → Patterns** (also listed with links in **Settings → AK Studio**): *Call to action*, *Site footer*, *Site footer — last line*, *Page not found (404)*, *Search results*, *End of a journal entry*, *End of a project*, *Cookie banner*. Edit one and every page that shows it updates.
+- **The brief form**: click the *Project brief form* block and type over any label, example, choice, button or the thank-you text; error messages are in its sidebar. Clear the label of an optional field to remove that field.
+- **Small words** that belong to no page (Menu, Close, the word on the pointer, “min read”, labels for screen readers) are in **Settings → AK Studio → Small words**.
 - **Menus:** **Appearance → Menus** — *AK Primary* is the main menu, *AK Call to action* is the orange header button (its first item's label and link).
 - **Logo:** the header shows the full AK logo with the name in white (it is built into the theme, so it always reads on the dark site); the sign-in screen uses the dark-text version. Both versions, as SVG and transparent PNG, are in `wordpress/brand/` for print, social media and documents. The browser icon is set in **Appearance → Customize → Site Identity**.
 - **What stays in frame:** every photograph has a focus point (set at launch on the main face), used wherever the image is cropped — cards, headers, the event. Change it in **Media → (image) → Focus point**, or click the subject in the Page header block's sidebar.
@@ -66,9 +73,13 @@ Each website project shows the site in a browser window and on a phone. The fram
 
 The project's card on Work, on the home page and on the service pages uses the same two screenshots, so a new screenshot updates everywhere at once.
 
+### Photographs
+
+WordPress makes six smaller sizes of every photo you upload and serves the one that fits the screen. This site makes no others, and saves those six as WebP, at about half the weight. Both can be changed in **Settings → AK Studio → Photos**.
+
 ### Events
 
-The **Event** block (home page, Show in London) shows the event as upcoming until its date, then as the latest season. To announce the next season, edit the block on both pages: date, title, venue, image and buttons.
+The **Event** block (home page, Show in London) shows the event as upcoming until its date, then as the latest season, with the texts from its *After the date* panel. To announce the next season, edit the block on both pages: date, title, venue, image and buttons.
 
 ### Briefs
 
@@ -89,26 +100,3 @@ Still worth a look: the hero numbers (15+ years, 10 websites, 40+ runway seasons
 ## Legacy
 
 `ak-zeyna-child/` and `import/ak-content.xml` are the previous Zeyna-based build, kept for reference and for rolling back.
-
-## The front page in 3D
-
-Since AK Studio 3.2.0 the front page has one 3D object: a pane of thick glass with the studio's work set inside it. It stays with the visitor from section to section. The sections are ordinary blocks: words, links and order are edited in WordPress as before, and the pane shows the pictures and films each section already holds.
-
-| Section | What the pane does |
-| --- | --- |
-| Opening (`ak/hero`) | Fills the screen with the hero films. The AK mark in amber glass hangs in front and opens as the page moves |
-| Statement | Draws back beside the words, the film still playing |
-| Services list | One photograph per service; the pane turns over to change it |
-| Websites | One website per turn, its phone version on a small pane in front |
-| Selected work | Takes its place in a row of panes that moves sideways |
-| Platforms | Comes back with each platform's film |
-| Footer | The mark again, whole and lit from behind |
-
-Three rules keep it calm, and are worth keeping in later changes: one object at a time, one way of changing pictures (the turn), and no words over pictures after the first screen. The last one is enforced: the script measures the words and gives the pane only the space they leave free.
-
-- **Where the code is:** source in `stage/src/` (`pane.js` the glass pane, `glass.js` the mark, `scenes.js` what each section shows, `index.js` the frame), built into `ak-studio/assets/js/stage.js` with `bash stage/build.sh`. WebGL 2, no 3D library. Layout of the words beside the pane: `ak-studio/assets/css/stage.css`.
-- **Sections are optional.** Remove one in the editor and the pane goes on without it; the others (steps, event, founders, journal, form) are plain page sections.
-- **When it stays off:** visitors who ask for less motion, data-saver connections, browsers without WebGL 2 or a graphics card, and phones held sideways get the same page with the lighter scroll motion. On slow devices the scenes lower their own resolution and, if that is not enough, step aside.
-- **To switch it off for everyone:** `add_filter( 'ak_studio_stage', '__return_false' );`
-- **Pictures have to come from the site's own address:** the stage cannot use files from another domain (an image CDN) unless that domain allows it.
-

@@ -17,13 +17,13 @@ defined( 'ABSPATH' ) || exit;
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
-<a class="skip" href="#main"><?php esc_html_e( 'Skip to content', 'ak-studio' ); ?></a>
+<a class="skip" href="#main"><?php echo esc_html( ak_studio_word( 'skip' ) ); ?></a>
 <div class="grain" aria-hidden="true"></div>
 <div class="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"><span class="cursor__label"></span></span></div>
 
 <header class="site-head" data-head>
 	<?php ak_studio_logo(); ?>
-	<nav class="nav" id="menu" aria-label="<?php esc_attr_e( 'Main menu', 'ak-studio' ); ?>">
+	<nav class="nav" id="menu" aria-label="<?php echo esc_attr( ak_studio_word( 'main_menu' ) ); ?>">
 		<?php
 		wp_nav_menu(
 			array(
@@ -43,6 +43,6 @@ defined( 'ABSPATH' ) || exit;
 	</nav>
 	<div class="site-head__end">
 		<?php ak_studio_header_button(); ?>
-		<button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-close="<?php esc_attr_e( 'Close', 'ak-studio' ); ?>"><?php esc_html_e( 'Menu', 'ak-studio' ); ?></button>
+		<button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-close="<?php echo esc_attr( ak_studio_word( 'close' ) ); ?>"><?php echo esc_html( ak_studio_word( 'menu' ) ); ?></button>
 	</div>
 </header>

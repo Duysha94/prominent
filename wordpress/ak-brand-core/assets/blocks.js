@@ -19,7 +19,7 @@
 	var c = wp.components;
 	var SSR = wp.serverSideRender;
 	var useSelect = wp.data.useSelect;
-	var data = window.akBlocks || { types: [], disciplines: [], reel: [] };
+	var data = window.akBlocks || { types: [], disciplines: [], services: [], brief: [] };
 
 	/* ── Field helpers ─────────────────────────────────────────────── */
 
@@ -109,12 +109,18 @@
 		return el( RichText, { tagName: tag, className: className, value: props.attributes[ key ] || '', onChange: setter( props, key ), placeholder: placeholder, allowedFormats: formats || [ 'core/italic', 'core/bold', 'core/link' ] } );
 	}
 
+	/** One text of a block, typed in place; the shipped text shows when it has not been changed. */
+	function words( props, key, tag, className, placeholder, formats ) {
+		return rich( props, key, tag || 'span', className || '', placeholder, formats || [] );
+	}
+
 	function preview( name, props, extraClass ) {
 		var blockProps = useBlockProps( { className: 'ak-ssr ' + ( extraClass || '' ) } );
 		return el( 'div', blockProps, el( SSR, { block: name, attributes: props.attributes, EmptyResponsePlaceholder: function () { return el( 'p', { className: 'ak-empty' }, 'Nothing to show yet — check the settings in the sidebar.' ); } } ) );
 	}
 
 	var save = function () { return null; };
+	var LINK = [ 'core/link' ];
 
 	/* ── Page header ───────────────────────────────────────────────── */
 
@@ -132,8 +138,7 @@
 						media( { id: a.mediaId, url: a.mediaUrl }, function ( m ) { props.setAttributes( { mediaId: m ? m.id : 0, mediaUrl: m ? m.url : '' } ); }, 'video' === a.mediaType ? 'Film' : 'Photo', 'video' === a.mediaType ? 'video' : 'image' ),
 						'video' === a.mediaType ? media( { url: a.posterUrl }, function ( m ) { props.setAttributes( { posterUrl: m ? m.url : '' } ); }, 'Poster (shown while the film loads)', 'image' ) : null,
 						( a.mediaUrl && 'video' !== a.mediaType && c.FocalPointPicker ) ? el( c.FocalPointPicker, { label: 'What stays in frame', help: 'Click the face or the subject. Without a choice, the point set for the image in the Media Library is used.', url: a.mediaUrl, value: a.focus || { x: 0.5, y: 0.3 }, onChange: function ( v ) { props.setAttributes( { focus: v } ); }, __nextHasNoMarginBottom: true } ) : null,
-						a.focus ? el( c.Button, { variant: 'link', onClick: function () { props.setAttributes( { focus: undefined } ); } }, 'Use the image’s own focus point' ) : null,
-						text( props, 'questionLabel', 'Label above the question' )
+						a.focus ? el( c.Button, { variant: 'link', onClick: function () { props.setAttributes( { focus: undefined } ); } }, 'Use the image’s own focus point' ) : null
 					)
 				),
 				el( 'header', blockProps,
@@ -145,7 +150,7 @@
 						rich( props, 'heading', 'h1', 'display page-head__title', 'Heading — italic words turn orange', [ 'core/italic' ] ),
 						el( 'div', { className: 'page-head__foot' },
 							rich( props, 'lede', 'p', 'lede', 'Lead paragraph' ),
-							el( 'div', { className: 'page-head__q' }, a.question ? el( 'span', null, a.questionLabel ) : null, rich( props, 'question', 'span', '', 'Question (optional)', [] ) )
+							el( 'div', { className: 'page-head__q' }, a.question ? words( props, 'questionLabel', 'span', '', 'Label' ) : null, rich( props, 'question', 'span', '', 'Question (optional)', [] ) )
 						)
 					)
 				)
@@ -159,13 +164,13 @@
 	registerBlockType( 'ak/hero', {
 		edit: function ( props ) {
 			var a = props.attributes;
-			var clips = ( a.clips && a.clips.length ) ? a.clips : data.reel;
+			var clips = a.clips || [];
 			var poster = clips[ 0 ] && clips[ 0 ].poster;
 			var blockProps = useBlockProps( { className: 'hero hero--editor ak-full' } );
 			return el( Fragment, null,
 				el( InspectorControls, null,
 					el( c.PanelBody, { title: 'Films in the reel', initialOpen: true },
-						el( 'p', { className: 'ak-help' }, a.clips && a.clips.length ? 'They play in this order, one after another.' : 'Using the built-in footage. Add films to replace it.' ),
+						el( 'p', { className: 'ak-help' }, 'They play in this order, one after another, without sound. Films and posters come from the Media Library.' ),
 						repeater( props, 'clips', [
 							{ key: 'video', label: 'Film (silent, wide)', type: 'video' },
 							{ key: 'videoSm', label: 'Smaller film for phones (optional)', type: 'video' },
@@ -191,7 +196,7 @@
 				el( 'section', blockProps,
 					poster ? el( 'div', { className: 'hero__media' }, el( 'img', { src: poster, alt: '', className: 'hero__poster' } ), el( 'div', { className: 'hero__scrim' } ) ) : null,
 					el( 'div', { className: 'hero__inner' },
-						el( 'div', { className: 'hero__meta ak-wrap' }, el( 'p', { className: 'slate' }, el( 'span', { className: 'rec' } ), 'REC / ', rich( props, 'slate', 'span', '', 'Small line at the top', [] ) ) ),
+						el( 'div', { className: 'hero__meta ak-wrap' }, el( 'p', { className: 'slate' }, el( 'span', { className: 'rec' } ), words( props, 'rec', 'span', '', 'REC' ), el( 'span', { className: 'slate__sep' }, '/' ), rich( props, 'slate', 'span', '', 'Small line at the top', [] ) ) ),
 						el( 'div', { className: 'kinetic' },
 							el( 'div', { className: 'kinetic__row kinetic__row--outline' }, rich( props, 'row1', 'span', 'kinetic__phrase', 'First line (outline)', [ 'core/italic' ] ) ),
 							el( 'div', { className: 'kinetic__row' }, rich( props, 'row2', 'span', 'kinetic__phrase', 'Second line — italic words turn orange', [ 'core/italic' ] ) ),
@@ -207,7 +212,8 @@
 								)
 							),
 							( a.stats && a.stats.length ) ? el( 'dl', { className: 'stats' }, a.stats.map( function ( s, i ) {
-								return el( 'div', { className: 'stat', key: i }, el( 'dt', null, s.label ), el( 'dd', null, ( s.value || '' ) + ( s.suffix || '' ) ) );
+								var put = function ( v ) { var next = a.stats.slice(); next[ i ] = Object.assign( {}, s, { label: v } ); props.setAttributes( { stats: next } ); };
+								return el( 'div', { className: 'stat', key: i }, el( RichText, { tagName: 'dt', value: s.label || '', onChange: put, placeholder: 'Label', allowedFormats: [] } ), el( 'dd', null, ( s.value || '' ) + ( s.suffix || '' ) ) );
 							} ) ) : null
 						)
 					)
@@ -308,8 +314,13 @@
 						el( c.RangeControl, { label: 'How many', min: 1, max: 60, value: a.count, onChange: setter( props, 'count' ) } ),
 						'grid' === a.layout ? el( c.SelectControl, { label: 'Columns', value: String( a.columns ), onChange: function ( v ) { props.setAttributes( { columns: Number( v ) } ); }, __nextHasNoMarginBottom: true, options: [ { label: '2', value: '2' }, { label: '3', value: '3' } ] } ) : null,
 						'grid' === a.layout ? toggle( props, 'showFilters', 'Show type filters', 'Links like /work/?type=website open with that filter on.' ) : null,
-						text( props, 'moreLabel', 'Button label (optional)', 'Italic with *asterisks* in rails' ),
+						text( props, 'moreLabel', 'Button label (optional)', 'Words between *asterisks* turn into the orange italic' ),
 						text( props, 'moreUrl', 'Button link' )
+					),
+					el( c.PanelBody, { title: 'Words', initialOpen: false },
+						'grid' === a.layout && a.showFilters ? text( props, 'allLabel', 'First filter' ) : null,
+						'feature' === a.layout ? text( props, 'goLabel', 'Link on each card', 'Empty hides it.' ) : null,
+						text( props, 'emptyText', 'When there is nothing to show' )
 					)
 				),
 				preview( 'ak/work', props )
@@ -399,7 +410,10 @@
 				),
 				el( 'div', blockProps,
 					( a.items && a.items.length ) ? el( 'dl', { className: 'facts__list' }, a.items.map( function ( f, i ) {
-						return el( 'div', { key: i }, el( 'dt', null, f.label ), el( 'dd', null, f.value ) );
+						var put = function ( key ) { return function ( v ) { var next = a.items.slice(); next[ i ] = Object.assign( {}, f ); next[ i ][ key ] = v; props.setAttributes( { items: next } ); }; };
+						return el( 'div', { key: i },
+							el( RichText, { tagName: 'dt', value: f.label || '', onChange: put( 'label' ), placeholder: 'Label', allowedFormats: [] } ),
+							el( RichText, { tagName: 'dd', value: f.value || '', onChange: put( 'value' ), placeholder: 'Value', allowedFormats: [] } ) );
 					} ) ) : el( 'p', { className: 'ak-empty' }, 'Add facts in the sidebar.' ),
 					a.linkUrl ? el( 'span', { className: 'link-arrow' }, a.linkLabel || a.linkUrl ) : null
 				)
@@ -415,6 +429,7 @@
 			var a = props.attributes;
 			var blockProps = useBlockProps( { className: 'event ak-full' } );
 			var d = a.date ? new Date( a.date + 'T12:00:00' ) : null;
+			var past = d && new Date( a.date + 'T23:59:59' ) < new Date();
 			return el( Fragment, null,
 				el( InspectorControls, null,
 					el( c.PanelBody, { title: 'When and where' },
@@ -429,6 +444,7 @@
 					),
 					el( c.PanelBody, { title: 'After the date', initialOpen: false },
 						text( props, 'eyebrowPast', 'Small line above' ),
+						el( c.TextareaControl, { label: 'Line about the event', help: 'Replaces the line typed in the block once the day has passed. Empty: the same line stays.', value: a.notePast || '', onChange: setter( props, 'notePast' ), __nextHasNoMarginBottom: true } ),
 						text( props, 'pastLabel', 'Button label' ),
 						text( props, 'pastUrl', 'Button link' )
 					),
@@ -441,12 +457,12 @@
 				el( 'section', blockProps, el( 'div', { className: 'ak-wrap event__grid' },
 					el( 'div', { className: 'event__media' }, a.imageUrl ? el( 'img', { src: a.imageUrl, alt: '' } ) : null ),
 					el( 'div', { className: 'event__body' },
-						el( 'p', { className: 'eyebrow' }, a.eyebrowUpcoming + ' — ', rich( props, 'label', 'span', '', 'Event name', [] ) ),
+						el( 'p', { className: 'eyebrow' }, words( props, past ? 'eyebrowPast' : 'eyebrowUpcoming', 'span', '', 'Small line' ), ' — ', rich( props, 'label', 'span', '', 'Event name', [] ) ),
 						rich( props, 'title', 'h2', 'event__title display', 'Title', [ 'core/italic' ] ),
 						el( 'div', { className: 'event__when' }, el( 'span', { className: 'event__day' }, d ? String( d.getDate() ) : '—' ),
 							el( 'span', { className: 'event__month' }, d ? d.toLocaleDateString( 'en-GB', { month: 'long', year: 'numeric' } ) : 'Set a date in the sidebar', el( 'br' ), a.venue ) ),
-						rich( props, 'note', 'p', 'lede', 'A line about the event' ),
-						el( 'div', { className: 'event__ctas' }, a.primaryLabel ? el( 'span', { className: 'btn btn--accent' }, a.primaryLabel ) : null, a.secondaryLabel ? el( 'span', { className: 'btn btn--ghost' }, a.secondaryLabel ) : null )
+						rich( props, past && a.notePast ? 'notePast' : 'note', 'p', 'lede', 'A line about the event' ),
+						el( 'div', { className: 'event__ctas' }, words( props, past ? 'pastLabel' : 'primaryLabel', 'span', 'btn btn--accent', 'Main button' ), words( props, 'secondaryLabel', 'span', 'btn btn--ghost', 'Second button (optional)' ) )
 					)
 				) )
 			);
@@ -458,15 +474,110 @@
 
 	registerBlockType( 'ak/brief', {
 		edit: function ( props ) {
+			var a = props.attributes;
+			var blockProps = useBlockProps( { className: 'ak-brief' } );
+						var group = function ( name, title, note, open ) {
+				return el( c.PanelBody, { title: title, initialOpen: !! open },
+					note ? el( 'p', { className: 'ak-help' }, note ) : null,
+					data.brief.filter( function ( t ) { return name === t.group; } ).map( function ( t ) {
+						return el( c.TextareaControl, { key: t.key, label: t.label, rows: 2, value: a[ t.key ] || '', onChange: setter( props, t.key ), __nextHasNoMarginBottom: true } );
+					} )
+				);
+			};
+			var field = function ( key, hint, required, area ) {
+				var empty = ! ( a[ key ] || '' ).trim();
+				return el( 'div', { key: key, className: 'field' + ( empty && ! required ? ' is-off' : '' ) },
+					el( 'label', null, words( props, key, 'span', '', required ? 'Label' : 'Hidden — type a label to show this field' ), required ? ' *' : null ),
+					el( 'span', { className: 'ak-input' + ( area ? ' ak-input--area' : '' ) }, hint ? words( props, hint, 'span', '', 'Example (optional)' ) : ' ' ) );
+			};
+			var chips = data.services.map( function ( name ) { return el( 'span', { className: 'chip', key: name }, el( 'span', null, name ) ); } );
 			return el( Fragment, null,
 				el( InspectorControls, null,
 					el( c.PanelBody, { title: 'Form' },
+						el( 'p', { className: 'ak-help' }, 'Type over any text in the form itself. Clear a label to take an optional field off. The choices under the question are the pages under Services.' ),
 						toggle( props, 'compact', 'Short version', 'Name, email, needs and message only.' ),
 						text( props, 'service', 'Preselected service (optional)', 'The address of a service page, e.g. website-development' ),
 						text( props, 'source', 'Name in the brief notification', 'e.g. Home page' )
-					)
+					),
+					group( 'messages', 'Messages', '{email} becomes the studio’s address.' )
 				),
-				preview( 'ak/brief', props )
+				el( 'div', blockProps, el( 'div', { className: 'brief brief--editor' + ( a.compact ? ' brief--compact' : '' ) },
+					el( 'div', { className: 'brief__body' },
+						el( 'div', { className: 'brief__grid' },
+							field( 'nameLabel', '', true ), field( 'emailLabel', '', true ),
+							a.compact ? null : field( 'brandLabel' ), a.compact ? null : field( 'linkLabel', 'linkPlaceholder' ),
+							a.compact ? null : field( 'phoneLabel' ), a.compact ? null : field( 'timelineLabel', 'timelinePlaceholder' ) ),
+						el( 'div', { className: 'brief__chips' },
+							el( 'div', { className: 'field', style: { width: '100%' } }, el( 'label', null, words( props, 'needsLabel', 'span', '', 'Question' ) ) ),
+							chips, el( 'span', { className: 'chip' }, words( props, 'runwayLabel', 'span', '', 'One more choice' ) ) ),
+						field( 'messageLabel', '', true, true ),
+						el( 'div', { className: 'field field--check' }, el( 'label', null, el( 'span', { className: 'ak-box' } ), words( props, 'consentText', 'span', '', 'Consent', LINK ) ) ),
+						el( 'div', { className: 'brief__submit' }, words( props, 'submitLabel', 'span', 'btn btn--accent', 'Button' ), words( props, 'note', 'p', 'brief__note', 'Note (optional)' ) )
+					),
+					props.isSelected ? el( 'div', { className: 'brief__done' },
+						words( props, 'doneTitle', 'p', 'brief__done-title', 'After sending: heading' ),
+						words( props, 'doneText', 'p', '', 'After sending: text. {email} becomes the studio’s address.', LINK ) ) : null
+				) )
+			);
+		},
+		save: save,
+	} );
+
+	/* ── Lists and shared texts ────────────────────────────────────── */
+
+	registerBlockType( 'ak/listing', {
+		edit: function ( props ) {
+			var blockProps = useBlockProps( { className: 'ak-wide ak-listing--editor' } );
+			var a = props.attributes;
+			return el( Fragment, null,
+				el( InspectorControls, null, el( c.PanelBody, { title: 'List' },
+					el( 'p', { className: 'ak-help' }, 'Shows the entries of the page it is on: the journal, a category or search results. On the site it fills in by itself.' ),
+					toggle( props, 'showCategories', 'Show the categories above' ) ) ),
+				el( 'div', blockProps,
+					a.showCategories ? el( 'div', { className: 'filters' }, words( props, 'allLabel', 'span', 'filter is-on', 'All' ), el( 'span', { className: 'filter' }, 'Category' ), el( 'span', { className: 'filter' }, 'Category' ) ) : null,
+					el( 'p', { className: 'ak-empty' }, 'The entries appear here.' ),
+					el( 'p', null, words( props, 'emptyText', 'span', '', 'Text when there is nothing to list', LINK ) ),
+					el( 'div', { className: 'nav-links' }, words( props, 'newerLabel', 'span', 'page-numbers', 'Newer' ), el( 'span', { className: 'page-numbers current' }, '1' ), words( props, 'olderLabel', 'span', 'page-numbers', 'Older' ) )
+				)
+			);
+		},
+		save: save,
+	} );
+
+	registerBlockType( 'ak/next-project', {
+		edit: function ( props ) {
+			var blockProps = useBlockProps( { className: 'next-project ak-full' } );
+			return el( 'div', blockProps, el( 'div', { className: 'ak-wrap', style: { paddingBlock: '64px' } },
+				words( props, 'label', 'p', 'eyebrow', 'Small line (optional)' ),
+				el( 'p', { className: 'display next-project__title' }, 'Name of the next project' ) ) );
+		},
+		save: save,
+	} );
+
+	registerBlockType( 'ak/site-end', {
+		edit: function ( props ) {
+			var blockProps = useBlockProps( { className: 'site-foot site-foot--editor ak-full' } );
+			return el( Fragment, null,
+				el( InspectorControls, null, el( c.PanelBody, { title: 'Last line' },
+					el( 'p', { className: 'ak-help' }, '{year} is the current year. {company} is the legal name, company number and registered office from Settings → AK Studio (the studio’s name until they are filled in).' ) ) ),
+				el( 'div', blockProps,
+					el( 'div', { className: 'site-foot__word' }, words( props, 'word', 'span', '', 'Large outlined name (optional)', [ 'core/italic' ] ) ),
+					el( 'div', { className: 'ak-wrap site-foot__base' }, words( props, 'left', 'p', '', 'Left', LINK ), words( props, 'right', 'p', '', 'Right', LINK ) ) )
+			);
+		},
+		save: save,
+	} );
+
+	registerBlockType( 'ak/cookie-banner', {
+		edit: function ( props ) {
+			var blockProps = useBlockProps( { className: 'consent consent--editor' } );
+			return el( Fragment, null,
+				el( InspectorControls, null, el( c.PanelBody, { title: 'Cookie banner' },
+					el( 'p', { className: 'ak-help' }, 'When the banner appears is set in Settings → AK Studio.' ),
+					text( props, 'label', 'Name for screen readers' ) ) ),
+				el( 'div', blockProps,
+					words( props, 'text', 'p', 'consent__text', 'The question', [ 'core/link', 'core/bold' ] ),
+					el( 'div', { className: 'consent__actions' }, words( props, 'decline', 'span', 'btn btn--sm btn--ghost', 'No' ), words( props, 'accept', 'span', 'btn btn--sm btn--accent', 'Yes' ) ) )
 			);
 		},
 		save: save,

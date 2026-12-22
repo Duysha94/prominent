@@ -53,13 +53,12 @@ function ak_brand_seo_image(): ?array {
 		$id = ak_brand_seed_attachment( 'ak-share.jpg' );
 	}
 	if ( $id ) {
-		$img = wp_get_attachment_image_src( $id, 'large' );
+		$img = wp_get_attachment_image_src( $id, 'full' ); // The photo itself: a JPEG, which every social network accepts.
 		if ( $img ) {
 			return array( 'url' => $img[0], 'width' => (int) $img[1], 'height' => (int) $img[2] );
 		}
 	}
-	$fallback = (string) apply_filters( 'ak_brand_default_share_image', '' );
-	return $fallback ? array( 'url' => $fallback, 'width' => 1600, 'height' => 900 ) : null;
+	return null;
 }
 
 add_filter(
@@ -70,7 +69,7 @@ add_filter(
 		}
 		if ( is_front_page() ) {
 			$parts['title']   = ak_brand_studio( 'name' );
-			$parts['tagline'] = __( 'Brands, websites, photo & film and shows in London', 'ak-brand-core' );
+			$parts['tagline'] = ak_brand_studio( 'tagline' );
 		} elseif ( is_post_type_archive( 'ak_project' ) ) {
 			$parts['title'] = __( 'Work', 'ak-brand-core' );
 		}
@@ -87,6 +86,11 @@ add_action(
 		$desc  = ak_brand_seo_description();
 		$title = wp_get_document_title();
 		$url   = is_singular() ? get_permalink() : ( is_front_page() ? home_url( '/' ) : ( is_post_type_archive( 'ak_project' ) ? get_post_type_archive_link( 'ak_project' ) : '' ) );
+		if ( is_home() && ! is_front_page() || is_category() || is_tag() || is_tax() ) {
+			$url = get_pagenum_link( max( 1, (int) get_query_var( 'paged' ) ), false ); // WordPress itself names an address only for single pages.
+			$url = strtok( $url, '?' );
+			echo "\n" . '<link rel="canonical" href="' . esc_url( $url ) . '">';
+		}
 		$img   = ak_brand_seo_image();
 		echo "\n" . '<meta name="description" content="' . esc_attr( wp_html_excerpt( $desc, 300, '…' ) ) . '">' . "\n";
 		echo '<meta property="og:site_name" content="' . esc_attr( ak_brand_studio( 'name' ) ) . '">' . "\n";
@@ -128,12 +132,17 @@ function ak_brand_schema_graph(): array {
 		'description' => ak_brand_studio( 'description' ),
 		'address'     => array( '@type' => 'PostalAddress', 'addressLocality' => ak_brand_studio( 'city' ), 'addressCountry' => 'GB' ),
 		'areaServed'  => 'Worldwide',
-		'knowsAbout'  => array_column( ak_brand_movements(), 'name' ),
-		'founder'     => array_map(
-			static fn( $f ) => array( '@type' => 'Person', 'name' => $f['name'], 'jobTitle' => $f['role'] ),
-			ak_brand_founders()
-		),
+		'knowsAbout'  => array_values( array_map( 'ak_brand_short_title', ak_brand_service_pages() ) ),
 	);
+	foreach ( preg_split( '/\R/', ak_brand_studio( 'founders' ) ) as $line ) {
+		list( $name, $role ) = array_map( 'trim', array_pad( explode( '|', $line, 2 ), 2, '' ) );
+		if ( '' !== $name ) {
+			$org['founder'][] = array_filter( array( '@type' => 'Person', 'name' => $name, 'jobTitle' => $role ) );
+		}
+	}
+	if ( ak_brand_studio( 'phone' ) ) {
+		$org['telephone'] = ak_brand_studio( 'phone' );
+	}
 	if ( ak_brand_studio( 'legal_name' ) ) {
 		$org['legalName'] = ak_brand_studio( 'legal_name' );
 	}
@@ -232,7 +241,7 @@ add_action(
 			'@context' => 'https://schema.org',
 			'@graph'   => array_values( ak_brand_schema_graph() ),
 		);
-		echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n";
+		echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . '</script>' . "\n";
 	},
 	3
 );
@@ -274,7 +283,7 @@ function ak_brand_yoast_front_title( $title ) {
 	if ( $front && '' !== (string) get_post_meta( $front, '_yoast_wpseo_title', true ) ) {
 		return $title;
 	}
-	return ak_brand_studio( 'name' ) . ' — ' . __( 'Brands, websites, photo & film and shows in London', 'ak-brand-core' );
+	return ak_brand_studio( 'name' ) . ' — ' . ak_brand_studio( 'tagline' );
 }
 add_filter( 'wpseo_title', 'ak_brand_yoast_front_title' );
 add_filter( 'wpseo_opengraph_title', 'ak_brand_yoast_front_title' );

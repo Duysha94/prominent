@@ -18,13 +18,13 @@ function ak_brand_studio_fields(): array {
 	return array(
 		'studio'  => array(
 			'name'        => array( 'Studio name', 'AK Brand Development Studio', 'text' ),
-			'short'       => array( 'Short name', 'AK', 'text' ),
-			'promise'     => array( 'Promise', 'From the initial idea to international presence.', 'text' ),
+			'tagline'     => array( 'Home page title in Google (after the name)', 'Brands, websites, photo & film and shows in London', 'text', 'A title written for the home page in Yoast SEO comes first.' ),
+			'promise'     => array( 'Promise', 'From the initial idea to international presence.', 'text', 'The site tagline. The line at the bottom of the footer is edited in the “Site footer — last line” pattern.' ),
 			'description' => array( 'Description', 'AK Brand Development Studio is an independent London studio that helps people and businesses build brands that get noticed: strategy and identity, websites and online stores, photo and film, shows and events, PR and promotion.', 'textarea', 'Used for search engines and social previews when a page has no excerpt.' ),
 			'email'       => array( 'Studio email', 'ak@akbrand.studio', 'email' ),
-			'phone'       => array( 'Phone', '', 'text', 'Hidden on the site while empty.' ),
-			'city'        => array( 'City', 'London', 'text' ),
-			'country'     => array( 'Country', 'United Kingdom', 'text' ),
+			'phone'       => array( 'Phone', '', 'text', 'Search engines get it. To show it on a page or in the footer, write [ak_studio_phone] there: it stays hidden while this is empty.' ),
+			'city'        => array( 'City', 'London', 'text', 'Shown in the phone menu and given to search engines.' ),
+			'founders'    => array( 'Founders (for search engines)', "Andrii Karakushan | Co-founder — digital, identity and media\nKostiantyn Lieontiev | Co-founder — fashion production and brand strategy", 'textarea', 'One per line: name | role. The founders’ cards on the pages are edited on those pages.' ),
 		),
 		'legal'   => array(
 			'legal_name'      => array( 'Legal entity name', '', 'text', 'Add “AK Brand Development Studio Ltd” here once the company is registered — not before. It then appears in the footer and as the data controller in the privacy policy. Hidden while empty.' ),
@@ -47,10 +47,48 @@ function ak_brand_studio_fields(): array {
 			'turnstile_secret' => array( 'Cloudflare Turnstile secret key', '', 'text', 'Only together with the site key above.' ),
 		),
 		'privacy' => array(
-			'consent' => array( 'Cookie banner', 'auto', 'select', 'Auto shows the banner only when Google Site Kit or a tag ID is active.', array( 'auto' => 'Auto', 'on' => 'Always', 'off' => 'Never' ) ),
+			'consent' => array( 'Cookie banner', 'auto', 'select', 'Auto shows the banner only when Google Site Kit or a tag ID is active. Its text is edited in the “Cookie banner” pattern.', array( 'auto' => 'Auto', 'on' => 'Always', 'off' => 'Never' ) ),
 			'ga_id'   => array( 'Google tag ID (optional)', '', 'text', 'Only if you are not using Site Kit. Loaded after consent.' ),
 		),
+		'media'   => array(
+			'sizes' => array( 'Sizes of a new photo', 'core', 'select', 'WordPress makes its own six sizes so phones do not download the large file. Themes and plugins can ask for more; those are extra copies and this site does not need them.', array( 'core' => 'Only WordPress’s own sizes', 'all' => 'Also sizes requested by plugins and themes' ) ),
+			'webp'  => array( 'Format of those sizes', 'on', 'select', 'WebP files look the same and weigh about half as much. The photo you upload stays as it is. Photos already here can be converted in Media → Photo copies.', array( 'on' => 'WebP (lighter)', 'off' => 'The same as the photo' ) ),
+		),
+		'words'   => array(
+			'w_menu'       => array( 'Menu button', 'Menu', 'text' ),
+			'w_close'      => array( 'Close button (menu and photos)', 'Close', 'text' ),
+			'w_view'       => array( 'Pointer over a project', 'View', 'text' ),
+			'w_open'       => array( 'Pointer over a service or platform', 'Open', 'text' ),
+			'w_read'       => array( 'Pointer over a journal entry', 'Read', 'text' ),
+			'w_all'        => array( 'Pointer over “All work”', 'All', 'text' ),
+			'w_next'       => array( 'Pointer over the next project', 'Next', 'text' ),
+			'w_play'       => array( 'Play button on films', 'Play film', 'text' ),
+			'w_upcoming'   => array( 'Label on a project whose date is ahead', 'Upcoming', 'text' ),
+			'w_min_read'   => array( 'Reading time of an entry', '%d min read', 'text', '%d is the number of minutes.' ),
+			'w_all_work'   => array( 'Button under a project type', 'All work', 'text' ),
+			'w_type_page'  => array( 'Search results: a page', 'Page', 'text' ),
+			'w_type_post'  => array( 'Search results: a journal entry', 'Journal', 'text' ),
+			'w_type_work'  => array( 'Search results: a project', 'Project', 'text' ),
+			'w_company_no' => array( 'Company number', 'Company no. %s', 'text', '%s is the number from Legal details.' ),
+			'w_registered' => array( 'Registered office', 'Registered office: %s', 'text', '%s is the address from Legal details.' ),
+			'w_skip'       => array( 'Keyboard users: skip link', 'Skip to content', 'text' ),
+			'w_main_menu'  => array( 'Screen readers: the menu', 'Main menu', 'text' ),
+			'w_filter'     => array( 'Screen readers: project filters', 'Filter projects', 'text' ),
+			'w_categories' => array( 'Screen readers: journal categories', 'Journal categories', 'text' ),
+			'w_prev_image' => array( 'Screen readers: previous photo', 'Previous photo', 'text' ),
+			'w_next_image' => array( 'Screen readers: next photo', 'Next photo', 'text' ),
+			'w_enlarge'    => array( 'Screen readers: enlarge a screenshot', 'Enlarge the screenshot', 'text' ),
+			'w_next_work'  => array( 'Screen readers: next project', 'Next project', 'text' ),
+		),
 	);
+}
+
+/**
+ * A small word of the interface (menu, close, pointer labels…), editable in
+ * Settings → AK Studio → Small words. Everything longer lives in blocks.
+ */
+function ak_brand_word( string $key ): string {
+	return ak_brand_studio( 'w_' . $key );
 }
 
 /**
@@ -59,6 +97,10 @@ function ak_brand_studio_fields(): array {
  * @return array<string,string>
  */
 function ak_brand_studio_defaults(): array {
+	static $out = null;
+	if ( null !== $out ) {
+		return $out;
+	}
 	$out = array();
 	foreach ( ak_brand_studio_fields() as $group ) {
 		foreach ( $group as $key => $field ) {
@@ -124,7 +166,7 @@ function ak_brand_sanitize_studio( $input ): array {
 	$clean = array();
 	foreach ( ak_brand_studio_fields() as $group ) {
 		foreach ( $group as $key => $field ) {
-			$raw = isset( $input[ $key ] ) ? (string) wp_unslash( $input[ $key ] ) : '';
+			$raw = isset( $input[ $key ] ) ? (string) $input[ $key ] : ''; // options.php has already removed the slashes.
 			switch ( $field[2] ) {
 				case 'email':
 					$clean[ $key ] = sanitize_email( $raw );
@@ -160,16 +202,29 @@ function ak_brand_render_settings(): void {
 		'social'  => __( 'Studio profiles', 'ak-brand-core' ),
 		'brief'   => __( 'Project briefs', 'ak-brand-core' ),
 		'privacy' => __( 'Cookies & analytics', 'ak-brand-core' ),
+		'media'   => __( 'Photos', 'ak-brand-core' ),
+		'words'   => __( 'Small words', 'ak-brand-core' ),
+	);
+	$notes  = array(
+		'words' => __( 'Single words of the interface that belong to no page. Empty fields use the text shown in grey.', 'ak-brand-core' ),
 	);
 	?>
 	<div class="wrap">
 		<h1><?php esc_html_e( 'AK Studio', 'ak-brand-core' ); ?></h1>
-		<p><?php esc_html_e( 'The few details used across the whole site: how the studio is reached, its legal details, where briefs go and the cookie banner. Everything you see on a page — texts, films, images, buttons — is edited in that page’s editor.', 'ak-brand-core' ); ?>
-			<a href="<?php echo esc_url( admin_url( 'tools.php?page=ak-install' ) ); ?>"><?php esc_html_e( 'Install or refresh the launch content →', 'ak-brand-core' ); ?></a></p>
+		<p><?php esc_html_e( 'The few details used across the whole site: how the studio is reached, its legal details, where briefs go and the cookie banner. Everything you see on a page — texts, films, images, buttons — is edited in that page’s editor.', 'ak-brand-core' ); ?></p>
+		<h2 class="title"><?php esc_html_e( 'Texts that are not on a page', 'ak-brand-core' ); ?></h2>
+		<p><?php esc_html_e( 'These are built from blocks too. Click one to edit it; a change shows everywhere it is used.', 'ak-brand-core' ); ?></p>
+		<ul class="ul-disc">
+			<?php foreach ( ak_brand_seed_patterns() as $key => $pattern ) : ?>
+				<?php $pid = ak_brand_pattern_id( $key ); ?>
+				<li><?php if ( $pid ) : ?><a href="<?php echo esc_url( (string) get_edit_post_link( $pid ) ); ?>"><strong><?php echo esc_html( get_the_title( $pid ) ); ?></strong></a><?php else : ?><strong><?php echo esc_html( $pattern['title'] ); ?></strong><?php endif; ?> — <?php echo esc_html( $pattern['where'] ); ?></li>
+			<?php endforeach; ?>
+		</ul>
 		<form method="post" action="options.php">
 			<?php settings_fields( 'ak_studio' ); ?>
 			<?php foreach ( ak_brand_studio_fields() as $group => $fields ) : ?>
 				<h2 class="title"><?php echo esc_html( $titles[ $group ] ?? $group ); ?></h2>
+				<?php if ( isset( $notes[ $group ] ) ) : ?><p><?php echo esc_html( $notes[ $group ] ); ?></p><?php endif; ?>
 				<table class="form-table" role="presentation">
 					<?php
 					foreach ( $fields as $key => $field ) :
@@ -214,6 +269,17 @@ add_shortcode(
 	static function () {
 		$email = antispambot( ak_brand_studio( 'email' ) );
 		return '<a href="mailto:' . esc_attr( $email ) . '">' . esc_html( $email ) . '</a>';
+	}
+);
+
+/**
+ * [ak_studio_phone] — the studio phone as a tel: link; nothing while it is empty.
+ */
+add_shortcode(
+	'ak_studio_phone',
+	static function () {
+		$phone = ak_brand_studio( 'phone' );
+		return '' === $phone ? '' : '<a href="tel:' . esc_attr( preg_replace( '/[^\d+]/', '', $phone ) ) . '">' . esc_html( $phone ) . '</a>';
 	}
 );
 

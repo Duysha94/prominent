@@ -7,26 +7,42 @@
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * Display heading: escaped, *word* becomes the italic serif accent.
- */
-function ak_studio_heading( string $text ): string {
-	$html = esc_html( $text );
-	$html = preg_replace( '/\*(.+?)\*/u', '<em>$1</em>', $html );
-	return nl2br( (string) $html, false );
-}
-
 function ak_studio_arrow( string $class = 'btn__arrow' ): string {
 	return '<svg class="' . esc_attr( $class ) . '" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 }
 
+/** The page that lists the projects (0 when there is none). */
+function ak_studio_work_page(): int {
+	$page = get_page_by_path( 'work' );
+	return $page && 'publish' === $page->post_status ? $page->ID : 0;
+}
+
+/** A link to a page under its own title, for the small line above a heading. */
+function ak_studio_page_link( int $id ): string {
+	return $id ? '<a href="' . esc_url( get_permalink( $id ) ) . '">' . esc_html( get_the_title( $id ) ) . '</a>' : '';
+}
+
 /**
- * URL of the contact page, optionally preselecting a need in the brief.
+ * The entries of the page being viewed, as a section. The words around them
+ * ("All", "Older"…) are those of the list block on the given page.
+ *
+ * @param string $after HTML placed under the list.
  */
-function ak_studio_contact_url( string $need = '' ): string {
-	$page = get_page_by_path( 'contact' );
-	$url  = $page ? get_permalink( $page ) : home_url( '/' );
-	return $need ? add_query_arg( 'need', $need, $url ) : $url;
+function ak_studio_listing( int $page_id = 0, string $after = '' ): void {
+	echo '<section class="wp-block-group is-style-section">';
+	if ( function_exists( 'ak_bk_first_block_attrs' ) ) {
+		$attrs = $page_id ? ak_bk_first_block_attrs( $page_id, 'ak/listing' ) : array();
+		echo render_block( array( 'blockName' => 'ak/listing', 'attrs' => $attrs, 'innerBlocks' => array(), 'innerHTML' => '', 'innerContent' => array() ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- rendered block.
+	} else {
+		echo '<ul class="results ak-wide">';
+		while ( have_posts() ) {
+			the_post();
+			printf( '<li><a href="%s"><span class="results__title">%s</span></a></li>', esc_url( get_permalink() ), esc_html( get_the_title() ) );
+		}
+		echo '</ul>';
+		the_posts_pagination();
+	}
+	echo $after . '</section>'; // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts by the templates.
 }
 
 /**
@@ -64,7 +80,7 @@ function ak_studio_opens_with_header( int $post_id = 0 ): bool {
  * A plain page header for views without a header block of their own
  * (journal entries, archives, search, pages started from scratch).
  *
- * @param array<string,string> $args eyebrow, heading (escaped HTML), lede, meta (HTML), extra (HTML), size.
+ * @param array<string,string> $args eyebrow, heading (escaped HTML), lede, meta (HTML), size.
  */
 function ak_studio_title_header( array $args = array() ): void {
 	$args = wp_parse_args(
@@ -74,7 +90,6 @@ function ak_studio_title_header( array $args = array() ): void {
 			'heading' => esc_html( get_the_title() ),
 			'lede'    => '',
 			'meta'    => '',
-			'extra'   => '',
 			'size'    => 'compact',
 		)
 	);
@@ -91,34 +106,13 @@ function ak_studio_title_header( array $args = array() ): void {
 					<?php echo wp_kses_post( $args['meta'] ); ?>
 				</div>
 			<?php endif; ?>
-			<?php echo $args['extra']; // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts by the templates. ?>
 		</div>
 	</header>
 	<?php
 }
 
 /**
- * A project card (from AK Brand Core, with a plain fallback).
- */
-function ak_studio_card( WP_Post $post, string $class = '' ): string {
-	if ( function_exists( 'ak_brand_card' ) ) {
-		return ak_brand_card( $post, $class );
-	}
-	return '<article class="card ' . esc_attr( $class ) . '"><a class="card__link" href="' . esc_url( get_permalink( $post ) ) . '"><div class="card__media">' . ak_studio_img( (int) get_post_thumbnail_id( $post ), '(max-width: 900px) 92vw, 46vw', array( 'alt' => '' ) ) . '</div><div class="card__body"><h3 class="card__title">' . esc_html( get_the_title( $post ) ) . '</h3><p class="card__text">' . esc_html( get_the_excerpt( $post ) ) . '</p></div></a></article>';
-}
-
-/**
- * A journal card (from AK Brand Core, with a plain fallback).
- */
-function ak_studio_post_card( WP_Post $post ): string {
-	if ( function_exists( 'ak_brand_post_card' ) ) {
-		return ak_brand_post_card( $post );
-	}
-	return '<article class="post-card"><a class="post-card__link" href="' . esc_url( get_permalink( $post ) ) . '"><div class="post-card__media">' . ak_studio_img( (int) get_post_thumbnail_id( $post ), '(max-width: 900px) 92vw, 30vw', array( 'alt' => '' ), 'medium_large' ) . '</div><p class="post-card__meta">' . esc_html( get_the_date( 'j M Y', $post ) ) . '</p><h3 class="post-card__title">' . esc_html( get_the_title( $post ) ) . '</h3><p class="post-card__text">' . esc_html( get_the_excerpt( $post ) ) . '</p></a></article>';
-}
-
-/**
- * A synced pattern the studio edits once and uses everywhere ("cta", "footer").
+ * A text the studio edits once under Appearance → Patterns ("footer", "not-found"…).
  */
 function ak_studio_pattern( string $key ): string {
 	return function_exists( 'ak_brand_render_pattern' ) ? ak_brand_render_pattern( $key ) : '';
@@ -143,8 +137,9 @@ function ak_studio_logo(): void {
  * to the contact page until that menu exists.
  */
 function ak_studio_header_button(): void {
-	$label = __( 'Start a project', 'ak-studio' );
-	$url   = ak_studio_contact_url();
+	$page  = get_page_by_path( 'contact' );
+	$label = $page ? get_the_title( $page ) : '';
+	$url   = $page ? (string) get_permalink( $page ) : '';
 	$locs  = get_nav_menu_locations();
 	if ( ! empty( $locs['cta'] ) ) {
 		$items = wp_get_nav_menu_items( (int) $locs['cta'] );
@@ -154,6 +149,9 @@ function ak_studio_header_button(): void {
 		} else {
 			return;
 		}
+	}
+	if ( '' === $label ) {
+		return;
 	}
 	printf(
 		'<a class="btn btn--accent btn--sm site-head__cta" href="%s" data-magnetic>%s%s</a>',
@@ -168,35 +166,4 @@ function ak_studio_header_button(): void {
  */
 function ak_studio_reading_time(): int {
 	return max( 1, (int) round( str_word_count( wp_strip_all_tags( (string) get_the_content() ) ) / 220 ) );
-}
-
-/**
- * The next project in the studio's order, wrapping round.
- */
-function ak_studio_next_project(): void {
-	$ordered = get_posts(
-		array(
-			'post_type'      => 'ak_project',
-			'posts_per_page' => 200,
-			'orderby'        => array( 'menu_order' => 'ASC', 'date' => 'DESC' ),
-			'fields'         => 'ids',
-		)
-	);
-	$pos = array_search( get_the_ID(), $ordered, true );
-	if ( false === $pos || count( $ordered ) < 2 ) {
-		return;
-	}
-	$next  = get_post( $ordered[ ( $pos + 1 ) % count( $ordered ) ] );
-	$short = (string) get_post_meta( $next->ID, 'ak_short_title', true );
-	?>
-	<nav class="next-project ak-full" aria-label="<?php esc_attr_e( 'Next project', 'ak-studio' ); ?>">
-		<a href="<?php echo esc_url( get_permalink( $next ) ); ?>" data-cursor="<?php esc_attr_e( 'Next', 'ak-studio' ); ?>">
-			<div class="next-project__media" aria-hidden="true"><?php echo ak_studio_img( (int) get_post_thumbnail_id( $next ), '100vw', array( 'alt' => '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
-			<div class="wrap next-project__inner">
-				<p class="eyebrow"><?php esc_html_e( 'Next project', 'ak-studio' ); ?></p>
-				<p class="display next-project__title"><?php echo esc_html( $short ?: get_the_title( $next ) ); ?></p>
-			</div>
-		</a>
-	</nav>
-	<?php
 }
