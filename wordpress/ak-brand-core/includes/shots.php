@@ -53,7 +53,7 @@ add_action(
 				'callback'            => static function () {
 					$list = array();
 					foreach ( ak_brand_shot_projects() as $p ) {
-						$paths            = array_filter( array_map( 'trim', preg_split( '/\R/', (string) ( $p['attrs']['paths'] ?? '' ) ) ), static fn( $x ) => str_starts_with( $x, '/' ) );
+						$paths            = array_filter( array_map( trim(...), preg_split( '/\R/', (string) ( $p['attrs']['paths'] ?? '' ) ) ), static fn( $x ) => str_starts_with( $x, '/' ) );
 						$list[ $p['domain'] ] = array( 'domain' => $p['domain'], 'pages' => array_slice( array_values( $paths ), 0, 2 ) );
 					}
 					return array_values( $list );
@@ -250,7 +250,7 @@ function ak_brand_shots_apply( array $p, array $shots ): bool {
 	if ( ! $done ) {
 		return false;
 	}
-	$old = array_merge( array( (int) ( $p['attrs']['desktopId'] ?? 0 ), (int) ( $p['attrs']['mobileId'] ?? 0 ) ), array_map( 'intval', wp_list_pluck( (array) ( $p['attrs']['pages'] ?? array() ), 'id' ) ), array_map( 'intval', wp_list_pluck( (array) ( $p['attrs']['phones'] ?? array() ), 'id' ) ) );
+	$old = array_merge( array( (int) ( $p['attrs']['desktopId'] ?? 0 ), (int) ( $p['attrs']['mobileId'] ?? 0 ) ), array_map( intval(...), wp_list_pluck( (array) ( $p['attrs']['pages'] ?? array() ), 'id' ) ), array_map( intval(...), wp_list_pluck( (array) ( $p['attrs']['phones'] ?? array() ), 'id' ) ) );
 
 	$filtered = has_filter( 'content_save_pre', 'wp_filter_post_kses' );
 	kses_remove_filters(); // The daily run has no user; the text is the page's own.

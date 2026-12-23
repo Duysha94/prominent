@@ -46,7 +46,7 @@ function ak_brand_seo_core(): array {
 		}
 		$words[] = $groups['studio'];
 		$broad   = array();
-		foreach ( array_filter( array_map( 'trim', explode( ',', implode( ',', $words ) ) ) ) as $word ) {
+		foreach ( array_filter( array_map( trim(...), explode( ',', implode( ',', $words ) ) ) ) as $word ) {
 			$broad += array( mb_strtolower( $word ) => $word );
 		}
 		$core[ $key ] = array(
@@ -69,7 +69,7 @@ function ak_brand_seo_core(): array {
  * @return WP_Post|WP_Term|null
  */
 function ak_brand_seo_target( string $key ) {
-	list( $type, $slug, $term ) = array_pad( explode( ':', $key, 3 ), 3, '' );
+	[ $type, $slug, $term ] = array_pad( explode( ':', $key, 3 ), 3, '' );
 	if ( 'term' === $type ) {
 		$found = taxonomy_exists( $slug ) ? get_term_by( 'slug', $term, $slug ) : null;
 		return $found instanceof WP_Term ? $found : null;
@@ -443,7 +443,7 @@ function ak_brand_seo_page(): void {
 		$edit    = $is_term ? get_edit_term_link( $target ) : get_edit_post_link( $target );
 		$view    = $is_term ? get_term_link( $target ) : get_permalink( $target );
 		$p       = ak_brand_seo_phrases( $now );
-		$words   = array_filter( array_map( 'trim', explode( ',', $now['keywords'] ) ) );
+		$words   = array_filter( array_map( trim(...), explode( ',', $now['keywords'] ) ) );
 		$line    = static fn( string $label, string $value, string $note = '' ): string => '<div class="ak-seo__row"><dt>' . esc_html( $label ) . '</dt><dd><span>' . esc_html( $value ?: '—' ) . '</span>' . ( '' !== $note ? '<small>' . esc_html( $note ) . '</small>' : '' ) . '</dd>' . ( '' !== $value ? '<button type="button" class="button button-small" data-ak-copy>Копіювати</button>' : '' ) . '</div>';
 		$signs   = static fn( string $v ): string => mb_strlen( $v ) . ' символів';
 		$body    = $line( 'Ключове слово', $p['focus'] )

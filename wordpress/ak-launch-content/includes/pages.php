@@ -272,7 +272,7 @@ function ak_brand_seed_pages(): array {
 					$s['image']
 				) .
 				ak_b_section(
-					ak_b_h( $s['h2'] ?? 'What we do' ) . implode( '', array_map( 'ak_b_p', array_merge( isset( $s['intro'] ) ? array( $s['intro'] ) : array(), $s['what'] ) ) ) .
+					ak_b_h( $s['h2'] ?? 'What we do' ) . implode( '', array_map( ak_b_p(...), array_merge( isset( $s['intro'] ) ? array( $s['intro'] ) : array(), $s['what'] ) ) ) .
 					ak_b_h( 'What you get' ) . ak_b_list( $s['get'] ) .
 					ak_b_h( 'How it runs' ) . ak_b_steps( $s['steps'] )
 				) .

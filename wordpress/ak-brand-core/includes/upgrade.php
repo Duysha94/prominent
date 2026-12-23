@@ -41,9 +41,7 @@ function ak_brand_upgrade(): array {
 		if ( '' !== (string) ak_brand_studio( 'shots_source' ) && ! wp_next_scheduled( 'ak_brand_shots_more' ) ) {
 			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'ak_brand_shots_more' ); // Fresh pictures of the websites at once, not tomorrow.
 		}
-		if ( function_exists( 'wp_set_option_autoload' ) ) {
-			wp_set_option_autoload( 'akbrand_patterns', true ); // Every page needs it.
-		}
+		wp_set_option_autoload( 'akbrand_patterns', true ); // Every page needs it.
 		update_option( 'akbrand_core_version', AK_BRAND_CORE_VERSION );
 		if ( $log ) {
 			update_option( 'akbrand_upgrade_log', $log, false );
@@ -97,7 +95,7 @@ function ak_brand_upgrade_save( WP_Post $post, array $changes ): bool {
 function ak_brand_upgrade_find( string $needle ): array {
 	global $wpdb;
 	$ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type IN ('page','post','ak_project','wp_block') AND post_status NOT IN ('trash','auto-draft') AND ( post_content LIKE %s OR post_excerpt LIKE %s )", '%' . $wpdb->esc_like( $needle ) . '%', '%' . $wpdb->esc_like( $needle ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-	return array_values( array_filter( array_map( 'get_post', $ids ) ) );
+	return array_values( array_filter( array_map( get_post(...), $ids ) ) );
 }
 
 /**
@@ -306,7 +304,7 @@ function ak_brand_upgrade_founders(): array {
 	foreach ( $id ? ak_brand_upgrade_find( 'is-style-founder' ) : array() as $post ) {
 		$text = $post->post_content;
 		$cols = strrpos( substr( $text, 0, (int) strpos( $text, 'is-style-founder' ) ), '<!-- wp:columns' );
-		if ( 'page' === $post->post_type && false !== $cols && false === strpos( $text, '{"ref":' . $id . '}' ) ) {
+		if ( 'page' === $post->post_type && false !== $cols && ! str_contains( $text, '{"ref":' . $id . '}' ) ) {
 			$done += (int) ak_brand_upgrade_save( $post, array( 'post_content' => substr( $text, 0, $cols ) . $ref . substr( $text, $cols ) ) );
 		}
 	}
@@ -412,7 +410,7 @@ function ak_brand_upgrade_own(): array {
 
 	// The list in the footer.
 	$footer = get_post( ak_brand_pattern_id( 'footer' ) );
-	if ( $footer && false === strpos( $footer->post_content, 'keka.design' ) ) {
+	if ( $footer && ! str_contains( $footer->post_content, 'keka.design' ) ) {
 		$item    = static fn( string $name, string $url ): string => "\n\n<!-- wp:list-item -->\n<li><a href=\"{$url}\">{$name}</a></li>\n<!-- /wp:list-item -->";
 		$content = (string) preg_replace( '#<li><a href="https://ofd\.org\.ua/"[^>]*>[^<]*</a></li>\s*<!-- /wp:list-item -->#', '$0' . $item( 'KEKA', 'https://keka.design/' ) . $item( 'PROMINENT Magazine', 'https://prominentmagazine.co.uk/' ), $footer->post_content, 1, $n );
 		if ( $n && ak_brand_upgrade_save( $footer, array( 'post_content' => str_replace( '>Platforms we manage</p>', '>Our own projects</p>', $content ) ) ) ) {
@@ -431,7 +429,7 @@ function ak_brand_upgrade_own(): array {
 			array( 'Home' => 'London', 'Sections' => '6', 'Covers' => 'Fashion & culture', 'Our part' => 'Our own magazine: design, development and editorial platform' ),
 		),
 	);
-	foreach ( $facts as $slug => list( $was, $now ) ) {
+	foreach ( $facts as $slug => [ $was, $now ] ) {
 		$post    = get_post( $own[ $slug ]->ID );
 		$content = (string) preg_replace_callback(
 			'#<!-- wp:ak/facts (\{.*?\}) /-->#s',

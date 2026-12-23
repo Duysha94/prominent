@@ -32,7 +32,7 @@ add_action(
 		}
 		$ga = preg_replace( '/[^A-Z0-9-]/', '', strtoupper( ak_brand_studio( 'ga_id' ) ) );
 		?>
-<script id="ak-consent-defaults">
+<script id="ak-consent-defaults" data-cfasync="false">
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
 gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});
 (function(){var m=document.cookie.match(/(?:^|; )ak_consent=([^;]+)/);window.akConsent=m?m[1]:'';if(window.akConsent==='granted'){gtag('consent','update',{analytics_storage:'granted'});}<?php if ( $ga ) : ?>window.akLoadTag=function(){if(window.akTagLoaded)return;window.akTagLoaded=1;var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id=<?php echo esc_js( $ga ); ?>';document.head.appendChild(s);gtag('js',new Date());gtag('config','<?php echo esc_js( $ga ); ?>');};if(window.akConsent==='granted'){window.akLoadTag();}<?php endif; ?>})();
@@ -49,7 +49,7 @@ add_action(
 			return;
 		}
 		$banner = ak_brand_render_pattern( 'consent' );
-		if ( false === strpos( $banner, 'data-consent-choice="denied"' ) ) {
+		if ( ! str_contains( $banner, 'data-consent-choice="denied"' ) ) {
 			$banner = ak_bk_render_cookie_banner( ak_brand_consent_defaults() ); // Without a banner nobody could say no.
 		}
 		echo $banner; // phpcs:ignore WordPress.Security.EscapeOutput -- rendered blocks.

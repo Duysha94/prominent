@@ -140,22 +140,15 @@ function ak_brand_project_fields(): array {
  * @return mixed
  */
 function ak_brand_sanitize_field( $value, string $type ) {
-	switch ( $type ) {
-		case 'url':
-			return esc_url_raw( (string) $value );
-		case 'textarea':
-			return sanitize_textarea_field( (string) $value );
-		case 'date':
-			return preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $value ) ? (string) $value : '';
-		case 'integer':
-			return absint( $value );
-		case 'boolean':
-			return (bool) $value;
-		case 'ids':
-			return implode( ',', array_filter( array_map( 'absint', explode( ',', (string) $value ) ) ) );
-		default:
-			return sanitize_text_field( (string) $value );
-	}
+	return match ( $type ) {
+		'url'      => esc_url_raw( (string) $value ),
+		'textarea' => sanitize_textarea_field( (string) $value ),
+		'date'     => preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $value ) ? (string) $value : '',
+		'integer'  => absint( $value ),
+		'boolean'  => (bool) $value,
+		'ids'      => implode( ',', array_filter( array_map( absint(...), explode( ',', (string) $value ) ) ) ),
+		default    => sanitize_text_field( (string) $value ),
+	};
 }
 
 /**

@@ -9,7 +9,9 @@ The site is a plugin and a theme. Every page, project and journal entry is built
 | `site-shots/` | A small robot for GitHub Actions: opens the portfolio websites once a day and photographs those that have changed. Not installed on the site. |
 | `ak-launch-content/` → **AK Launch Content** plugin | All copy, photographs, screenshots and films for a **new** installation. An existing site does not need it. It can be deleted once the content is in. |
 
-Build the ZIPs with `./build-zips.sh` (they land in `dist/`, which is not committed). The numbers in their names are the order of installation.
+**Needs WordPress 7.2 and PHP 8.4 or newer.** WordPress refuses to install the ZIPs on anything older, so switch the hosting first.
+
+The three pieces are released together and always carry **one version number**. Build the ZIPs with `./build-zips.sh` (they land in `dist/`, which is not committed); it stops if the numbers differ. `./build-zips.sh 3.6.1` writes a new number into all of them first. The numbers in the file names are the order of installation.
 
 ## Updating a site that already runs 2.x
 
@@ -17,6 +19,8 @@ Build the ZIPs with `./build-zips.sh` (they land in `dist/`, which is not commit
 2. **Plugins → Add New → Upload** `1-ak-brand-core.zip` → **Replace current with uploaded**. Then open any screen of the dashboard once. The plugin moves the first-screen films from the old theme into the Media Library, turns the texts that used to live in the theme into blocks, and puts the sentences about the November 2026 seasons into the past tense. A notice lists what it did. Pages you have edited keep your edits; the previous wording is in each page's revisions.
 3. **Appearance → Themes → Add New → Upload** `2-ak-studio.zip` → **Replace current with uploaded**. Do this *after* the plugin: the old theme still holds the short films. In the other order the first screen plays longer films from the library instead.
 4. **Media → Photo copies**: look for extra copies and delete them; tick the launch pictures no page uses; then **Convert to WebP** (about two seconds per photo, keep the page open).
+
+5. **Settings → Connections**: everything should be green. See *Yoast SEO, W3 Total Cache and Cloudflare* below.
 
 ## A new installation, step by step
 
@@ -32,7 +36,8 @@ Build the ZIPs with `./build-zips.sh` (they land in `dist/`, which is not commit
 7. **Spam protection (Cloudflare Turnstile).** The brief form only accepts a brief after Cloudflare's check. If the *Simple Cloudflare Turnstile* plugin is set up (site key and secret key in its settings), the form uses it automatically — nothing to paste: the `[cf7_simple_turnstile]` code is only for Contact Form 7 forms, which this site does not use. Set its **Theme** to *Dark* to match the site. Without that plugin, put the two keys from Cloudflare (Turnstile → your site) in **Settings → AK Studio → Project briefs**.
 8. **Search engines (Yoast SEO).** The AK Brand Core plugin fills in Yoast by itself, on an update and on a new site: SEO title, meta description, focus keyphrase, four related keyphrases and their synonyms for every page, project, journal entry and section. Fields you have filled in by hand are kept. See and copy everything under **Settings → SEO core**; the same sheet is in [`SEO.md`](SEO.md). In the editor the plugin also shows Yoast the text of the studio's blocks, so its scores are real. Then add the site to Google Search Console and submit `sitemap_index.xml`.
 9. **Analytics.** If Google Site Kit stays active, the cookie banner appears automatically and Google Analytics only stores cookies after a visitor accepts (Google Consent Mode).
-10. When everything looks right, the old theme and Elementor can be deactivated.
+10. **Speed.** Install *W3 Total Cache* and the *Cloudflare* plugin, then follow **Settings → Connections** (see below).
+11. When everything looks right, the old theme and Elementor can be deactivated.
 
 ## Editing the site
 
@@ -94,6 +99,18 @@ The **Event** block (home page, Show in London) shows the event as upcoming unti
 ### Briefs
 
 Briefs arrive under **Briefs** with a status (New, Replied, Won, Closed). The client gets an automatic reply at once: its subject and text are in **Settings → AK Studio → Project briefs** (with placeholders such as `{name}` and `{summary}`), and it can be switched off there. It comes from the studio email, and the client's answer to it goes to the studio. Briefs not marked “Won” are deleted automatically after the retention period in **Settings → AK Studio** (12 months by default, as the privacy policy says). Data export and erasure requests under **Tools → Export/Erase Personal Data** include briefs.
+
+### Yoast SEO, W3 Total Cache and Cloudflare
+
+**Settings → Connections** shows the state of all three, says what is left to do, and has the buttons.
+
+- **Yoast SEO.** Titles, descriptions, keyphrases and synonyms are written into it; the studio's name, email, phone, social addresses, founders, brands and places of work go into its structured data from **Settings → AK Studio**; its sitemap lists every photograph of the AK blocks. Whatever you change in Yoast by hand stays.
+- **W3 Total Cache.** **Set up W3 Total Cache for this site** switches on the page cache and the browser cache for files, has pages built again from the sitemap after a clearing, and leaves off what the site already does itself (minifying, late loading of pictures, caching of the database on disk). **Put back my previous settings** undoes it.
+- **Cloudflare.** Sign in to the *Cloudflare* plugin and switch on **Automatic Cache Management**. The Cloudflare extension inside W3 Total Cache does the same job: use one of the two. For Automatic Platform Optimization, Cloudflare advises switching other cache plugins off while it is first set up, and testing the site afterwards.
+
+Any change visitors can see — a page, a project, a shared text, a menu, a setting, a photograph's description — clears the stored pages once: the server's copies first, Cloudflare's after them. So does a date that passes (a season becomes the latest one, the year in the footer). Drafts, new briefs and uploads clear nothing. The page that confirms a brief is never stored, and the form still works from a page stored weeks ago.
+
+Stored pages do not start WordPress, so its scheduled tasks can run late. Ask the hosting to open `https://akbrand.studio/wp-cron.php` every 15 minutes.
 
 ## Agreed with the founders
 

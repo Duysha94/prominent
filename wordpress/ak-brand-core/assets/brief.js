@@ -81,11 +81,20 @@
 			form.setAttribute('aria-busy', 'true');
 			if (label) label.textContent = t.sending;
 			try {
-				const data = new FormData(form);
-				data.append('ak_ajax', '1');
-				// form.action would return the hidden input named "action"; read the attribute.
-				const res = await fetch(form.getAttribute('action'), { method: 'POST', body: data, credentials: 'same-origin', headers: { Accept: 'application/json' } });
-				const json = await res.json().catch(() => ({ ok: false }));
+				const send = async () => {
+					const data = new FormData(form);
+					data.append('ak_ajax', '1');
+					// form.action would return the hidden input named "action"; read the attribute.
+					const res = await fetch(form.getAttribute('action'), { method: 'POST', body: data, credentials: 'same-origin', headers: { Accept: 'application/json' } });
+					return res.json().catch(() => ({ ok: false }));
+				};
+				let json = await send();
+				// The page came from a cache and its form has expired: the answer brings a new token, valid after three seconds.
+				if (json.token && form.elements.ak_t) {
+					form.elements.ak_t.value = json.token;
+					await new Promise((go) => { setTimeout(go, 3500); });
+					json = await send();
+				}
 				if (json.ok) {
 					body.hidden = true;
 					done.hidden = false;

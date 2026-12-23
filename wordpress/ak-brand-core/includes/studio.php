@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  * Every editable studio value, grouped for the settings screen.
  * Each field: label, default, type (text|email|url|textarea|date|select), help.
  *
- * @return array<string,array<string,array<string,mixed>>>
+ * @return array<string,array<string,array<int,mixed>>>
  */
 function ak_brand_studio_fields(): array {
 	return array(
@@ -172,25 +172,14 @@ function ak_brand_sanitize_studio( $input ): array {
 	foreach ( ak_brand_studio_fields() as $group ) {
 		foreach ( $group as $key => $field ) {
 			$raw = isset( $input[ $key ] ) ? (string) $input[ $key ] : ''; // options.php has already removed the slashes.
-			switch ( $field[2] ) {
-				case 'email':
-					$clean[ $key ] = sanitize_email( $raw );
-					break;
-				case 'url':
-					$clean[ $key ] = esc_url_raw( $raw );
-					break;
-				case 'textarea':
-					$clean[ $key ] = sanitize_textarea_field( $raw );
-					break;
-				case 'date':
-					$clean[ $key ] = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $raw ) ? $raw : '';
-					break;
-				case 'select':
-					$clean[ $key ] = array_key_exists( $raw, $field[4] ?? array() ) ? $raw : '';
-					break;
-				default:
-					$clean[ $key ] = sanitize_text_field( $raw );
-			}
+			$clean[ $key ] = match ( $field[2] ) {
+				'email'    => sanitize_email( $raw ),
+				'url'      => esc_url_raw( $raw ),
+				'textarea' => sanitize_textarea_field( $raw ),
+				'date'     => preg_match( '/^\d{4}-\d{2}-\d{2}$/', $raw ) ? $raw : '',
+				'select'   => array_key_exists( $raw, $field[4] ?? array() ) ? $raw : '',
+				default    => sanitize_text_field( $raw ),
+			};
 		}
 	}
 	return $clean;

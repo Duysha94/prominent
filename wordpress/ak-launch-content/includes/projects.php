@@ -120,7 +120,7 @@ function ak_seed_website( array $w ): array {
 		'facts'        => $w['facts'],
 		'link'         => array( $w['domain'], 'https://' . $w['domain'] . '/' ),
 		'lead'         => $w['lead'],
-		'body'         => implode( '', array_map( 'ak_b_p', $w['body'] ) ),
+		'body'         => implode( '', array_map( ak_b_p(...), $w['body'] ) ),
 	);
 }
 

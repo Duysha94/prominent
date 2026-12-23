@@ -136,7 +136,7 @@ function ak_brand_seed_media_websites(): array {
 	);
 	$out = array();
 	foreach ( $sites as $key => $site ) {
-		list( $name, $domain ) = $site;
+		[ $name, $domain ] = $site;
 		$out[ "web-{$key}-desktop.jpg" ]   = array( 'alt' => "The home page of the {$name} website.", 'caption' => "{$domain}" );
 		$out[ "web-{$key}-desktop-2.jpg" ] = array( 'alt' => "A page of the {$name} website.", 'caption' => "{$domain}" );
 		$out[ "web-{$key}-desktop-3.jpg" ] = array( 'alt' => "Another page of the {$name} website.", 'caption' => "{$domain}" );

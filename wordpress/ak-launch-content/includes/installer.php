@@ -68,7 +68,7 @@ function ak_brand_install_run_step( string $step, array $opts = array() ): array
 				}
 			}
 			$log[] = 'Disciplines, project types and journal categories are ready.';
-		} elseif ( 0 === strpos( $step, 'media:' ) ) {
+		} elseif ( str_starts_with( $step, 'media:' ) ) {
 			$log = array_merge( $log, ak_brand_install_media( (int) substr( $step, 6 ) ) );
 		} elseif ( 'patterns' === $step ) {
 			$log = ak_brand_install_patterns(); // Shared texts, from AK Brand Core.
@@ -201,7 +201,7 @@ function ak_brand_install_pages( bool $replace ): array {
 	foreach ( ak_brand_seed_pages() as $p ) {
 		$parent   = empty( $p['parent'] ) ? 0 : (int) ( get_page_by_path( $p['parent'] )->ID ?? 0 );
 		$existing = get_page_by_path( ( $parent ? $p['parent'] . '/' : '' ) . $p['slug'] );
-		list( $id, $verb ) = ak_brand_seed_upsert(
+		[ $id, $verb ] = ak_brand_seed_upsert(
 			array(
 				'post_type'      => 'page',
 				'post_status'    => 'publish',
@@ -239,7 +239,7 @@ function ak_brand_install_projects(): array {
 	foreach ( ak_brand_seed_projects() as $p ) {
 		$found    = get_posts( array( 'post_type' => 'ak_project', 'name' => $p['slug'], 'post_status' => 'any', 'numberposts' => 1 ) );
 		$existing = $found ? $found[0] : null;
-		list( $id, $verb ) = ak_brand_seed_upsert(
+		[ $id, $verb ] = ak_brand_seed_upsert(
 			array(
 				'post_type'    => 'ak_project',
 				'post_status'  => 'publish',
@@ -292,7 +292,7 @@ function ak_brand_install_posts(): array {
 		$found    = get_posts( array( 'post_type' => 'post', 'name' => $p['slug'], 'post_status' => 'any', 'numberposts' => 1 ) );
 		$existing = $found ? $found[0] : null;
 		$cat      = get_term_by( 'slug', sanitize_title( $p['category'] ), 'category' );
-		list( $id, $verb ) = ak_brand_seed_upsert(
+		[ $id, $verb ] = ak_brand_seed_upsert(
 			array(
 				'post_type'      => 'post',
 				'post_status'    => 'publish',
@@ -428,7 +428,7 @@ function ak_brand_install_settings(): array {
 	}
 	foreach ( array( array( 'hello-world', 'post' ), array( 'sample-page', 'page' ) ) as $sample ) {
 		$found = get_posts( array( 'name' => $sample[0], 'post_type' => $sample[1], 'post_status' => 'publish', 'numberposts' => 1 ) );
-		if ( $found && $found[0]->post_modified_gmt === $found[0]->post_date_gmt && false !== strpos( $found[0]->post_content, 'WordPress' ) ) {
+		if ( $found && $found[0]->post_modified_gmt === $found[0]->post_date_gmt && str_contains( $found[0]->post_content, 'WordPress' ) ) {
 			wp_trash_post( $found[0]->ID );
 			$log[] = 'WordPress sample “' . $found[0]->post_title . '” moved to the bin.';
 		}

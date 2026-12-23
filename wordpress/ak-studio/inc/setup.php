@@ -10,13 +10,12 @@ defined( 'ABSPATH' ) || exit;
 add_action(
 	'after_setup_theme',
 	static function () {
-		load_theme_textdomain( 'ak-studio', get_theme_file_path( 'languages' ) );
 		add_theme_support( 'title-tag' );
 		add_theme_support( 'automatic-feed-links' ); // The journal's feed; AK Brand Core leaves out the empty ones.
 		add_theme_support( 'post-thumbnails' );
 		add_theme_support( 'responsive-embeds' );
 		add_theme_support( 'align-wide' );
-		add_theme_support( 'html5', array( 'search-form', 'gallery', 'caption', 'style', 'script', 'navigation-widgets' ) );
+		add_theme_support( 'html5', array( 'search-form', 'gallery', 'caption', 'navigation-widgets' ) );
 
 		// The page editor shows pages with the site's own styles.
 		add_theme_support( 'editor-styles' );
@@ -146,9 +145,8 @@ add_filter( 'excerpt_more', static fn() => '…' );
 
 /* No emoji polyfill: the site never uses it. */
 remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+remove_action( 'wp_enqueue_scripts', 'wp_enqueue_emoji_styles' );
 remove_action( 'wp_print_styles', 'print_emoji_styles' );
-remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
-remove_action( 'admin_print_styles', 'print_emoji_styles' );
 
 /* Project groupings list everything, in the studio's order. */
 add_action(

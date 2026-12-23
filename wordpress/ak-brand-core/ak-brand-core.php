@@ -2,10 +2,10 @@
 /**
  * Plugin Name:       AK Brand Core
  * Plugin URI:        https://akbrand.studio
- * Description:       Everything the AK Brand Development Studio site knows and edits, independent of the theme: the page blocks, the shared texts (footer, 404, search, cookie banner), the project model, the brief form and its inbox, search and sharing data, and the photo sizes kept in the media library.
- * Version:           3.5.1
- * Requires at least: 6.5
- * Requires PHP:      8.1
+ * Description:       Everything the AK Brand Development Studio site knows and edits, independent of the theme: the page blocks, the shared texts (footer, 404, search, cookie banner), the project model, the brief form and its inbox, search and sharing data, the photo sizes kept in the media library, and the work with Yoast SEO, W3 Total Cache and Cloudflare.
+ * Version:           3.6.0
+ * Requires at least: 7.2
+ * Requires PHP:      8.4
  * Author:            AK Brand Development Studio
  * Author URI:        https://akbrand.studio
  * Update URI:        https://akbrand.studio/
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AK_BRAND_CORE_VERSION', '3.5.1' );
+define( 'AK_BRAND_CORE_VERSION', '3.6.0' );
 define( 'AK_BRAND_CORE_FILE', __FILE__ );
 define( 'AK_BRAND_CORE_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -39,6 +39,8 @@ require_once AK_BRAND_CORE_DIR . 'includes/upgrade.php';
 require_once AK_BRAND_CORE_DIR . 'includes/upgrade-texts.php';
 require_once AK_BRAND_CORE_DIR . 'includes/shots.php';
 require_once AK_BRAND_CORE_DIR . 'includes/speed.php';
+require_once AK_BRAND_CORE_DIR . 'includes/cache.php';
+require_once AK_BRAND_CORE_DIR . 'includes/connections.php';
 
 /**
  * Rewrite rules for /work/ exist only once the post type is registered,
@@ -60,7 +62,9 @@ register_activation_hook(
 register_deactivation_hook(
 	__FILE__,
 	static function () {
-		wp_clear_scheduled_hook( 'ak_brand_daily' );
+		foreach ( array( 'ak_brand_daily', 'ak_brand_new_day', 'ak_brand_shots_more' ) as $task ) {
+			wp_clear_scheduled_hook( $task );
+		}
 		flush_rewrite_rules();
 	}
 );
@@ -83,7 +87,8 @@ add_filter(
 		array_unshift(
 			$links,
 			'<a href="' . esc_url( admin_url( 'options-general.php?page=ak-studio' ) ) . '">' . esc_html__( 'Settings', 'ak-brand-core' ) . '</a>',
-			'<a href="' . esc_url( admin_url( 'upload.php?page=ak-photo-copies' ) ) . '">' . esc_html__( 'Photo copies', 'ak-brand-core' ) . '</a>'
+			'<a href="' . esc_url( admin_url( 'upload.php?page=ak-photo-copies' ) ) . '">' . esc_html__( 'Photo copies', 'ak-brand-core' ) . '</a>',
+			'<a href="' . esc_url( admin_url( 'options-general.php?page=ak-connections' ) ) . '">' . esc_html__( 'Connections', 'ak-brand-core' ) . '</a>'
 		);
 		return $links;
 	}

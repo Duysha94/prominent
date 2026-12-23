@@ -24,13 +24,13 @@ function ak_brand_upgrade_texts(): array {
 		}
 		$content = $post->post_content;
 		foreach ( $captions[ $slug ] ?? array() as $c ) {
-			list( $file, $old, $new ) = $c;
+			[ $file, $old, $new ] = $c;
 			$photo   = '' === $file ? '' : '<img src="[^"]*/' . preg_quote( $file, '#' ) . '[^"]*"[^>]*/></a>';
 			$content = (string) preg_replace( '#(' . $photo . '<figcaption[^>]*>[^<]*?)' . preg_quote( $old, '#' ) . '</figcaption>#u', '$1' . $new . '</figcaption>', $content, '' === $file ? -1 : 1 );
 		}
 		$tidied += $content !== $post->post_content ? 1 : 0;
 		if ( isset( $sections[ $slug ] ) && ! str_contains( $content, $sections[ $slug ][0] ) ) {
-			list( $heading, $opening, $points, $closing ) = $sections[ $slug ];
+			[ $heading, $opening, $points, $closing ] = $sections[ $slug ];
 			$section = ak_b_section( ak_b_h( $heading ) . ak_b_p( $opening ) . ( $points ? ak_b_list( $points ) : '' ) . ak_b_p( $closing ) );
 			$cta     = ak_b_pattern( 'cta' );
 			$at      = '' !== $cta ? strrpos( $content, trim( $cta ) ) : false;

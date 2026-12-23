@@ -54,7 +54,7 @@ add_action(
 add_action(
 	'wp_head',
 	static function () {
-		echo "<script>document.documentElement.classList.add('js')</script>\n";
+		echo "<script data-cfasync=\"false\">document.documentElement.classList.add('js')</script>\n";
 	},
 	0
 );
@@ -63,7 +63,7 @@ add_action(
 add_action(
 	'wp_head',
 	static function () {
-		echo "<script>(function(h,f){var on=function(){h.add('fonts-in')};if(f&&f.load){Promise.all([f.load('820 1em Archivo'),f.load('italic 400 1em \"Instrument Serif\"')]).then(on,on)}setTimeout(on,1500)})(document.documentElement.classList,document.fonts)</script>\n";
+		echo "<script data-cfasync=\"false\">(function(h,f){var on=function(){h.add('fonts-in')};if(f&&f.load){Promise.all([f.load('820 1em Archivo'),f.load('italic 400 1em \"Instrument Serif\"')]).then(on,on)}setTimeout(on,1500)})(document.documentElement.classList,document.fonts)</script>\n";
 	},
 	99
 );

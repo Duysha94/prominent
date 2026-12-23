@@ -40,7 +40,7 @@ function ak_bk_button( string $label, string $url, string $variant = 'accent', b
 	if ( '' === trim( wp_strip_all_tags( $label ) ) || '' === trim( $url ) ) {
 		return '';
 	}
-	$external = 0 === strpos( $url, 'http' ) && false === strpos( $url, (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+	$external = str_starts_with( $url, 'http' ) && ! str_contains( $url, (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
 	return '<a class="btn btn--' . esc_attr( $variant ) . '" href="' . esc_url( $url ) . '"' . ( $external ? ' target="_blank" rel="noopener"' : '' ) . ' data-magnetic>' . ak_bk_inline( $label ) . ( $arrow ? ak_bk_arrow() : '' ) . '</a>';
 }
 
@@ -205,8 +205,15 @@ function ak_bk_photo_id( string $url ): int {
 	}
 	return (int) $known[ $url ];
 }
-add_action( 'add_attachment', static fn() => delete_option( 'akbrand_photo_ids' ) );
-add_action( 'delete_attachment', static fn() => delete_option( 'akbrand_photo_ids' ) );
+foreach ( array( 'add_attachment', 'delete_attachment' ) as $ak_action ) {
+	add_action(
+		$ak_action,
+		static function (): void {
+			delete_option( 'akbrand_photo_ids' );
+		}
+	);
+}
+unset( $ak_action );
 
 /* ── Render callbacks ──────────────────────────────────────────────── */
 
@@ -236,7 +243,7 @@ function ak_bk_render_page_header( array $a ): string {
 		$heading = esc_html( get_the_title() );
 	}
 	$heading = ak_bk_inline( $heading );
-	if ( false !== strpos( $heading, '{search}' ) ) {
+	if ( str_contains( $heading, '{search}' ) ) {
 		$heading = str_replace( '{search}', esc_html( get_search_query( false ) ), $heading ); // The “Search results” pattern.
 	}
 	ob_start();
@@ -361,7 +368,7 @@ function ak_bk_render_hero( array $a ): string {
  * @param array<string,mixed> $a Attributes.
  */
 function ak_bk_render_marquee( array $a ): string {
-	$items = array_values( array_filter( array_map( 'strval', (array) ( $a['items'] ?? array() ) ), static fn( $i ) => '' !== trim( $i ) ) );
+	$items = array_values( array_filter( array_map( strval(...), (array) ( $a['items'] ?? array() ) ), static fn( $i ) => '' !== trim( $i ) ) );
 	if ( ! $items ) {
 		return '';
 	}
@@ -429,7 +436,7 @@ function ak_bk_work_query( array $a ): array {
 		'orderby'        => array( 'menu_order' => 'ASC', 'date' => 'DESC' ),
 		'no_found_rows'  => true,
 	);
-	$ids = array_values( array_filter( array_map( 'absint', (array) ( $a['ids'] ?? array() ) ) ) );
+	$ids = array_values( array_filter( array_map( absint(...), (array) ( $a['ids'] ?? array() ) ) ) );
 	if ( $ids ) {
 		$args['post__in']       = $ids;
 		$args['orderby']        = 'post__in';
@@ -438,7 +445,7 @@ function ak_bk_work_query( array $a ): array {
 	}
 	$tax = array();
 	foreach ( array( 'types' => 'ak_project_type', 'disciplines' => 'ak_capability' ) as $key => $taxonomy ) {
-		$slugs = array_filter( array_map( 'sanitize_title', array_map( 'trim', explode( ',', (string) ( $a[ $key ] ?? '' ) ) ) ) );
+		$slugs = array_filter( array_map( sanitize_title(...), array_map( trim(...), explode( ',', (string) ( $a[ $key ] ?? '' ) ) ) ) );
 		if ( $slugs ) {
 			$tax[] = array( 'taxonomy' => $taxonomy, 'field' => 'slug', 'terms' => $slugs );
 		}
@@ -557,7 +564,7 @@ function ak_bk_render_work( array $a ): string {
 			. '<button type="button" class="filter' . ( '' === $chosen ? ' is-on' : '' ) . '" aria-pressed="' . ( '' === $chosen ? 'true' : 'false' ) . '" data-filter="*">' . esc_html( wp_strip_all_tags( (string) ( $a['allLabel'] ?? '' ) ) ?: ak_brand_word( 'all' ) ) . '</button>';
 		foreach ( $present as $slug => $term ) {
 			$on     = $slug === $chosen;
-			$chips .= '<button type="button" class="filter' . ( $on ? ' is-on' : '' ) . '" aria-pressed="' . ( $on ? 'true' : 'false' ) . '" data-filter="' . esc_attr( $slug ) . '">' . esc_html( $term->description ?: $term->name ) . '</button>';
+			$chips .= '<button type="button" class="filter' . ( $on ? ' is-on' : '' ) . '" aria-pressed="' . ( $on ? 'true' : 'false' ) . '" data-filter="' . esc_attr( $slug ) . '">' . esc_html( wp_specialchars_decode( $term->name ) ) . '</button>';
 		}
 		$chips .= '</div>';
 	}
@@ -801,7 +808,7 @@ function ak_bk_render_journal( array $a ): string {
 		return '';
 	}
 	ak_brand_prime_cards( $posts );
-	return '<div class="post-grid ak-wide">' . implode( '', array_map( 'ak_brand_post_card', $posts ) ) . '</div>';
+	return '<div class="post-grid ak-wide">' . implode( '', array_map( ak_brand_post_card(...), $posts ) ) . '</div>';
 }
 
 /**

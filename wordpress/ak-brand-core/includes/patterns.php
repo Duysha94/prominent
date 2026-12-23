@@ -196,7 +196,7 @@ function ak_brand_install_patterns(): array {
 			$log[] = 'Pattern “' . $pattern['title'] . '”: kept in the bin';
 			continue;
 		}
-		list( $id, $verb ) = ak_brand_seed_upsert(
+		[ $id, $verb ] = ak_brand_seed_upsert(
 			array(
 				'post_type'    => 'wp_block',
 				'post_status'  => 'publish',

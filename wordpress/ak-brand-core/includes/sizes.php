@@ -81,7 +81,7 @@ function ak_brand_webp_batch( int $after ): array {
 	global $wpdb;
 	require_once ABSPATH . 'wp-admin/includes/image.php';
 	$until = microtime( true ) + 8;
-	$ids   = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'attachment' AND post_mime_type = 'image/jpeg' AND ID > %d ORDER BY ID", $after ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$ids   = array_map( intval(...), $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'attachment' AND post_mime_type = 'image/jpeg' AND ID > %d ORDER BY ID", $after ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	$out   = array( 'next' => 0, 'left' => count( $ids ), 'photos' => 0, 'before' => 0, 'after' => 0, 'failed' => 0 );
 	foreach ( $ids as $id ) {
 		$out['next'] = $id;
@@ -178,6 +178,7 @@ function ak_brand_webp_convert( int $id ) {
 			ak_brand_delete_copy( path_join( $dir, $file ) );
 		}
 	}
+	ak_brand_pages_changed();
 	return $sum;
 }
 
@@ -207,6 +208,7 @@ function ak_brand_extra_copies( int $id ): array {
 
 /** Delete one copy, and the twin that image optimisers such as EWWW keep next to it (photo.jpg.webp). */
 function ak_brand_delete_copy( string $path ): void {
+	ak_brand_pages_changed(); // A stored page may still name the file.
 	wp_delete_file( $path );
 	if ( file_exists( $path . '.webp' ) ) {
 		wp_delete_file( $path . '.webp' );
@@ -233,7 +235,7 @@ function ak_brand_file_in_use( string $file ): bool {
  */
 function ak_brand_copies_batch( int $after, bool $delete ): array {
 	global $wpdb;
-	$ids = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'attachment' AND post_mime_type LIKE %s AND ID > %d ORDER BY ID LIMIT 40", 'image/%', $after ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$ids = array_map( intval(...), $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'attachment' AND post_mime_type LIKE %s AND ID > %d ORDER BY ID LIMIT 40", 'image/%', $after ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	$out = array( 'next' => 0, 'photos' => 0, 'files' => 0, 'bytes' => 0, 'used' => 0 );
 	foreach ( $ids as $id ) {
 		$out['next'] = $id;
@@ -312,7 +314,7 @@ add_action(
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'ak-brand-core' ), 403 );
 		}
-		$chosen = isset( $_POST['ids'] ) ? array_map( 'absint', (array) wp_unslash( $_POST['ids'] ) ) : array();
+		$chosen = isset( $_POST['ids'] ) ? array_map( absint(...), (array) wp_unslash( $_POST['ids'] ) ) : array();
 		foreach ( array_intersect( $chosen, array_keys( ak_brand_unused_launch_pictures() ) ) as $id ) {
 			wp_delete_attachment( $id, true );
 		}

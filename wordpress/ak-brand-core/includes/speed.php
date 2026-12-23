@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
  */
 function ak_brand_prime( array $ids ): void {
 	static $seen = array();
-	$ids = array_diff( array_unique( array_filter( array_map( 'absint', $ids ) ) ), $seen );
+	$ids = array_diff( array_unique( array_filter( array_map( absint(...), $ids ) ) ), $seen );
 	if ( $ids ) {
 		$seen = array_merge( $seen, array_values( $ids ) );
 		_prime_post_caches( $ids, false, true );

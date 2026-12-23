@@ -28,7 +28,7 @@
 		const now = Math.max(0, innerWidth - root.clientWidth);
 		if (now === sbw) return; // Setting it makes the browser style the whole page again.
 		sbw = now;
-		root.style.setProperty('--sbw', now + 'px');
+		root.style.setProperty('--sbw', `${now}px`);
 	};
 	setSbw();
 	addEventListener('resize', setSbw);
@@ -596,7 +596,7 @@
 			});
 			const f = b.dataset.filter;
 			cards.forEach((c) => {
-				const ok = f === '*' || (' ' + (c.dataset.types || '') + ' ').includes(' ' + f + ' ');
+				const ok = f === '*' || (` ${c.dataset.types || ''} `).includes(` ${f} `);
 				c.hidden = !ok;
 				if (ok) c.querySelectorAll('[data-reveal]').forEach((r) => r.classList.add('is-in'));
 			});
@@ -721,8 +721,8 @@
 					items.forEach((li) => { const c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.setAttribute('data-clone', ''); ul.appendChild(c); });
 					total += w;
 				}
-				ul.style.setProperty('--marquee-w', w + 'px');
-				ul.style.setProperty('--marquee-t', Math.max(20, w / 55) + 's');
+				ul.style.setProperty('--marquee-w', `${w}px`);
+				ul.style.setProperty('--marquee-t', `${Math.max(20, w / 55)}s`);
 				ul.querySelectorAll('li').forEach((li) => { li.style.animationDirection = n % 2 ? 'reverse' : ''; });
 				ul.classList.add('is-moving');
 			};

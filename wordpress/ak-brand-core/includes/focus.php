@@ -35,7 +35,7 @@ add_filter(
 	'wp_get_attachment_image_attributes',
 	static function ( $attr, $attachment ) {
 		$focus = $attachment instanceof WP_Post ? ak_brand_focus( $attachment->ID ) : '';
-		if ( $focus && false === strpos( (string) ( $attr['style'] ?? '' ), 'object-position' ) ) {
+		if ( $focus && ! str_contains( (string) ( $attr['style'] ?? '' ), 'object-position' ) ) {
 			$attr['style'] = trim( ( $attr['style'] ?? '' ) . ';object-position:' . $focus, ';' );
 		}
 		return $attr;

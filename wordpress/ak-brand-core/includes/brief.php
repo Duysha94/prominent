@@ -177,7 +177,7 @@ function ak_brand_turnstile_passed(): bool {
 				'body'    => array(
 					'secret'   => ak_brand_studio( 'turnstile_secret' ),
 					'response' => $token,
-					'remoteip' => isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '',
+					'remoteip' => ak_brand_visitor_ip(),
 				),
 			)
 		);
@@ -325,7 +325,7 @@ function ak_brand_visitor_ip(): string {
 	}
 	if ( $local ) {
 		// The last public address is the one the site's own proxy saw.
-		foreach ( array_reverse( array_map( 'trim', explode( ',', $header( 'HTTP_X_FORWARDED_FOR' ) ) ) ) as $hop ) {
+		foreach ( array_reverse( array_map( trim(...), explode( ',', $header( 'HTTP_X_FORWARDED_FOR' ) ) ) ) as $hop ) {
 			if ( $public( $hop ) ) {
 				return $hop;
 			}
@@ -341,7 +341,7 @@ function ak_brand_is_cloudflare( string $ip ): bool {
 	$ranges = array( '173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18', '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13', '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22', '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32' );
 	$bin    = filter_var( $ip, FILTER_VALIDATE_IP ) ? (string) inet_pton( $ip ) : '';
 	foreach ( $ranges as $range ) {
-		list( $net, $bits ) = explode( '/', $range );
+		[ $net, $bits ] = explode( '/', $range );
 		$net   = (string) inet_pton( $net );
 		$bytes = intdiv( (int) $bits, 8 );
 		$rest  = (int) $bits % 8;
@@ -415,9 +415,9 @@ add_action( 'admin_post_ak_brief', 'ak_brand_handle_brief' );
 function ak_brand_handle_brief(): void {
 	// phpcs:disable WordPress.Security.NonceVerification.Missing -- public form; protected by a signed timestamp, honeypot and rate limit instead of a nonce so page caching cannot break it.
 	$ajax   = ! empty( $_POST['ak_ajax'] );
-	$fail   = static function ( string $message, array $fields = array(), int $code = 400 ) use ( $ajax ) {
+	$fail   = static function ( string $message, array $fields = array(), int $code = 400, array $more = array() ) use ( $ajax ) {
 		if ( $ajax ) {
-			wp_send_json( array( 'ok' => false, 'message' => $message, 'fields' => $fields ), $code );
+			wp_send_json( array( 'ok' => false, 'message' => $message, 'fields' => $fields ) + $more, $code );
 		}
 		wp_die( esc_html( $message ), esc_html__( 'Brief not sent', 'ak-brand-core' ), array( 'response' => $code, 'back_link' => true ) );
 	};
@@ -440,7 +440,7 @@ function ak_brand_handle_brief(): void {
 	$valid = 2 === count( $parts ) && hash_equals( substr( hash_hmac( 'sha256', $parts[0], wp_salt( 'nonce' ) ), 0, 20 ), $parts[1] );
 	$age   = $valid ? time() - (int) $parts[0] : -1;
 	if ( ! $valid || $age < 3 || $age > 30 * DAY_IN_SECONDS ) {
-		$fail( $say( 'errorExpired' ) );
+		$fail( $say( 'errorExpired' ), array(), 400, array( 'token' => ak_brand_brief_token() ) ); // The page may have been stored for weeks: brief.js tries once more with this one.
 	}
 
 	$name     = $get( 'ak_name', 120 );
@@ -452,7 +452,7 @@ function ak_brand_handle_brief(): void {
 	$source   = $get( 'ak_source', 200 );
 	$message  = isset( $_POST['ak_message'] ) ? mb_substr( sanitize_textarea_field( wp_unslash( $_POST['ak_message'] ) ), 0, 5000 ) : '';
 	$allowed  = ak_brand_brief_services( ak_brand_brief_text( $texts, 'runwayLabel' ) );
-	$services = isset( $_POST['ak_services'] ) && is_array( $_POST['ak_services'] ) ? array_values( array_intersect( array_map( 'sanitize_key', wp_unslash( $_POST['ak_services'] ) ), array_keys( $allowed ) ) ) : array();
+	$services = isset( $_POST['ak_services'] ) && is_array( $_POST['ak_services'] ) ? array_values( array_intersect( array_map( sanitize_key(...), wp_unslash( $_POST['ak_services'] ) ), array_keys( $allowed ) ) ) : array();
 	$consent  = ! empty( $_POST['ak_consent'] );
 	// phpcs:enable
 

@@ -8,6 +8,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/* The site is written in British English, whatever language the dashboard is in: the page, Yoast and shared links say so. */
+add_filter( 'locale', static fn( $locale ) => is_admin() ? $locale : 'en_GB' );
+
 function ak_brand_seo_plugin_active(): bool {
 	return defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'SEOPRESS_VERSION' ) || defined( 'AIOSEO_VERSION' ) || defined( 'THE_SEO_FRAMEWORK_VERSION' );
 }
@@ -134,7 +137,7 @@ add_action(
  * @return array<int,array<string,string>>
  */
 function ak_brand_area_served(): array {
-	return array_map( static fn( $place ) => array( '@type' => 'Place', 'name' => $place ), array_values( array_filter( array_map( 'trim', preg_split( '/\R/', ak_brand_studio( 'area' ) ) ) ) ) );
+	return array_map( static fn( $place ) => array( '@type' => 'Place', 'name' => $place ), array_values( array_filter( array_map( trim(...), preg_split( '/\R/', ak_brand_studio( 'area' ) ) ) ) ) );
 }
 
 /**
@@ -155,16 +158,16 @@ function ak_brand_schema_graph(): array {
 		'description' => ak_brand_studio( 'description' ),
 		'address'     => array( '@type' => 'PostalAddress', 'addressLocality' => ak_brand_studio( 'city' ), 'addressCountry' => 'GB' ),
 		'areaServed'  => ak_brand_area_served(),
-		'knowsAbout'  => array_values( array_map( 'ak_brand_short_title', ak_brand_service_pages() ) ),
+		'knowsAbout'  => array_values( array_map( ak_brand_short_title(...), ak_brand_service_pages() ) ),
 	);
 	foreach ( preg_split( '/\R/', ak_brand_studio( 'founders' ) ) as $line ) {
-		list( $name, $role ) = array_map( 'trim', array_pad( explode( '|', $line, 2 ), 2, '' ) );
+		[ $name, $role ] = array_map( trim(...), array_pad( explode( '|', $line, 2 ), 2, '' ) );
 		if ( '' !== $name ) {
 			$org['founder'][] = array_filter( array( '@type' => 'Person', 'name' => $name, 'jobTitle' => $role ) );
 		}
 	}
 	foreach ( preg_split( '/\R/', ak_brand_studio( 'own' ) ) as $line ) {
-		list( $name, $url ) = array_map( 'trim', array_pad( explode( '|', $line, 2 ), 2, '' ) );
+		[ $name, $url ] = array_map( trim(...), array_pad( explode( '|', $line, 2 ), 2, '' ) );
 		if ( '' !== $name ) {
 			$org['brand'][] = array_filter( array( '@type' => 'Brand', 'name' => $name, 'url' => esc_url_raw( $url ) ) );
 		}
@@ -349,7 +352,7 @@ add_filter(
 /**
  * The home page title, unless one is set for it in Yoast.
  */
-function ak_brand_yoast_front_title( $title ) {
+function ak_brand_yoast_front_title( mixed $title ): mixed {
 	if ( ! is_front_page() ) {
 		return $title;
 	}
@@ -365,11 +368,8 @@ add_filter( 'wpseo_opengraph_title', 'ak_brand_yoast_front_title' );
 add_action(
 	'wpseo_add_opengraph_images',
 	static function ( $images ) {
-		if ( ! is_object( $images ) || ! method_exists( $images, 'has_images' ) || $images->has_images() ) {
-			return;
-		}
-		$img = ak_brand_seo_image();
-		if ( $img && method_exists( $images, 'add_image_by_url' ) ) {
+		$img = $images->has_images() ? null : ak_brand_seo_image();
+		if ( $img ) {
 			$images->add_image_by_url( $img['url'] );
 		}
 	}
@@ -433,6 +433,68 @@ add_filter(
 /* Yoast's sitemap: no internal groupings without pages of their own, no authors. */
 add_filter( 'wpseo_sitemap_exclude_taxonomy', static fn( $exclude, $taxonomy ) => in_array( $taxonomy, array( 'ak_capability', 'ak_relationship' ), true ) ? true : $exclude, 10, 2 );
 add_filter( 'wpseo_sitemap_exclude_author', static fn() => array() );
+
+/* …and with every photo of a page: Yoast finds only those written as plain images, not the ones inside the studio's blocks and shared texts. */
+add_filter(
+	'wpseo_sitemap_urlimages',
+	static function ( $images, $post_id ) {
+		$content = (string) get_post_field( 'post_content', $post_id );
+		if ( preg_match_all( '/<!-- wp:block \{"ref":(\d+)/', $content, $shared ) ) {
+			$content .= implode( '', array_map( static fn( $id ) => (string) get_post_field( 'post_content', (int) $id ), $shared[1] ) );
+		}
+		$ids = array_unique( array_filter( array_map( absint( ... ), ak_brand_ids_in( $content ) ) ) );
+		ak_brand_prime( $ids );
+		$known = array_column( $images, 'src' );
+		foreach ( $ids as $id ) {
+			$src = wp_attachment_is_image( $id ) ? (string) wp_get_attachment_url( $id ) : '';
+			if ( '' !== $src && ! in_array( $src, $known, true ) ) {
+				$known[]  = $src;
+				$images[] = array( 'src' => $src );
+			}
+		}
+		return $images;
+	},
+	10,
+	2
+);
+
+/* Details changed in Settings → AK Studio follow into Yoast, unless Yoast has been given a different one by hand. */
+add_action(
+	'update_option_akbrand_studio',
+	static function ( $old, $new ) {
+		$defaults = ak_brand_studio_defaults();
+		$value    = static fn( $from, string $key ): string => (string) ( ( is_array( $from ) ? $from[ $key ] ?? '' : '' ) ?: $defaults[ $key ] );
+		$company  = static fn( $from ): string => $value( $from, 'legal_name' ) ?: $value( $from, 'name' );
+		$pairs    = array(
+			'wpseo_titles' => array( 'website_name' => 'name', 'org-description' => 'description', 'org-email' => 'email', 'org-phone' => 'phone' ),
+			'wpseo_social' => array( 'facebook_site' => 'facebook', 'instagram_url' => 'instagram', 'linkedin_url' => 'linkedin' ),
+		);
+		foreach ( $pairs as $option => $fields ) {
+			$yoast = get_option( $option );
+			if ( ! defined( 'WPSEO_VERSION' ) || ! is_array( $yoast ) ) {
+				continue;
+			}
+			$now = $yoast;
+			foreach ( $fields as $theirs => $ours ) {
+				if ( in_array( (string) ( $now[ $theirs ] ?? '' ), array( '', $value( $old, $ours ) ), true ) ) {
+					$now[ $theirs ] = $value( $new, $ours );
+				}
+			}
+			if ( 'wpseo_titles' === $option && in_array( (string) ( $now['company_name'] ?? '' ), array( '', $company( $old ) ), true ) ) {
+				$now['company_name'] = $company( $new );
+			}
+			if ( 'wpseo_social' === $option ) {
+				$others                   = array_diff( (array) ( $now['other_social_urls'] ?? array() ), array( $value( $old, 'tiktok' ), '' ) );
+				$now['other_social_urls'] = array_values( array_unique( array_filter( array( ...$others, $value( $new, 'tiktok' ) ) ) ) );
+			}
+			if ( $now !== $yoast ) {
+				update_option( $option, $now );
+			}
+		}
+	},
+	10,
+	2
+);
 
 /* ── Names ───────────────────────────────────────────────────────────────
    Entries are signed with the name in the author's profile. Where that is
