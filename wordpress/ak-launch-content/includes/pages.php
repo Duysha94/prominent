@@ -82,25 +82,6 @@ function ak_brand_seed_pages(): array {
 		}
 		return $clip + array( 'label' => $label, 'kind' => $kind, 'focus' => $focus );
 	};
-	$s8       = $img( 'lfd-s8-campaign-profile.jpg' );
-	$event_s8 = array(
-		'eyebrowUpcoming' => 'For designers',
-		'eyebrowPast'     => 'Latest season',
-		'label'           => 'London Fashion Day · Season 8',
-		'title'           => 'PAST. PRESENT. NEXT.',
-		'date'            => '2026-11-08',
-		'venue'           => 'Porchester Hall, Westminster',
-		'note'            => 'London Fashion Day, the runway platform our studio manages, brought twelve fashion voices to Porchester Hall. Designers who want to show at a future season can start with us.',
-		'imageId'         => $s8['id'],
-		'imageUrl'        => $s8['url'],
-		'primaryLabel'    => 'Register as a guest',
-		'primaryUrl'      => 'https://londonfashionday.co.uk/guest-registration/',
-		'pastLabel'       => 'See the season',
-		'pastUrl'         => '/work/london-fashion-day-season-8/',
-		'secondaryLabel'  => 'Show at a future season',
-		'secondaryUrl'    => '/show-in-london/',
-	);
-
 	$pages = array();
 
 	/* ── Home ─────────────────────────────────────────────────────────── */
@@ -182,10 +163,11 @@ function ak_brand_seed_pages(): array {
 				ak_b_lead( 'The studio manages two runway platforms — London Fashion Day and Odessa Fashion Day: 8 seasons in London, 33 in Odesa and SUMMER WEEKEND by OFD since 2015. Every service we offer, we use there first.' ) .
 				ak_b_ak( 'work', array( 'layout' => 'feature', 'types' => 'platform', 'count' => 2 ) )
 			) .
-			ak_b_ak( 'event', $event_s8 ) .
+			ak_b_pattern( 'event' ) .
 			ak_b_section(
 				ak_b_eyebrow( 'The founders' ) .
 				ak_b_display( 'One letter <em>each.</em>' ) .
+				ak_b_pattern( 'founders' ) .
 				ak_b_columns(
 					array(
 						ak_seed_founder( 'A', 'Andrii Karakushan', 'Co-founder — digital, identity and media', array( 'Brand development, websites and visual communication. Founder of the online magazine Cool’baba.' ) ),
@@ -582,7 +564,7 @@ function ak_brand_seed_pages(): array {
 				),
 				'still-lfd-westminster-9.jpg'
 			) .
-			ak_b_ak( 'event', array_merge( $event_s8, array( 'eyebrowUpcoming' => 'Next on stage', 'secondaryLabel' => '', 'secondaryUrl' => '', 'anchor' => 'season' ) ) ) .
+			ak_b_pattern( 'event' ) .
 			ak_b_section(
 				ak_b_h( 'London Fashion Day in short' ) .
 				ak_b_p( 'Looking for a runway show in London? Since 2023, <a href="https://londonfashionday.co.uk/">London Fashion Day</a> has given designers from the UK, Europe, Asia, Africa and beyond a professionally produced runway in London, in front of guests, press and industry. Recent seasons took place at St John’s Church, Hyde Park. Season 8 — <em>PAST. PRESENT. NEXT.</em> — took place on 8 November 2026 at the historic Porchester Hall in Westminster: twelve fashion voices, six runway slots, opening with students of the London College of Contemporary Arts.' ) .
@@ -648,6 +630,7 @@ function ak_brand_seed_pages(): array {
 			ak_b_section(
 				ak_b_eyebrow( 'The founders' ) .
 				ak_b_display( 'A is for Andrii. <em>K is for Kostiantyn.</em>' ) .
+				ak_b_pattern( 'founders' ) .
 				ak_b_columns(
 					array(
 						ak_seed_founder(

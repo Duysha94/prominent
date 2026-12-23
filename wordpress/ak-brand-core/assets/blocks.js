@@ -312,7 +312,7 @@
 						slugChecks( props, 'disciplines', data.disciplines, 'Services' ),
 						toggle( props, 'featured', 'Only projects marked for the home page' ),
 						el( c.RangeControl, { label: 'How many', min: 1, max: 60, value: a.count, onChange: setter( props, 'count' ) } ),
-						'grid' === a.layout ? el( c.SelectControl, { label: 'Columns', value: String( a.columns ), onChange: function ( v ) { props.setAttributes( { columns: Number( v ) } ); }, __nextHasNoMarginBottom: true, options: [ { label: '2', value: '2' }, { label: '3', value: '3' } ] } ) : null,
+						'grid' === a.layout ? el( c.SelectControl, { label: 'Columns', value: String( a.columns ), onChange: function ( v ) { props.setAttributes( { columns: Number( v ) } ); }, __nextHasNoMarginBottom: true, options: [ { label: 'Large: websites two in a row, photographs three', value: '2' }, { label: 'Three in a row', value: '3' } ] } ) : null,
 						'grid' === a.layout ? toggle( props, 'showFilters', 'Show type filters', 'Links like /work/?type=website open with that filter on.' ) : null,
 						text( props, 'moreLabel', 'Button label (optional)', 'Words between *asterisks* turn into the orange italic' ),
 						text( props, 'moreUrl', 'Button link' )
@@ -346,13 +346,15 @@
 
 	function shotList( props, key, label, help ) {
 		var list = props.attributes[ key ] || [];
+		// Pictures chosen by hand stay: the automatic screenshots step aside.
+		var save = function ( v ) { var o = { auto: false }; o[ key ] = v; props.setAttributes( o ); };
 		return el( c.BaseControl, { label: label, help: help, __nextHasNoMarginBottom: true },
 			el( 'div', { className: 'ak-shots' }, list.map( function ( p, i ) { return el( 'img', { key: i, src: p.url, alt: '' } ); } ) ),
 			el( MediaUploadCheck, null, el( MediaUpload, {
 				allowedTypes: [ 'image' ], multiple: true, gallery: false,
 				value: list.map( function ( p ) { return p.id; } ),
-				onSelect: function ( items ) { setter( props, key )( ( items || [] ).map( function ( m ) { return { id: m.id, url: m.url }; } ) ); },
-				render: function ( r ) { return el( 'div', { className: 'ak-repeater__actions' }, el( c.Button, { variant: 'secondary', onClick: r.open }, list.length ? 'Change' : 'Choose' ), list.length ? el( c.Button, { variant: 'link', isDestructive: true, onClick: function () { setter( props, key )( [] ); } }, 'Remove all' ) : null ); },
+				onSelect: function ( items ) { save( ( items || [] ).map( function ( m ) { return { id: m.id, url: m.url }; } ) ); },
+				render: function ( r ) { return el( 'div', { className: 'ak-repeater__actions' }, el( c.Button, { variant: 'secondary', onClick: r.open }, list.length ? 'Change' : 'Choose' ), list.length ? el( c.Button, { variant: 'link', isDestructive: true, onClick: function () { save( [] ); } }, 'Remove all' ) : null ); },
 			} ) )
 		);
 	}
@@ -361,12 +363,15 @@
 		edit: function ( props ) {
 			var a = props.attributes;
 			var blockProps = useBlockProps( { className: 'screens ak-wide', style: a.accent ? { '--glow': a.accent } : undefined } );
-			var pick = function ( key ) { return function ( m ) { var o = {}; o[ key + 'Id' ] = m ? m.id : 0; o[ key + 'Url' ] = m ? m.url : ''; props.setAttributes( o ); }; };
+			var pick = function ( key ) { return function ( m ) { var o = { auto: false }; o[ key + 'Id' ] = m ? m.id : 0; o[ key + 'Url' ] = m ? m.url : ''; props.setAttributes( o ); }; };
 			return el( Fragment, null,
 				el( InspectorControls, null,
 					el( c.PanelBody, { title: 'Website' },
 						el( 'p', { className: 'ak-help' }, 'Computer: a screenshot of the first screen in a wide browser window. Phone: an ordinary screenshot from the phone. The browser and phone frames are drawn by the site — upload plain screenshots.' ),
 						text( props, 'domain', 'Address shown in the browser bar', 'e.g. lenieboya.com' ),
+						el( c.ToggleControl, { label: 'Keep up to date', checked: a.auto !== false, onChange: setter( props, 'auto' ), __nextHasNoMarginBottom: true,
+							help: a.auto !== false ? 'The website is checked every day; when it changes, new screenshots appear here by themselves. Choosing a picture by hand switches this off.' : 'Your own pictures are shown and nothing replaces them.' } ),
+						a.auto !== false ? el( c.TextareaControl, { label: 'Pages to show below (optional)', value: a.paths, onChange: setter( props, 'paths' ), rows: 2, placeholder: '/shop/\n/about/', help: 'Up to two, one per line. Left empty, the robot takes two from the website’s menu.', __nextHasNoMarginBottom: true } ) : null,
 						el( c.BaseControl, { label: 'Glow behind the screens', __nextHasNoMarginBottom: true },
 							el( c.ColorPalette, { value: a.accent, onChange: setter( props, 'accent' ), colors: [ { name: 'AK orange', color: '#f37021' }, { name: 'Burgundy', color: '#8c1c2b' }, { name: 'Blue', color: '#2f5bd3' }, { name: 'Gold', color: '#b8892d' }, { name: 'Stone', color: '#6f665c' } ] } ) )
 					),
@@ -422,12 +427,53 @@
 		save: save,
 	} );
 
+	/* ── Task, work, result ────────────────────────────────────────── */
+
+	registerBlockType( 'ak/case', {
+		edit: function ( props ) {
+			var a = props.attributes;
+			var ask = { task: 'What did the client need, and why now? One or two sentences.', work: 'What did the studio do?', result: 'What changed for the client?' };
+			return el( Fragment, null,
+				el( InspectorControls, null,
+					el( c.PanelBody, { title: 'The result in numbers' },
+						el( 'p', { className: 'ak-help' }, 'Only real figures the client is happy to see published. Two to four are enough.' ),
+						repeater( props, 'numbers', [ { key: 'value', label: 'Number', help: 'e.g. 12, +40%, 3 weeks' }, { key: 'label', label: 'What it counts', help: 'e.g. orders in the first month' } ], 'Number', 'value' ) )
+				),
+				el( 'section', useBlockProps( { className: 'case ak-wide' } ),
+					a.task || a.work || a.result || ( a.numbers && a.numbers.length ) ? null : el( 'p', { className: 'ak-empty' }, 'Visitors do not see this block until something is written here.' ),
+					el( 'div', { className: 'case__parts' }, [ 'task', 'work', 'result' ].map( function ( k ) {
+						return el( 'div', { key: k, className: 'case__part' }, words( props, k + 'Label', 'h2', 'eyebrow', 'Heading' ), rich( props, k, 'p', '', ask[ k ] ) );
+					} ) ),
+					( a.numbers && a.numbers.length ) ? el( 'dl', { className: 'case__numbers' }, a.numbers.map( function ( n, i ) { return el( 'div', { key: i }, el( 'dt', null, n.label ), el( 'dd', null, n.value ) ); } ) ) : null
+				)
+			);
+		},
+		save: save,
+	} );
+
+	/* ── Founders’ photograph ──────────────────────────────────────── */
+
+	registerBlockType( 'ak/founders', {
+		edit: function ( props ) {
+			var a = props.attributes;
+			var put = function ( m ) { props.setAttributes( { imageId: m ? m.id : 0, imageUrl: m ? m.url : '' } ); };
+			return el( Fragment, null,
+				el( InspectorControls, null, el( c.PanelBody, { title: 'Photograph' }, media( { id: a.imageId, url: a.imageUrl }, put, 'One photograph of both founders, at least 2000 px wide', 'image' ) ) ),
+				el( 'figure', useBlockProps( { className: 'founders ak-wide' } ),
+					a.imageUrl
+						? el( Fragment, null, el( 'div', { className: 'founders__photo' }, el( 'img', { src: a.imageUrl, alt: '' } ) ), rich( props, 'caption', 'figcaption', '', 'Caption (optional)' ) )
+						: el( c.Placeholder, { label: 'Founders’ photograph', instructions: 'Choose one photograph of both founders. It then replaces the letters A and K on Home and on Studio. Until then visitors see the letters.' }, media( null, put, '', 'image' ) ) )
+			);
+		},
+		save: save,
+	} );
+
 	/* ── Event ─────────────────────────────────────────────────────── */
 
 	registerBlockType( 'ak/event', {
 		edit: function ( props ) {
 			var a = props.attributes;
-			var blockProps = useBlockProps( { className: 'event ak-full' } );
+			var blockProps = useBlockProps( { className: 'event ak-full' + ( a.poster ? ' event--poster' : '' ) } );
 			var d = a.date ? new Date( a.date + 'T12:00:00' ) : null;
 			var past = d && new Date( a.date + 'T23:59:59' ) < new Date();
 			return el( Fragment, null,
@@ -435,7 +481,10 @@
 					el( c.PanelBody, { title: 'When and where' },
 						text( props, 'date', 'Date', 'Shown as upcoming until this day, then as the latest.', 'date' ),
 						text( props, 'venue', 'Venue' ),
-						media( { id: a.imageId, url: a.imageUrl }, function ( m ) { props.setAttributes( { imageId: m ? m.id : 0, imageUrl: m ? m.url : '' } ); }, 'Image', 'image' )
+						text( props, 'address', 'Address of the venue', 'For Google only. E.g. Porchester Road, London W2 5HS' ),
+						media( { id: a.imageId, url: a.imageUrl }, function ( m ) { props.setAttributes( { imageId: m ? m.id : 0, imageUrl: m ? m.url : '' } ); }, 'Image', 'image' ),
+						el( c.ToggleControl, { label: 'The image is a poster', checked: !! a.poster, onChange: setter( props, 'poster' ), help: 'Shown whole and wide, with the text below. Otherwise the image is cropped beside the text.', __nextHasNoMarginBottom: true } ),
+						a.poster ? media( { id: a.phoneId, url: a.phoneUrl }, function ( m ) { props.setAttributes( { phoneId: m ? m.id : 0, phoneUrl: m ? m.url : '' } ); }, 'Upright poster for phones (optional)', 'image' ) : null
 					),
 					el( c.PanelBody, { title: 'Before the date', initialOpen: false },
 						text( props, 'eyebrowUpcoming', 'Small line above' ),

@@ -19,6 +19,8 @@ $ak_cta = function_exists( 'ak_brand_pattern_id' ) ? ak_brand_pattern_id( 'cta' 
 
 <!-- wp:ak/facts {"items":[{"label":"Client","value":"Client name"},{"label":"What","value":"Online store"},{"label":"Our part","value":"Design and development"}],"linkLabel":"example.co.uk","linkUrl":"https://example.co.uk/"} /-->
 
+<!-- wp:ak/case /-->
+
 <!-- wp:group {"className":"is-style-section","layout":{"type":"constrained"}} -->
 <div class="wp-block-group is-style-section"><!-- wp:paragraph {"className":"is-style-lead"} -->
 <p class="is-style-lead">The client and what they needed, in one or two sentences.</p>

@@ -4,6 +4,25 @@
  * come from the form block (data-texts).
  */
 (() => {
+	/* The spam check is fetched when the visitor comes near the form, or starts to fill it in. */
+	const later = document.querySelectorAll('script[data-ak-later]');
+	if (later.length) {
+		let asked = false;
+		const fetchCheck = () => {
+			if (asked) return;
+			asked = true;
+			later.forEach((old) => { const s = document.createElement('script'); s.src = old.dataset.akLater; s.async = true; document.head.append(s); });
+		};
+		const boxes = document.querySelectorAll('.cf-turnstile');
+		if ('IntersectionObserver' in window && boxes.length) {
+			const io = new IntersectionObserver((seen) => { if (seen.some((e) => e.isIntersecting)) { io.disconnect(); fetchCheck(); } }, { rootMargin: '900px 0px' });
+			boxes.forEach((box) => io.observe(box));
+		} else {
+			fetchCheck();
+		}
+		document.addEventListener('focusin', (e) => { if (e.target.closest('form')) fetchCheck(); });
+	}
+
 	document.querySelectorAll('form[data-brief]').forEach((form) => {
 		let t = {};
 		try { t = JSON.parse(form.dataset.texts || '{}'); } catch (e) { /* the server's messages still work */ }

@@ -55,22 +55,11 @@ function ak_bk_first_block_attrs( int $post_id, string $name ): array {
 	if ( isset( $cache[ $key ] ) ) {
 		return $cache[ $key ];
 	}
+	// These blocks hold no other blocks, so their one line can be read without taking the whole page apart.
 	$found = array();
-	$walk  = static function ( array $blocks ) use ( &$walk, $name, &$found ) {
-		foreach ( $blocks as $b ) {
-			if ( $found ) {
-				return;
-			}
-			if ( ( $b['blockName'] ?? '' ) === $name ) {
-				$found = (array) $b['attrs'];
-				return;
-			}
-			if ( ! empty( $b['innerBlocks'] ) ) {
-				$walk( $b['innerBlocks'] );
-			}
-		}
-	};
-	$walk( parse_blocks( (string) get_post_field( 'post_content', $post_id ) ) );
+	if ( preg_match( '#<!-- wp:' . preg_quote( $name, '#' ) . ' (\{.*?\}) /-->#s', (string) get_post_field( 'post_content', $post_id ), $m ) ) {
+		$found = (array) json_decode( $m[1], true );
+	}
 	$cache[ $key ] = $found;
 	return $found;
 }
@@ -186,6 +175,39 @@ function ak_bk_poster( array $clip, bool $url = false ): string {
 	return $id || $full ? ak_bk_image( $id, $full, '(max-aspect-ratio: 16/9) 178vh, 100vw', $attrs, 'full' ) : ''; // It covers the screen: on a tall one it is as wide as the height asks for.
 }
 
+/**
+ * A silent film with its still underneath. The still is an ordinary photo: a
+ * phone gets a phone-sized file, and further down a page it waits its turn.
+ *
+ * @param string $film   Address of the film.
+ * @param int    $id     Still, from the media library.
+ * @param string $still  Its address, when the id is unknown.
+ * @param string $sizes  How wide it is shown.
+ * @param string $focus  object-position, or ''.
+ * @param bool   $first  Whether it is on the first screen.
+ */
+function ak_bk_film( string $film, int $id, string $still, string $sizes, string $focus = '', bool $first = false ): string {
+	$style = $focus ? array( 'style' => 'object-position:' . $focus ) : array();
+	$id    = $id ?: ak_bk_photo_id( $still );
+	return ( $id || $still ? ak_bk_image( $id, $still, $sizes, $style + array( 'alt' => '' ) + ( $first ? array( 'loading' => 'eager', 'fetchpriority' => 'high' ) : array() ), 'full' ) : '' )
+		. '<video muted loop playsinline preload="none" data-autoplay data-src="' . esc_url( $film ) . '"' . ( $focus ? ' style="object-position:' . esc_attr( $focus ) . '"' : '' ) . '></video>';
+}
+
+/** The media library's id for a photo address, looked up once and remembered. */
+function ak_bk_photo_id( string $url ): int {
+	if ( '' === $url ) {
+		return 0;
+	}
+	$known = (array) get_option( 'akbrand_photo_ids', array() );
+	if ( ! isset( $known[ $url ] ) ) {
+		$known[ $url ] = attachment_url_to_postid( (string) preg_replace( '/-\d+x\d+(?=\.\w+$)/', '', $url ) ) ?: attachment_url_to_postid( $url );
+		update_option( 'akbrand_photo_ids', array_slice( $known, -200, null, true ), true );
+	}
+	return (int) $known[ $url ];
+}
+add_action( 'add_attachment', static fn() => delete_option( 'akbrand_photo_ids' ) );
+add_action( 'delete_attachment', static fn() => delete_option( 'akbrand_photo_ids' ) );
+
 /* ── Render callbacks ──────────────────────────────────────────────── */
 
 /**
@@ -200,9 +222,8 @@ function ak_bk_render_page_header( array $a ): string {
 	$image = ! $video && ( ! empty( $a['mediaId'] ) || ! empty( $a['mediaUrl'] ) );
 	$media = '';
 	$focus = ak_brand_focus_from_point( $a['focus'] ?? null ) ?: ak_brand_focus( (int) ( $a['mediaId'] ?? 0 ) );
-	$style = $focus ? ' style="object-position:' . esc_attr( $focus ) . '"' : '';
 	if ( $video ) {
-		$media = '<video muted loop playsinline preload="none" data-autoplay data-src="' . esc_url( $a['mediaUrl'] ) . '"' . ( ! empty( $a['posterUrl'] ) ? ' poster="' . esc_url( $a['posterUrl'] ) . '"' : '' ) . $style . '></video>';
+		$media = ak_bk_film( (string) $a['mediaUrl'], 0, (string) ( $a['posterUrl'] ?? '' ), '(max-aspect-ratio: 16/9) 178vh, 100vw', $focus, true );
 	} elseif ( $image ) {
 		$img_attrs = array( 'loading' => 'eager', 'fetchpriority' => 'high', 'alt' => '' );
 		if ( $focus ) {
@@ -432,6 +453,35 @@ function ak_bk_work_query( array $a ): array {
 }
 
 /**
+ * Rows that always end where the page ends. Websites stand two in a row, tall
+ * cards three; when one or two tall ones would be left over, the last ones
+ * become wide pairs. "is-alone" marks the odd one out where cards stand in
+ * twos. The filter in the theme's main.js does the same sum.
+ *
+ * @param WP_Post[] $projects Cards that are shown.
+ * @return array<int,string> Classes by project id.
+ */
+function ak_bk_card_widths( array $projects ): array {
+	$sites = array();
+	$tall  = array();
+	foreach ( $projects as $p ) {
+		if ( has_term( 'website', 'ak_project_type', $p ) ) {
+			$sites[] = $p->ID;
+		} else {
+			$tall[] = $p->ID;
+		}
+	}
+	$wide = array( 0, 4, 2 )[ count( $tall ) % 3 ];
+	$out  = $wide ? array_fill_keys( array_slice( $tall, -$wide ), 'is-wide' ) : array();
+	foreach ( array( $sites, $tall ) as $set ) {
+		if ( count( $set ) % 2 ) {
+			$out[ end( $set ) ] = trim( ( $out[ end( $set ) ] ?? '' ) . ' is-alone' );
+		}
+	}
+	return $out;
+}
+
+/**
  * Work: projects as a grid with filters, a horizontal rail, or feature cards.
  *
  * @param array<string,mixed> $a Attributes.
@@ -441,6 +491,7 @@ function ak_bk_render_work( array $a ): string {
 	if ( ! $projects ) {
 		return '';
 	}
+	ak_brand_prime_cards( $projects );
 	$layout = in_array( $a['layout'] ?? 'grid', array( 'grid', 'rail', 'feature' ), true ) ? $a['layout'] : 'grid';
 	$more   = ak_bk_button( (string) ( $a['moreLabel'] ?? '' ), (string) ( $a['moreUrl'] ?? '' ), 'ghost' );
 
@@ -463,7 +514,7 @@ function ak_bk_render_work( array $a ): string {
 			$facts = array_slice( (array) ( ak_bk_first_block_attrs( $p->ID, 'ak/facts' )['items'] ?? array() ), 0, 3 );
 			$c     = ak_brand_card_data( $p );
 			$media = 'video' === ( $h['mediaType'] ?? '' ) && ! empty( $h['mediaUrl'] )
-				? '<video muted loop playsinline preload="none" data-autoplay data-src="' . esc_url( (string) $h['mediaUrl'] ) . '" poster="' . esc_url( (string) ( $h['posterUrl'] ?? '' ) ) . '"' . ( ak_brand_focus( (int) ( $h['mediaId'] ?? 0 ) ) ? ' style="object-position:' . esc_attr( ak_brand_focus( (int) $h['mediaId'] ) ) . '"' : '' ) . '></video>'
+				? ak_bk_film( (string) $h['mediaUrl'], 0, (string) ( $h['posterUrl'] ?? '' ), '(max-width: 900px) 92vw, 46vw', ak_brand_focus( (int) ( $h['mediaId'] ?? 0 ) ) )
 				: ak_bk_image( $c['image'], '', '(max-width: 900px) 92vw, 46vw', array( 'alt' => '' ) );
 			$dl    = '';
 			foreach ( $facts as $f ) {
@@ -506,10 +557,17 @@ function ak_bk_render_work( array $a ): string {
 		}
 		$chips .= '</div>';
 	}
-	$cards = '';
+	if ( ! $columns ) {
+		// Websites first, two in a row; photographs after them, three in a row.
+		$sites    = array_filter( $projects, static fn( $p ) => has_term( 'website', 'ak_project_type', $p ) );
+		$projects = array_merge( $sites, array_udiff( $projects, $sites, static fn( $x, $y ) => $x->ID <=> $y->ID ) );
+	}
+	$hidden = static fn( WP_Post $p ): bool => '' !== $chosen && ! has_term( $chosen, 'ak_project_type', $p );
+	$widths = $columns ? array() : ak_bk_card_widths( array_filter( $projects, static fn( $p ) => ! $hidden( $p ) ) );
+	$cards  = '';
 	foreach ( $projects as $p ) {
-		$hide   = '' !== $chosen && ! has_term( $chosen, 'ak_project_type', $p );
-		$cards .= ak_brand_card( $p, '', $columns ? '(max-width: 900px) 92vw, 30vw' : '(max-width: 900px) 92vw, 46vw', $hide, $chips ? 'h2' : 'h3' );
+		$half   = ! $columns && ( isset( $widths[ $p->ID ] ) || has_term( 'website', 'ak_project_type', $p ) );
+		$cards .= ak_brand_card( $p, $widths[ $p->ID ] ?? '', $half ? '(max-width: 900px) 92vw, 46vw' : '(max-width: 900px) 92vw, 30vw', $hidden( $p ), $chips ? 'h2' : 'h3' );
 	}
 	return '<div class="ak-work ak-wide">' . $chips . '<div class="card-grid' . $columns . '" data-filter-grid>' . $cards . '</div>'
 		. ( $chips ? '<p class="filters__empty" hidden data-filter-empty>' . ak_bk_inline( (string) ( $a['emptyText'] ?? '' ) ) . '</p>' : '' )
@@ -524,11 +582,11 @@ function ak_bk_render_work( array $a ): string {
  * @param string              $sizes sizes attribute for the desktop screenshot.
  * @param bool                $describe Whether the pictures need their own alt text.
  */
-function ak_bk_screens_stage( array $a, string $sizes = '(max-width: 900px) 92vw, 1000px', bool $describe = false ): string {
+function ak_bk_screens_stage( array $a, string $sizes = '(max-width: 1520px) 66vw, 1000px', bool $describe = false, bool $first = false ): string {
 	// On a card the title names the picture; on the project's own page the alt text from the media library does.
 	$alt   = static fn( string $key ): array => array( 'alt' => $describe ? (string) get_post_meta( (int) ( $a[ $key ] ?? 0 ), '_wp_attachment_image_alt', true ) : '' );
-	$desk  = ak_bk_image( (int) ( $a['desktopId'] ?? 0 ), (string) ( $a['desktopUrl'] ?? '' ), $sizes, $alt( 'desktopId' ), 'full' );
-	$phone = ak_bk_image( (int) ( $a['mobileId'] ?? 0 ), (string) ( $a['mobileUrl'] ?? '' ), '(max-width: 900px) 30vw, 300px', $alt( 'mobileId' ), 'large' );
+	$desk  = ak_bk_image( (int) ( $a['desktopId'] ?? 0 ), (string) ( $a['desktopUrl'] ?? '' ), $sizes, $alt( 'desktopId' ) + ( $first ? array( 'loading' => 'eager', 'fetchpriority' => 'high' ) : array() ), 'full' );
+	$phone = ak_bk_image( (int) ( $a['mobileId'] ?? 0 ), (string) ( $a['mobileUrl'] ?? '' ), '(max-width: 1520px) 18vw, 300px', $alt( 'mobileId' ) + ( $first ? array( 'loading' => 'eager' ) : array() ), 'large' );
 	if ( '' === $desk && '' === $phone ) {
 		return '';
 	}
@@ -549,7 +607,10 @@ function ak_bk_screens_stage( array $a, string $sizes = '(max-width: 900px) 92vw
  * @param array<string,mixed> $a Attributes.
  */
 function ak_bk_render_screens( array $a ): string {
-	$stage = ak_bk_screens_stage( $a, '(max-width: 900px) 92vw, 1000px', true );
+	static $shown = false; // The first one on a project's page is what its visitor waits for.
+	$first = ! $shown && is_singular( 'ak_project' );
+	$shown = true;
+	$stage = ak_bk_screens_stage( $a, '(max-width: 1520px) 66vw, 1000px', true, $first );
 	$pages = array_values( array_filter( (array) ( $a['pages'] ?? array() ), static fn( $p ) => ! empty( $p['url'] ) ) );
 	$more  = array_values( array_filter( (array) ( $a['phones'] ?? array() ), static fn( $p ) => ! empty( $p['url'] ) ) );
 	if ( '' === $stage && ! $pages && ! $more ) {
@@ -577,6 +638,51 @@ function ak_bk_render_screens( array $a ): string {
 		$out .= '</div>';
 	}
 	return $out . '</div>';
+}
+
+/**
+ * Task, work, result.
+ *
+ * @param array<string,mixed> $a Attributes.
+ */
+function ak_bk_render_case( array $a ): string {
+	$parts = '';
+	foreach ( array( 'task', 'work', 'result' ) as $key ) {
+		$text = trim( (string) ( $a[ $key ] ?? '' ) );
+		if ( '' !== wp_strip_all_tags( $text ) ) {
+			$parts .= '<div class="case__part" data-rise><h2 class="eyebrow">' . esc_html( wp_strip_all_tags( (string) ( $a[ $key . 'Label' ] ?? '' ) ) ) . '</h2><p>' . ak_bk_inline( $text ) . '</p></div>';
+		}
+	}
+	$numbers = '';
+	foreach ( (array) ( $a['numbers'] ?? array() ) as $n ) {
+		if ( ! empty( $n['value'] ) ) {
+			$numbers .= '<div><dt>' . esc_html( wp_strip_all_tags( (string) ( $n['label'] ?? '' ) ) ) . '</dt><dd>' . esc_html( wp_strip_all_tags( (string) $n['value'] ) ) . '</dd></div>';
+		}
+	}
+	if ( '' === $parts . $numbers ) {
+		return '';
+	}
+	return '<section class="case ak-wide">' . ( $parts ? '<div class="case__parts">' . $parts . '</div>' : '' ) . ( $numbers ? '<dl class="case__numbers" data-rise>' . $numbers . '</dl>' : '' ) . '</section>';
+}
+
+/**
+ * The founders' shared photograph.
+ *
+ * @param array<string,mixed> $a Attributes.
+ */
+function ak_bk_render_founders( array $a ): string {
+	$id    = (int) ( $a['imageId'] ?? 0 );
+	$focus = ak_brand_focus( $id );
+	$attrs = array( 'alt' => (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) );
+	if ( $focus ) {
+		$attrs['style'] = 'object-position:' . $focus;
+	}
+	$image = ak_bk_image( $id, (string) ( $a['imageUrl'] ?? '' ), '(max-width: 1560px) 94vw, 1470px', $attrs, 'full' );
+	if ( '' === $image ) {
+		return '';
+	}
+	$caption = trim( (string) ( $a['caption'] ?? '' ) );
+	return '<figure class="founders ak-wide"><div class="founders__photo" data-reveal>' . $image . '</div>' . ( '' !== $caption ? '<figcaption>' . ak_bk_inline( $caption ) . '</figcaption>' : '' ) . '</figure>';
 }
 
 /**
@@ -613,14 +719,21 @@ function ak_bk_render_event( array $a ): string {
 		return '';
 	}
 	$upcoming = $ts >= time();
-	$image    = ak_bk_image( (int) ( $a['imageId'] ?? 0 ), (string) ( $a['imageUrl'] ?? '' ), '(max-width: 900px) 92vw, 40vw', array( 'alt' => '' ) );
+	$poster   = ! empty( $a['poster'] );
+	$image    = ak_bk_image( (int) ( $a['imageId'] ?? 0 ), (string) ( $a['imageUrl'] ?? '' ), $poster ? '(max-width: 1560px) 94vw, 1470px' : '(max-width: 900px) 92vw, 40vw', array( 'alt' => $poster ? (string) get_post_meta( (int) ( $a['imageId'] ?? 0 ), '_wp_attachment_image_alt', true ) : '' ), $poster ? 'full' : 'large' );
+	$tall     = $poster && ! empty( $a['phoneId'] ) ? wp_get_attachment_image_src( (int) $a['phoneId'], 'full' ) : false;
+	if ( $image && $tall ) {
+		$set   = wp_get_attachment_image_srcset( (int) $a['phoneId'], 'full' ) ?: $tall[0];
+		$image = '<picture><source media="(max-width: 600px)" srcset="' . esc_attr( $set ) . '" sizes="92vw" width="' . (int) $tall[1] . '" height="' . (int) $tall[2] . '">' . $image . '</picture>';
+	}
 	$eyebrow  = $upcoming ? ( $a['eyebrowUpcoming'] ?? '' ) : ( $a['eyebrowPast'] ?? '' );
 	$primary  = $upcoming ? ak_bk_button( (string) ( $a['primaryLabel'] ?? '' ), (string) ( $a['primaryUrl'] ?? '' ) ) : ak_bk_button( (string) ( $a['pastLabel'] ?? '' ), (string) ( $a['pastUrl'] ?? '' ) );
-	$second   = ak_bk_button( (string) ( $a['secondaryLabel'] ?? '' ), (string) ( $a['secondaryUrl'] ?? '' ), 'ghost', false );
+	$here     = is_page() && trailingslashit( (string) ( $a['secondaryUrl'] ?? '' ) ) === trailingslashit( wp_make_link_relative( (string) get_permalink( get_queried_object_id() ) ) );
+	$second   = $here ? '' : ak_bk_button( (string) ( $a['secondaryLabel'] ?? '' ), (string) ( $a['secondaryUrl'] ?? '' ), 'ghost', false ); // No button to the page one is on.
 	$note     = ! $upcoming && ! empty( $a['notePast'] ) ? (string) $a['notePast'] : (string) ( $a['note'] ?? '' );
 	ob_start();
 	?>
-	<section class="event ak-full" id="<?php echo esc_attr( (string) ( $a['anchor'] ?? '' ) ?: 'event' ); ?>">
+	<section class="event<?php echo $poster ? ' event--poster' : ''; ?> ak-full" id="<?php echo esc_attr( (string) ( $a['anchor'] ?? '' ) ?: 'event' ); ?>">
 		<div class="wrap event__grid">
 			<div class="event__media" data-reveal><?php echo $image; // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
 			<div class="event__body">
@@ -680,6 +793,7 @@ function ak_bk_render_journal( array $a ): string {
 	if ( ! $posts ) {
 		return '';
 	}
+	ak_brand_prime_cards( $posts );
 	return '<div class="post-grid ak-wide">' . implode( '', array_map( 'ak_brand_post_card', $posts ) ) . '</div>';
 }
 
@@ -712,6 +826,10 @@ function ak_bk_render_listing( array $a ): string {
 		return $out . '<p class="ak-wide">' . ak_bk_inline( (string) ( $a['emptyText'] ?? '' ) ) . '</p>';
 	}
 	$items = '';
+	$widths = is_tax() ? ak_bk_card_widths( $GLOBALS['wp_query']->posts ) : array();
+	if ( ! is_search() ) {
+		ak_brand_prime_cards( $GLOBALS['wp_query']->posts );
+	}
 	while ( have_posts() ) {
 		the_post();
 		$post = get_post();
@@ -720,7 +838,7 @@ function ak_bk_render_listing( array $a ): string {
 			$items .= '<li><a href="' . esc_url( get_permalink( $post ) ) . '">' . ( $type ? '<span class="results__type">' . esc_html( ak_brand_word( $type ) ) . '</span>' : '' )
 				. '<span class="results__title">' . esc_html( get_the_title( $post ) ) . '</span><span class="results__text">' . esc_html( get_the_excerpt( $post ) ) . '</span></a></li>';
 		} elseif ( 'ak_project' === $post->post_type ) {
-			$items .= ak_brand_card( $post, '', '(max-width: 900px) 92vw, 46vw', false, 'h2' );
+			$items .= ak_brand_card( $post, $widths[ $post->ID ] ?? '', '(max-width: 900px) 92vw, 46vw', false, 'h2' );
 		} else {
 			$items .= ak_brand_post_card( $post, 'h2' );
 		}
@@ -858,7 +976,7 @@ function ak_bk_definitions(): array {
 			'title'       => __( 'Website screens', 'ak-brand-core' ),
 			'description' => __( 'A website in a browser window and on a phone, from two ordinary screenshots — plus more pages if you like. The frames are drawn by the site.', 'ak-brand-core' ),
 			'icon'        => 'desktop',
-			'attributes'  => array( 'domain' => $s, 'desktopId' => $n(), 'desktopUrl' => $s, 'mobileId' => $n(), 'mobileUrl' => $s, 'pages' => $arr, 'phones' => $arr, 'accent' => $s ),
+			'attributes'  => array( 'domain' => $s, 'desktopId' => $n(), 'desktopUrl' => $s, 'mobileId' => $n(), 'mobileUrl' => $s, 'pages' => $arr, 'phones' => $arr, 'accent' => $s, 'auto' => $b( true ), 'paths' => $s ),
 			'render'      => 'ak_bk_render_screens',
 		),
 		'facts'       => array(
@@ -868,11 +986,25 @@ function ak_bk_definitions(): array {
 			'attributes'  => array( 'items' => $arr, 'linkLabel' => $s, 'linkUrl' => $s ),
 			'render'      => 'ak_bk_render_facts',
 		),
+		'case'        => array(
+			'title'       => __( 'Task, work, result', 'ak-brand-core' ),
+			'description' => __( 'The story of a project in three short parts, with the result in numbers. Parts left empty are not shown.', 'ak-brand-core' ),
+			'icon'        => 'yes-alt',
+			'attributes'  => array( 'taskLabel' => $t( 'The task' ), 'task' => $s, 'workLabel' => $t( 'What we did' ), 'work' => $s, 'resultLabel' => $t( 'The result' ), 'result' => $s, 'numbers' => $arr ),
+			'render'      => 'ak_bk_render_case',
+		),
+		'founders'    => array(
+			'title'       => __( 'Founders’ photograph', 'ak-brand-core' ),
+			'description' => __( 'One shared photograph of the founders. Until it is chosen the page shows their letters instead.', 'ak-brand-core' ),
+			'icon'        => 'groups',
+			'attributes'  => array( 'imageId' => $n(), 'imageUrl' => $s, 'caption' => $s ),
+			'render'      => 'ak_bk_render_founders',
+		),
 		'event'       => array(
 			'title'       => __( 'Event', 'ak-brand-core' ),
 			'description' => __( 'A dated event with an image. Shows as upcoming until the date, then as the latest.', 'ak-brand-core' ),
 			'icon'        => 'calendar-alt',
-			'attributes'  => array( 'eyebrowUpcoming' => array( 'type' => 'string', 'default' => 'Next on stage' ), 'eyebrowPast' => array( 'type' => 'string', 'default' => 'Latest season' ), 'label' => $s, 'title' => $s, 'date' => $s, 'venue' => $s, 'note' => $s, 'notePast' => $s, 'imageId' => $n(), 'imageUrl' => $s, 'primaryLabel' => $s, 'primaryUrl' => $s, 'pastLabel' => $s, 'pastUrl' => $s, 'secondaryLabel' => $s, 'secondaryUrl' => $s, 'anchor' => $s ),
+			'attributes'  => array( 'eyebrowUpcoming' => array( 'type' => 'string', 'default' => 'Next on stage' ), 'eyebrowPast' => array( 'type' => 'string', 'default' => 'Latest season' ), 'label' => $s, 'title' => $s, 'date' => $s, 'venue' => $s, 'note' => $s, 'notePast' => $s, 'imageId' => $n(), 'imageUrl' => $s, 'poster' => $b(), 'phoneId' => $n(), 'phoneUrl' => $s, 'address' => $s, 'primaryLabel' => $s, 'primaryUrl' => $s, 'pastLabel' => $s, 'pastUrl' => $s, 'secondaryLabel' => $s, 'secondaryUrl' => $s, 'anchor' => $s ),
 			'render'      => 'ak_bk_render_event',
 		),
 		'brief'       => array(

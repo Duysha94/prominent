@@ -28,6 +28,16 @@ function ak_brand_seed_patterns(): array {
 				'cta'
 			),
 		),
+		'event'  => array(
+			'title'   => 'Next season',
+			'where'   => 'the event on the Home page and on Show in London',
+			'content' => ak_b_ak( 'event', ak_brand_season() ),
+		),
+		'founders' => array(
+			'title'   => 'Founders’ photograph',
+			'where'   => 'one photograph for Home and Studio; until it is chosen both show the letters A and K',
+			'content' => ak_b_ak( 'founders' ),
+		),
 		'footer' => array(
 			'title'   => 'Site footer',
 			'where'   => 'the footer of every page',
@@ -122,6 +132,40 @@ function ak_brand_seed_patterns(): array {
 }
 
 /**
+ * The season on the poster: London Fashion Day, Season 9.
+ *
+ * @return array<string,mixed> Attributes of the Event block.
+ */
+function ak_brand_season(): array {
+	$alt   = 'Poster: The next chapter, Season 9, London Fashion Day, Porchester Hall, 25 April 2027. The dark silhouette of a woman on red.';
+	$wide  = ak_brand_import_file( AK_BRAND_CORE_DIR . 'assets/season-9.jpg', 'lfd-s9-poster.jpg', array( 'alt' => $alt ) );
+	$phone = ak_brand_import_file( AK_BRAND_CORE_DIR . 'assets/season-9-phone.jpg', 'lfd-s9-poster-phone.jpg', array( 'alt' => $alt ) );
+	return array(
+		'eyebrowUpcoming' => 'Next on stage',
+		'eyebrowPast'     => 'Latest season',
+		'label'           => 'London Fashion Day',
+		'title'           => 'Season 9. <em>The next chapter.</em>',
+		'date'            => '2027-04-25',
+		'venue'           => 'Porchester Hall, London',
+		'address'         => 'Porchester Road, London W2 5HS',
+		'note'            => 'London Fashion Day, the runway platform our studio manages, returns to Porchester Hall. Applications for designers are open, and the number of runway slots is limited.',
+		'notePast'        => 'London Fashion Day, the runway platform our studio manages, returned to Porchester Hall. Designers who want to show at a future season can start with us.',
+		'imageId'         => $wide,
+		'imageUrl'        => (string) wp_get_attachment_url( $wide ),
+		'poster'          => true,
+		'phoneId'         => $phone,
+		'phoneUrl'        => (string) wp_get_attachment_url( $phone ),
+		'primaryLabel'    => 'Apply as a designer',
+		'primaryUrl'      => 'https://londonfashionday.co.uk/designers-reg/',
+		'pastLabel'       => 'See the season',
+		'pastUrl'         => 'https://londonfashionday.co.uk/seasons/season-9/',
+		'secondaryLabel'  => 'How a show works',
+		'secondaryUrl'    => '/show-in-london/',
+		'anchor'          => 'season',
+	);
+}
+
+/**
  * Create the shared texts that do not exist yet. One that has been edited is
  * left alone, and one that was moved to the bin stays there (its place on the
  * site is then empty).
@@ -152,7 +196,7 @@ function ak_brand_install_patterns(): array {
 			$existing
 		);
 		$ids[ $key ] = $id;
-		update_option( 'akbrand_patterns', $ids, false );
+		update_option( 'akbrand_patterns', $ids, true ); // Asked for on every page.
 		$log[] = 'Pattern “' . $pattern['title'] . '”: ' . $verb;
 	}
 	return $log;

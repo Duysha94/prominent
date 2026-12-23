@@ -5,7 +5,8 @@ The site is a plugin and a theme. Every page, project and journal entry is built
 | Piece | What it is |
 |---|---|
 | `ak-brand-core/` → **AK Brand Core** plugin | What the site *knows and does*: the AK blocks, block styles, the project model behind `/work/`, the brief form and its inbox, search and sharing data, cookie consent, photo sizes. |
-| `ak-studio/` → **AK Studio** theme | How the site *looks and moves*: header, footer, the design of every block on the site and in the editor, starter patterns, and the motion layer (GSAP, ScrollTrigger, Lenis, bundled). It carries no photographs and no films. |
+| `ak-studio/` → **AK Studio** theme | How the site *looks and moves*: header, footer, the design of every block on the site and in the editor, starter patterns, and the motion layer (written for this site on the browser's own animation tools; only smooth scrolling for a mouse, Lenis, is a bundled library). It carries no photographs and no films. |
+| `site-shots/` | A small robot for GitHub Actions: opens the portfolio websites once a day and photographs those that have changed. Not installed on the site. |
 | `ak-launch-content/` → **AK Launch Content** plugin | All copy, photographs, screenshots and films for a **new** installation. An existing site does not need it. It can be deleted once the content is in. |
 
 Build the ZIPs with `./build-zips.sh` (they land in `dist/`, which is not committed). The numbers in their names are the order of installation.
@@ -65,7 +66,14 @@ The project then appears by itself on **Work** (with its filter, e.g. `/work/?ty
 
 ### Website screenshots
 
-Each website project shows the site in a browser window and on a phone. The frames are drawn by the site — you only upload plain screenshots, in the **Website screens** block on the project page:
+Each website project shows the site in a browser window and on a phone, and these pictures keep themselves up to date:
+
+1. Once a day a robot in this repository (`.github/workflows/site-shots.yml`, code in `site-shots/`) opens every portfolio website, on a computer and on a phone, compares it with its last picture and photographs it again if it has changed. The pictures go to the branch `site-shots`. GitHub runs the schedule only when the workflow file is in the default branch. To check at once: **Actions → Website screenshots → Run workflow**.
+2. Once a day WordPress collects new pictures, puts them on the projects and on the wall of websites behind the headings of *Work* and *Websites*, and deletes the robot's previous ones. To collect at once: **Work → Website screenshots → Get the latest pictures**. The same screen shows when each site was last checked and changed, and whether something is wrong with it (does not open, first film cannot be played in many browsers).
+
+A new website project joins by itself as soon as its block has an address. In the block's sidebar you can name the two inner pages to show, or switch **Keep up to date** off and use pictures of your own. The address of the robot's report is in **Settings → AK Studio**.
+
+The frames are drawn by the site. To put in your own plain screenshots, use the **Website screens** block on the project page:
 
 - click the browser window to add or replace the **computer** screenshot — the first screen of the site in a wide browser window (about 1440 px wide, without the browser's own toolbar; on a Mac ⌘⇧4 then drag over the page, on Windows Win+Shift+S);
 - click the phone to add or replace the **phone** screenshot — an ordinary screenshot taken on the phone;

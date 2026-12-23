@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const AK_SEED_VERSION    = '3.3.0';
+const AK_SEED_VERSION    = '3.4.0';
 const AK_SEED_MEDIA_STEP = 5;
 
 /**

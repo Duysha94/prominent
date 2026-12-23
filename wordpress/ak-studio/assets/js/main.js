@@ -1,14 +1,14 @@
 /**
- * AK Studio — motion layer. Plain script on top of GSAP, ScrollTrigger and
- * Lenis (all enqueued by the theme). Every effect has a still fallback:
+ * AK Studio — motion layer. Everything moves with the browser's own means:
+ * Web Animations for what plays by itself, a few lines of arithmetic for what
+ * follows the scroll or the pointer. The one library, Lenis (smooth wheel), is
+ * fetched only where there is a mouse. Every effect has a still fallback:
  * without script, with reduced motion, or on a data-saver connection the
  * pages read the same, just without the movement.
  */
-(() => {
+(async () => {
 	const d = document;
 	const root = d.documentElement;
-	const gsap = window.gsap;
-	const ST = window.ScrollTrigger;
 	const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 	const small = () => matchMedia('(max-width: 900px)').matches;
@@ -19,28 +19,96 @@
 	/* On a slow connection the first screen has been read by now: leave it still. */
 	const late = performance.now() > 2500;
 
+	/* The work of starting is done in small portions, so a tap or a scroll never waits for all of it. */
+	const breathe = () => (window.scheduler && scheduler.yield ? scheduler.yield() : new Promise((done) => setTimeout(done, 0)));
+
 	/* The page column is measured from the viewport minus the scrollbar. */
-	const setSbw = () => root.style.setProperty('--sbw', Math.max(0, innerWidth - root.clientWidth) + 'px');
+	let sbw = 0;
+	const setSbw = () => {
+		const now = Math.max(0, innerWidth - root.clientWidth);
+		if (now === sbw) return; // Setting it makes the browser style the whole page again.
+		sbw = now;
+		root.style.setProperty('--sbw', now + 'px');
+	};
 	setSbw();
 	addEventListener('resize', setSbw);
 
-	if (!gsap) {
-		root.classList.remove('js'); // nothing will animate the entrances in
+	if (!('animate' in d.body) || !('IntersectionObserver' in window)) {
+		root.classList.remove('js'); // nothing would bring the hidden parts in
 		return;
 	}
-	if (ST) gsap.registerPlugin(ST);
+
+	/* ── Tools ─────────────────────────────────────────────────────── */
+	const OUT = 'cubic-bezier(0.16, 1, 0.3, 1)'; // Quick at first, then a long, soft landing.
+	const clamp = (v, a, z) => Math.min(z, Math.max(a, v));
+	/** Bring elements in from a pose, one after the other; the pose is held until each one's turn. */
+	const enterFrom = (els, pose, duration, step = 0, delay = 0) => [...els].map((el, i) => el.animate([{ ...pose, offset: 0 }], { duration, delay: delay + i * step, easing: OUT, fill: 'backwards' }));
+
+	/** What follows the scroll: places are measured once, then only numbers change. */
+	const followers = [];
+	let placed = false;
+	const topOf = (el) => { // Where an element stands on the page, whatever moves it at this moment.
+		let y = 0;
+		for (let e = el; e; e = e.offsetParent) y += e.offsetTop;
+		return y;
+	};
+	const follow = (now) => {
+		if (!placed) {
+			placed = true;
+			followers.forEach((f) => f.place());
+		}
+		const y = scrollY;
+		let more = false;
+		followers.forEach((f) => { if (f.draw(y, now)) more = true; });
+		following = more ? requestAnimationFrame(follow) : 0;
+	};
+	let following = 0;
+	const askFollow = () => { if (!following && followers.length) following = requestAnimationFrame(follow); };
+	const replace = () => { placed = false; askFollow(); }; // Something changed size: measure again.
+
+	/** What follows the pointer: a value is pulled to its goal by a spring. */
+	const springs = new Set();
+	let springAt = 0;
+	const pull = (now) => {
+		const dt = Math.min(0.032, (now - springAt) / 1000) / 4;
+		springAt = now;
+		springs.forEach((s) => {
+			let moving = false;
+			Object.keys(s.goal).forEach((k) => {
+				for (let i = 0; i < 4; i++) {
+					s.speed[k] += (s.force * (s.goal[k] - s.at[k]) - s.drag * s.speed[k]) * dt;
+					s.at[k] += s.speed[k] * dt;
+				}
+				if (Math.abs(s.goal[k] - s.at[k]) > 0.05 || Math.abs(s.speed[k]) > 1) moving = true; else { s.at[k] = s.goal[k]; s.speed[k] = 0; }
+			});
+			s.draw(s.at);
+			if (!moving) springs.delete(s);
+		});
+		if (springs.size) requestAnimationFrame(pull);
+	};
+	const spring = (force, drag, draw) => {
+		const s = { goal: {}, at: {}, speed: {}, force, drag, draw };
+		return (goal, bounce) => {
+			Object.keys(goal).forEach((k) => { if (!(k in s.at)) { s.at[k] = goal[k]; s.speed[k] = 0; } });
+			Object.assign(s.goal, goal);
+			s.drag = bounce || drag;
+			if (!springs.size) { springAt = performance.now(); requestAnimationFrame(pull); }
+			springs.add(s);
+		};
+	};
 
 	/* ── Smooth scroll ─────────────────────────────────────────────── */
 	let lenis = null;
 	let velocity = 0;
-	if (!reduced && window.Lenis) {
-		lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true });
-		lenis.on('scroll', (l) => {
-			velocity = l.velocity;
-			if (ST) ST.update();
-		});
-		gsap.ticker.add((t) => lenis.raf(t * 1000));
-		gsap.ticker.lagSmoothing(0);
+	if (!reduced && fine && i18n.lenis) { // A finger scrolls smoothly by itself: phones skip the file.
+		const s = d.createElement('script');
+		s.src = i18n.lenis;
+		s.onload = () => {
+			lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true, autoRaf: true });
+			lenis.on('scroll', (l) => { velocity = l.velocity; });
+			if (root.style.overflow === 'hidden' || d.querySelector('dialog[open]')) lenis.stop();
+		};
+		d.head.append(s);
 	}
 	const headOffset = () => -((d.querySelector('[data-head]') || {}).offsetHeight || 70) - 10;
 	d.addEventListener('click', (e) => {
@@ -67,7 +135,9 @@
 			head.classList.toggle('is-scrolled', y > 24);
 			head.classList.toggle('is-hidden', y > lastY && y > innerHeight * 0.8 && !head.classList.contains('is-open'));
 		}
+		if (!lenis) velocity = y - lastY;
 		lastY = y;
+		askFollow();
 	};
 	addEventListener('scroll', onScroll, { passive: true });
 	onScroll();
@@ -105,32 +175,56 @@
 		matchMedia('(min-width: 901px)').addEventListener('change', (m) => { if (m.matches) setMenu(false, false); });
 	}
 
-	/* ── Kinetic headline: rows drift forever, faster when the page moves ── */
-	const rows = [...d.querySelectorAll('.kinetic__row')].map((row) => {
-		const track = row.querySelector('.kinetic__track');
-		return { row, track, dir: Number(row.dataset.dir) || -1, speed: Number(row.dataset.speed) || 0.5, x: 0, w: 1, set: gsap.quickSetter(track, 'x', 'px') };
-	});
-	const measure = () => rows.forEach((r) => {
-		r.w = r.track.scrollWidth / 2 || 1;
-		r.x = -r.w * (r.dir < 0 ? 0.15 : 0.6);
-		r.set(r.x);
-	});
+	const still = () => root.classList.contains('is-still'); // The visitor has stopped the motion.
+
+	/* ── Kinetic headline: rows drift forever, faster when the page moves ──
+	   The browser itself moves them (Web Animations), so they stay smooth and
+	   cost the page nothing while it is standing still. */
+	const kinetic = d.querySelector('.kinetic');
+	const rows = [...d.querySelectorAll('.kinetic__row')].map((row) => ({
+		track: row.querySelector('.kinetic__track'),
+		back: (Number(row.dataset.dir) || -1) > 0,
+		speed: (Number(row.dataset.speed) || 0.5) * 100, // px a second
+		w: 0, run: null,
+	}));
+	let rowsSeen = true;
+	const rowsGo = () => rows.forEach((r) => { if (r.run) { if (rowsSeen && !still()) r.run.play(); else r.run.pause(); } });
+	const measure = () => {
+		const widths = rows.map((r) => r.track.scrollWidth / 2 || 1);
+		rows.forEach((r, i) => {
+			if (r.w === widths[i]) return;
+			r.w = widths[i];
+			const frames = [{ transform: 'translateX(0)' }, { transform: `translateX(${-r.w}px)` }];
+			if (reduced) { r.track.style.transform = `translateX(${-r.w * (r.back ? 0.6 : 0.15)}px)`; return; }
+			const length = (r.w / r.speed) * 1000;
+			const at = r.run ? r.run.effect.getComputedTiming().progress : (r.back ? 0.4 : 0.15); // A new width goes on from the same place.
+			if (r.run) r.run.cancel();
+			r.run = r.track.animate(r.back ? frames.reverse() : frames, { duration: length, iterations: Infinity });
+			r.run.currentTime = at * length;
+		});
+		rowsGo();
+	};
 	if (rows.length) {
 		measure();
 		addEventListener('resize', measure);
 		if (d.fonts) d.fonts.ready.then(measure);
+		if (!reduced && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => { rowsSeen = e.isIntersecting; rowsGo(); }).observe(kinetic);
 	}
 	if (!reduced && rows.length) {
-		gsap.ticker.add((_t, dt) => {
+		let pace = 1;
+		let busy = false;
+		const settle = () => {
 			const boost = 1 + Math.min(Math.abs(velocity) * 0.08, 7);
-			for (const r of rows) {
-				r.x += r.dir * r.speed * 100 * (dt / 1000) * boost;
-				if (r.x <= -r.w) r.x += r.w;
-				if (r.x > 0) r.x -= r.w;
-				r.set(r.x);
+			const next = boost < 1.04 ? 1 : boost;
+			if (next === 1 ? pace !== 1 : Math.abs(next - pace) > 0.06) {
+				pace = next;
+				rows.forEach((r) => { if (r.run) r.run.updatePlaybackRate(pace); });
 			}
 			velocity *= 0.9;
-		});
+			busy = pace !== 1;
+			if (busy) requestAnimationFrame(settle);
+		};
+		addEventListener('scroll', () => { if (!busy && rowsSeen && !still()) { busy = true; requestAnimationFrame(settle); } }, { passive: true });
 	}
 
 	/* ── Split headings into words that rise from a mask ───────────── */
@@ -164,81 +258,132 @@
 
 	/* ── Arrival (front page hero) ─────────────────────────────────── */
 	const hero = d.querySelector('[data-hero]');
-	const heroRise = hero ? gsap.utils.toArray('[data-rise]', hero) : [];
+	const heroRise = hero ? [...hero.querySelectorAll('[data-rise]')] : [];
+	const LOW = { opacity: 0, translate: '0 26px' };
 	if (hero && !reduced && !late) {
-		gsap.set(heroRise, { opacity: 0, y: 26 });
-		const tl = gsap.timeline({ delay: 0.15 });
-		tl.from('.kinetic__track', { yPercent: 118, duration: 1.4, ease: 'expo.out', stagger: 0.12 }, 0)
-			.to(heroRise, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08 }, 0.55)
-			.from('.hero__media', { scale: 1.12, opacity: 0, duration: 2.2, ease: 'expo.out' }, 0);
-		hero.querySelectorAll('[data-count]').forEach((el) => {
-			const end = Number(el.dataset.count);
-			const o = { v: 0 };
-			tl.to(o, { v: end, duration: 1.6, ease: 'power3.out', onUpdate: () => { el.textContent = String(Math.round(o.v)); } }, 0.8);
-		});
+		enterFrom(rows.map((r) => r.track), { translate: '0 118%' }, 1400, 120, 150);
+		enterFrom(heroRise, LOW, 1100, 80, 700);
+		enterFrom(hero.querySelectorAll('.hero__media'), { scale: 1.12, opacity: 0 }, 2200, 0, 150);
+		const counts = [...hero.querySelectorAll('[data-count]')].map((el) => [el, Number(el.dataset.count)]);
+		if (counts.length) {
+			const from = performance.now() + 950;
+			counts.forEach(([el]) => { el.textContent = '0'; });
+			const count = (now) => {
+				const p = clamp((now - from) / 1600, 0, 1);
+				counts.forEach(([el, end]) => { const v = String(Math.round(end * (1 - (1 - p) ** 4))); if (el.textContent !== v) el.textContent = v; });
+				if (p < 1) requestAnimationFrame(count);
+			};
+			requestAnimationFrame(count);
+		}
 	}
+
+	await breathe();
 
 	/* ── Entrances everywhere else ─────────────────────────────────── */
 	// Blocks typed in the editor join in, but only those not yet on screen (no flash).
-	const below = (el) => el.getBoundingClientRect().top > innerHeight * 0.9;
+	// Positions are read first and styles written after, so the page is laid out once, not once per element.
+	const fold = innerHeight * 0.9;
+	const below = (el) => el.getBoundingClientRect().top > fold;
+	const waiting = (selector) => [...d.querySelectorAll(selector)].filter(below);
 	if (!reduced) {
-		d.querySelectorAll('.entry :is(.is-style-display, .is-style-display-xl), .site-foot__body .is-style-display-xl').forEach((el) => { if (below(el) && !el.closest('[data-split]')) el.setAttribute('data-split', ''); });
-		d.querySelectorAll('.entry :is(.is-style-eyebrow, .is-style-lead, .wp-block-buttons, .wp-block-details, .ak-faq > .wp-block-group__inner-container > h2, ol.is-style-steps-row > li, ul.is-style-cards > li, ul.is-style-timeline > li, .wp-block-quote, .is-style-founder, .facts)').forEach((el) => {
-			if (below(el) && !el.closest('[data-rise]') && !el.querySelector('[data-rise]')) { el.setAttribute('data-rise', ''); gsap.set(el, { opacity: 0, y: 26 }); }
-		});
-		d.querySelectorAll('.entry :is(.wp-block-gallery.is-style-masonry figure.wp-block-image, .wp-block-video.is-style-film, .wp-block-image:not(.wp-block-gallery .wp-block-image))').forEach((el) => {
-			if (below(el) && !el.closest('[data-reveal]')) el.setAttribute('data-reveal', '');
-		});
+		const heads = waiting('.entry :is(.is-style-display, .is-style-display-xl), .site-foot__body .is-style-display-xl');
+		const texts = waiting('.entry :is(.is-style-eyebrow, .is-style-lead, .wp-block-buttons, .wp-block-details, .ak-faq > .wp-block-group__inner-container > h2, ol.is-style-steps-row > li, ul.is-style-cards > li, ul.is-style-timeline > li, .wp-block-quote, .is-style-founder, .facts)');
+		const pictures = waiting('.entry :is(.wp-block-gallery.is-style-masonry figure.wp-block-image, .wp-block-video.is-style-film, .wp-block-image:not(.wp-block-gallery .wp-block-image))');
+		heads.forEach((el) => { if (!el.closest('[data-split]')) el.setAttribute('data-split', ''); });
+		const rising = texts.filter((el) => !el.closest('[data-rise]') && !el.querySelector('[data-rise]'));
+		rising.forEach((el) => el.setAttribute('data-rise', ''));
+		pictures.forEach((el) => { if (!el.closest('[data-reveal]')) el.setAttribute('data-reveal', ''); });
 	}
-	const headRise = gsap.utils.toArray('.page-head [data-rise]');
-	if (headRise.length && !reduced && !late) gsap.fromTo(headRise, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1.05, ease: 'expo.out', stagger: 0.08 });
-	const rise = gsap.utils.toArray('[data-rise]').filter((el) => !heroRise.includes(el) && !headRise.includes(el));
-	const reveals = gsap.utils.toArray('[data-reveal]');
-	const splits = gsap.utils.toArray('[data-split]');
-	if (reduced || !ST) {
-		gsap.set(rise, { opacity: 1, y: 0 });
+	const headRise = [...d.querySelectorAll('.page-head [data-rise]')];
+	if (!reduced && !late) enterFrom(headRise, LOW, 1050, 80);
+	const rise = [...d.querySelectorAll('[data-rise]')].filter((el) => !heroRise.includes(el) && !headRise.includes(el));
+	const reveals = [...d.querySelectorAll('[data-reveal]')];
+	const splits = [...d.querySelectorAll('[data-split]')];
+	if (reduced) {
+		rise.forEach((el) => el.classList.add('is-in'));
 		reveals.forEach((el) => el.classList.add('is-in'));
 	} else {
-		ST.batch(rise, {
-			start: 'top 92%',
-			once: true,
-			onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 1.05, ease: 'expo.out', stagger: 0.08, overwrite: true }),
+		// Everything that comes into view together enters together, once.
+		const enter = (els, margin, fn) => {
+			if (!els.length) return;
+			const io = new IntersectionObserver((entries) => {
+				const batch = entries.filter((e) => e.isIntersecting || e.boundingClientRect.bottom < 0).map((e) => e.target);
+				batch.forEach((el) => io.unobserve(el));
+				if (batch.length) fn(batch);
+			}, { rootMargin: `0px 0px -${margin}% 0px` });
+			els.forEach((el) => io.observe(el));
+		};
+		enter(rise, 8, (batch) => {
+			batch.forEach((el) => el.classList.add('is-in'));
+			enterFrom(batch, LOW, 1050, 80);
 		});
-		ST.batch(reveals, {
-			start: 'top 94%',
-			once: true,
-			onEnter: (batch) => batch.forEach((el, i) => setTimeout(() => el.classList.add('is-in'), i * 90)),
+		// Pictures wait behind a curtain (clip-path), which an observer takes for being out of sight: they go by their place on the page.
+		let curtains = reveals.map((el) => ({ el, top: 0 }));
+		if (curtains.length) followers.push({
+			place: () => curtains.forEach((c) => { c.top = topOf(c.el); }),
+			draw: (y) => {
+				const line = y + innerHeight * 0.94;
+				const now = curtains.filter((c) => c.top < line);
+				if (!now.length) return false;
+				curtains = curtains.filter((c) => c.top >= line);
+				now.forEach((c, i) => setTimeout(() => c.el.classList.add('is-in'), Math.min(i, 6) * 90));
+				return false;
+			},
 		});
-		splits.forEach((el) => {
-			if (late && !below(el)) return;
-			const words = split(el);
-			if (!words.length) return;
-			gsap.from(words, {
-				yPercent: 112, duration: 1.15, ease: 'expo.out', stagger: 0.035,
-				scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+		const words = new Map();
+		splits.filter((el) => !late || below(el)).forEach((el) => words.set(el, split(el)));
+		words.forEach((_w, el) => el.classList.add('is-waiting'));
+		enter([...words.keys()], 10, (batch) => batch.forEach((el) => {
+			el.classList.remove('is-waiting');
+			enterFrom(words.get(el), { translate: '0 112%' }, 1150, 35);
+		}));
+	}
+
+	await breathe();
+
+	/* ── Depth: hero and image parallax ────────────────────────────── */
+	if (!reduced) {
+		if (hero) {
+			const media = hero.querySelector('.hero__media');
+			const inner = hero.querySelector('.hero__inner');
+			const [, second, , fourth] = hero.querySelectorAll('.kinetic > *');
+			let height = 1;
+			let last = -1;
+			followers.push({
+				place: () => { height = hero.offsetHeight || 1; last = -1; },
+				draw: (y) => {
+					const p = clamp(y / height, 0, 1);
+					if (p === last) return false;
+					last = p;
+					if (media) media.style.translate = `0 ${(p * 16).toFixed(3)}%`;
+					if (second) second.style.translate = `${(p * -6).toFixed(3)}% 0`;
+					if (fourth) fourth.style.translate = `${(p * 6).toFixed(3)}% 0`;
+					const gone = clamp((p - 0.55) / 0.45, 0, 1);
+					if (inner) { inner.style.translate = `0 ${(gone * -60).toFixed(1)}px`; inner.style.opacity = gone ? (1 - gone * 0.75).toFixed(3) : ''; }
+					return false;
+				},
+			});
+		}
+		d.querySelectorAll('[data-parallax]').forEach((el) => {
+			const amount = Number(el.dataset.parallax) || 10;
+			const box = el.parentElement;
+			let top = 0;
+			let height = 1;
+			let last = null;
+			followers.push({
+				place: () => { top = topOf(box); height = box.offsetHeight || 1; last = null; },
+				draw: (y) => {
+					const p = top < innerHeight * 0.5 ? clamp((y - top) / height, 0, 1) : clamp((y + innerHeight - top) / (innerHeight + height), 0, 1) - 0.5;
+					if (p === last) return false;
+					last = p;
+					el.style.translate = `0 ${(p * amount).toFixed(3)}%`;
+					return false;
+				},
 			});
 		});
 	}
 
-	/* ── Depth: hero and image parallax ────────────────────────────── */
-	if (ST && !reduced) {
-		if (hero) {
-			const span = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true };
-			gsap.to('.hero__media', { yPercent: 16, ease: 'none', scrollTrigger: span });
-			gsap.to('.kinetic__row:nth-child(2)', { xPercent: -6, ease: 'none', scrollTrigger: span });
-			gsap.to('.kinetic__row:nth-child(4)', { xPercent: 6, ease: 'none', scrollTrigger: span });
-			gsap.to('.hero__inner', { opacity: 0.25, y: -60, ease: 'none', scrollTrigger: { trigger: hero, start: '55% top', end: 'bottom top', scrub: true } });
-		}
-		gsap.utils.toArray('[data-parallax]').forEach((el) => {
-			const amount = Number(el.dataset.parallax) || 10;
-			const box = el.parentElement;
-			const atTop = box.getBoundingClientRect().top < innerHeight * 0.5;
-			gsap.fromTo(el, { yPercent: atTop ? 0 : -amount / 2 }, {
-				yPercent: atTop ? amount : amount / 2, ease: 'none',
-				scrollTrigger: { trigger: box, start: atTop ? 'top top' : 'top bottom', end: 'bottom top', scrub: true },
-			});
-		});
-	}
+	await breathe();
 
 	/* ── Video: load what is needed, play only what is seen ────────── */
 	const pickSrc = (v) => (small() && v.dataset.srcSm ? v.dataset.srcSm : v.dataset.src);
@@ -248,12 +393,13 @@
 		v.src = pickSrc(v);
 		v.load();
 	};
-	const play = (v) => { if (saveData) return; load(v); const p = v.play(); if (p) p.catch(() => {}); };
+	const play = (v) => { if (saveData || still()) return; load(v); const p = v.play(); if (p) p.catch(() => {}); };
 
 	const autos = [...d.querySelectorAll('video[data-autoplay]')];
+	const onScreen = new Set();
 	if (autos.length && !reduced && !saveData && 'IntersectionObserver' in window) {
 		const io = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
-			if (isIntersecting) play(target); else target.pause();
+			if (isIntersecting) { onScreen.add(target); play(target); } else { onScreen.delete(target); target.pause(); }
 		}), { rootMargin: '160px 0px' });
 		autos.forEach((v) => io.observe(v));
 	}
@@ -267,13 +413,14 @@
 	const HOLD = 6.5;
 	let cur = 0;
 	let timer = null;
-	const runBar = () => { if (bar) gsap.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: HOLD, ease: 'none', overwrite: true }); };
+	let barRun = null;
+	const runBar = () => { if (barRun) barRun.cancel(); if (bar) barRun = bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: HOLD * 1000, fill: 'forwards' }); };
 	const swapText = (el, text) => {
 		if (!el) return;
-		gsap.timeline()
-			.to(el, { yPercent: -60, opacity: 0, filter: 'blur(6px)', duration: 0.35, ease: 'power2.in' })
-			.add(() => { el.textContent = text; })
-			.fromTo(el, { yPercent: 60, opacity: 0, filter: 'blur(6px)' }, { yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: 0.6, ease: 'expo.out' });
+		el.animate([{}, { translate: '0 -60%', opacity: 0, filter: 'blur(6px)' }], { duration: 350, easing: 'cubic-bezier(0.55, 0.085, 0.68, 0.53)' }).onfinish = () => {
+			el.textContent = text;
+			el.animate([{ translate: '0 60%', opacity: 0, filter: 'blur(6px)' }, {}], { duration: 600, easing: OUT });
+		};
 	};
 	const next = () => {
 		if (clips.length < 2) return;
@@ -292,14 +439,18 @@
 		runBar();
 	};
 	// The films wait until the page itself has arrived: text and the first still come first.
+	let reelStart = null;
+	let reelStop = null;
 	const reel = () => {
 		let seen = true;
 		const start = () => {
-			if (!seen || d.hidden) return;
+			if (!seen || d.hidden || still()) return;
 			play(clips[cur]);
 			if (clips.length > 1 && !timer) { runBar(); timer = setInterval(next, HOLD * 1000); }
 		};
-		const stop = () => { clearInterval(timer); timer = null; clips.forEach((c) => c.pause()); };
+		const stop = () => { clearInterval(timer); timer = null; clips.forEach((c) => c.pause()); if (barRun) barRun.pause(); };
+		reelStart = start;
+		reelStop = stop;
 		start();
 		if (clips.length > 1) setTimeout(() => seen && load(clips[1]), 2500);
 		if (hero && 'IntersectionObserver' in window) {
@@ -311,40 +462,113 @@
 		if (d.readyState === 'complete') reel(); else addEventListener('load', () => setTimeout(reel, 0));
 	}
 
+	await breathe();
+
+	/* ── One button stops everything that moves by itself ──────────── */
+	const film = d.querySelector('.page-head__media video');
+	const stage = d.querySelector('[data-hero] .hero__meta') || (film && film.closest('.page-head').querySelector('.page-head__inner'));
+	if (stage && !reduced) {
+		const b = d.createElement('button');
+		b.type = 'button';
+		b.className = 'motion-btn';
+		b.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path class="motion-btn__pause" d="M4.5 3h2.2v10H4.5zM9.3 3h2.2v10H9.3z"/><path class="motion-btn__play" d="M5 2.8v10.4L13 8z"/></svg>';
+		const set = (stop) => {
+			root.classList.toggle('is-still', stop);
+			b.setAttribute('aria-label', stop ? i18n.go : i18n.stop);
+			b.title = stop ? i18n.go : i18n.stop;
+			if (stop) {
+				rowsGo();
+				if (reelStop) reelStop();
+				onScreen.forEach((v) => v.pause());
+			} else {
+				rowsGo();
+				if (reelStart) reelStart();
+				onScreen.forEach(play);
+			}
+		};
+		let kept = false;
+		try { kept = sessionStorage.getItem('ak-still') === '1'; } catch (e) { /* private window */ }
+		set(kept);
+		b.addEventListener('click', () => {
+			const stop = !still();
+			set(stop);
+			try { sessionStorage.setItem('ak-still', stop ? '1' : '0'); } catch (e) { /* private window */ }
+		});
+		stage.append(b);
+	}
+
+	await breathe();
+
 	/* ── Selected work: pinned horizontal rail on wide screens ─────── */
+	/* The section is as tall as the row is long; its window stays in the middle of the
+	   screen (position: sticky, main.css) while the row moves sideways inside it. */
 	const rail = d.querySelector('[data-rail]');
-	if (rail && ST && !reduced) {
-		const viewport = rail.querySelector('.work__viewport');
+	if (rail && !reduced) {
+		const view = rail.querySelector('.work__viewport');
 		const track = rail.querySelector('[data-rail-track]');
-		const mm = gsap.matchMedia();
-		mm.add('(min-width: 901px)', () => {
-			const dist = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
-			if (dist() < 40) return undefined;
-			const tween = gsap.to(track, {
-				x: () => -dist(), ease: 'none',
-				scrollTrigger: { trigger: viewport, start: 'center center', end: () => '+=' + dist(), pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1 },
-			});
-			return () => tween.scrollTrigger && tween.scrollTrigger.kill();
+		const wide = matchMedia('(min-width: 901px)');
+		let from = 0;
+		let far = 0;
+		let x = 0;
+		let then = 0;
+		const place = () => {
+			far = wide.matches ? Math.max(0, track.scrollWidth - view.clientWidth) : 0;
+			if (far < 40) far = 0;
+			rail.classList.toggle('is-pinned', far > 0);
+			const tall = view.offsetHeight;
+			const rest = Math.round((innerHeight - tall) / 2);
+			rail.style.height = far ? `${tall + far}px` : '';
+			view.style.top = far ? `${rest}px` : '';
+			from = topOf(rail) - rest;
+			if (!far) { x = 0; track.style.translate = ''; }
+		};
+		followers.unshift({
+			place,
+			draw: (y, now) => {
+				if (!far) return false;
+				const goal = clamp(y - from, 0, far);
+				const dt = Math.min(64, now - then);
+				then = now;
+				x = Math.abs(goal - x) < 0.3 || y < from - innerHeight || y > from + far + innerHeight ? goal : x + (goal - x) * (1 - Math.exp(-dt / 130));
+				track.style.translate = `${-x.toFixed(2)}px 0`;
+				return x !== goal;
+			},
+		});
+		wide.addEventListener('change', replace);
+		// The keyboard brings the page to the card it stands on.
+		track.addEventListener('focusin', (e) => {
+			const card = e.target.closest('.work__track > *');
+			view.scrollLeft = 0;
+			if (!far || !card || !e.target.matches(':focus-visible')) return;
+			const goal = from + clamp(card.offsetLeft - (view.clientWidth - card.offsetWidth) / 2, 0, far);
+			if (lenis) lenis.scrollTo(goal, { duration: 0.6 }); else scrollTo({ top: goal, behavior: 'smooth' });
 		});
 	}
+
+	await breathe();
 
 	/* ── Services: a photograph follows the pointer ────────────────── */
 	const svc = d.querySelector('[data-svc]');
 	const float = d.querySelector('[data-svc-float]');
 	if (svc && float && fine && !reduced) {
 		const img = float.querySelector('img');
-		gsap.set(float, { xPercent: -50, yPercent: -50 });
-		const xTo = gsap.quickTo(float, 'x', { duration: 0.55, ease: 'power3' });
-		const yTo = gsap.quickTo(float, 'y', { duration: 0.55, ease: 'power3' });
-		const rot = gsap.quickTo(float, 'rotation', { duration: 0.8, ease: 'power3' });
+		const place = spring(110, 21, (v) => { float.style.transform = `translate(${v.x.toFixed(1)}px, ${v.y.toFixed(1)}px) translate(-50%, -50%) rotate(${v.turn.toFixed(2)}deg)`; });
 		let lastX = 0;
-		svc.addEventListener('pointermove', (e) => { xTo(e.clientX + 40); yTo(e.clientY); rot(Math.max(-8, Math.min(8, (e.clientX - lastX) * 0.4))); lastX = e.clientX; });
+		let lastPointer = 0;
+		svc.addEventListener('pointermove', (e) => { place({ x: e.clientX + 40, y: e.clientY, turn: lastX ? clamp((e.clientX - lastX) * 0.4, -8, 8) : 0 }); lastX = e.clientX; lastPointer = e.clientY; });
+		addEventListener('scroll', () => { // The list has been scrolled away from under a resting pointer.
+			if (!float.classList.contains('is-on')) return;
+			const box = svc.getBoundingClientRect();
+			if (lastPointer < box.top || lastPointer > box.bottom) float.classList.remove('is-on');
+		}, { passive: true });
 		const sources = [];
 		svc.querySelectorAll('[data-svc-img]').forEach((a) => {
 			if (a.dataset.svcImg) sources.push(a.dataset.svcImg);
-			a.addEventListener('pointerenter', () => {
+			a.addEventListener('pointerenter', (e) => {
 				const s = a.dataset.svcImg;
 				if (!s) return;
+				lastPointer = e.clientY;
+				place({ x: e.clientX + 40, y: e.clientY, turn: 0 });
 				if (img.getAttribute('src') !== s) img.src = s;
 				float.classList.add('is-on');
 			});
@@ -368,27 +592,46 @@
 				x.setAttribute('aria-pressed', String(x === b));
 			});
 			const f = b.dataset.filter;
-			let shown = 0;
 			cards.forEach((c) => {
 				const ok = f === '*' || (' ' + (c.dataset.types || '') + ' ').includes(' ' + f + ' ');
 				c.hidden = !ok;
-				if (ok) {
-					c.classList.toggle('is-shifted', shown % 2 === 1);
-					c.classList.toggle('is-flat', shown % 2 === 0);
-					c.querySelectorAll('[data-reveal]').forEach((r) => r.classList.add('is-in'));
-					shown++;
-				}
+				if (ok) c.querySelectorAll('[data-reveal]').forEach((r) => r.classList.add('is-in'));
 			});
-			if (empty) empty.hidden = shown > 0;
+			const shown = cards.filter((c) => !c.hidden);
+			// Every row is filled (the same sum as ak_bk_card_widths in the plugin).
+			const site = (c) => (c.dataset.types || '').split(' ').includes('website');
+			const tall = shown.filter((c) => !site(c));
+			const wide = [0, 4, 2][tall.length % 3];
+			tall.forEach((c, i) => c.classList.toggle('is-wide', i >= tall.length - wide));
+			[tall, shown.filter(site)].forEach((set) => set.forEach((c, i) => c.classList.toggle('is-alone', set.length % 2 === 1 && i === set.length - 1)));
+			if (empty) empty.hidden = shown.length > 0;
 			const url = new URL(location.href);
 			if (f === '*') url.searchParams.delete('type'); else url.searchParams.set('type', f);
 			history.replaceState(null, '', url);
-			if (ST) ST.refresh();
+			replace();
 		});
-		// Cards hidden on arrival (?type=…) still alternate correctly.
-		let shown = 0;
-		cards.forEach((c) => { if (!c.hidden) { c.classList.toggle('is-shifted', shown % 2 === 1); c.classList.toggle('is-flat', shown % 2 === 0); shown++; } });
 	}
+
+	/* ── From a card to its project: the same picture travels (see main.css) ── */
+	const cardTo = (url) => {
+		if (!url) return null;
+		const path = new URL(url, location.href).pathname;
+		const hits = [...d.querySelectorAll('.card__link')].filter((a) => a.pathname === path);
+		const pics = hits.map((a) => a.querySelector('.card__media')).filter((m) => {
+			const r = m && m.getBoundingClientRect();
+			return r && r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+		});
+		return pics[0] || null;
+	};
+	const travel = (e, pic) => {
+		if (!e.viewTransition || !pic) return;
+		d.querySelectorAll('.entry [style*="view-transition-name"]').forEach((x) => { x.style.viewTransitionName = ''; });
+		pic.style.viewTransitionName = 'project';
+		e.viewTransition.finished.finally(() => { pic.style.viewTransitionName = ''; });
+	};
+	addEventListener('pageswap', (e) => travel(e, cardTo(e.activation && e.activation.entry && e.activation.entry.url)));
+
+	await breathe();
 
 	/* ── Gallery lightbox: photographs open large, one gallery at a time ── */
 	const galleries = [...d.querySelectorAll('.wp-block-gallery.is-style-masonry')];
@@ -456,6 +699,8 @@
 		v.addEventListener('ended', () => { frame.classList.remove('is-playing'); v.controls = false; });
 	});
 
+	await breathe();
+
 	/* ── Lists styled as Marquee: names drift across the page ───────── */
 	if (!reduced) {
 		d.querySelectorAll('ul.wp-block-list.is-style-marquee').forEach((ul, n) => {
@@ -482,14 +727,17 @@
 		});
 	}
 
+	await breathe();
+
 	/* ── Magnetic buttons ──────────────────────────────────────────── */
 	if (fine && !reduced) {
 		d.querySelectorAll('[data-magnetic]').forEach((el) => {
-			el.addEventListener('pointermove', (e) => {
-				const r = el.getBoundingClientRect();
-				gsap.to(el, { x: (e.clientX - r.left - r.width / 2) * 0.22, y: (e.clientY - r.top - r.height / 2) * 0.35, duration: 0.5, ease: 'power3.out' });
-			});
-			el.addEventListener('pointerleave', () => gsap.to(el, { x: 0, y: 0, duration: 0.8, ease: 'elastic.out(1, 0.45)' }));
+			const go = spring(220, 28, (v) => { el.style.translate = v.x || v.y ? `${v.x.toFixed(2)}px ${v.y.toFixed(2)}px` : ''; });
+			go({ x: 0, y: 0 });
+			let box = null;
+			el.addEventListener('pointerenter', () => { box = el.getBoundingClientRect(); });
+			el.addEventListener('pointermove', (e) => { if (box) go({ x: (e.clientX - box.left - box.width / 2) * 0.22, y: (e.clientY - box.top - box.height / 2) * 0.35 }); });
+			el.addEventListener('pointerleave', () => { box = null; go({ x: 0, y: 0 }, 14); }); // Let go: it swings back.
 		});
 	}
 
@@ -498,20 +746,20 @@
 	if (cursor && fine && !reduced) {
 		root.classList.add('has-cursor');
 		const tag = cursor.querySelector('.cursor__label');
-		const xTo = gsap.quickTo(cursor, 'x', { duration: 0.2, ease: 'power3' });
-		const yTo = gsap.quickTo(cursor, 'y', { duration: 0.2, ease: 'power3' });
-		addEventListener('pointermove', (e) => { cursor.classList.add('is-live'); xTo(e.clientX); yTo(e.clientY); }, { passive: true });
+		const go = spring(900, 60, (v) => { cursor.style.transform = `translate(${v.x.toFixed(1)}px, ${v.y.toFixed(1)}px)`; });
+		addEventListener('pointermove', (e) => { cursor.classList.add('is-live'); go({ x: e.clientX, y: e.clientY }); }, { passive: true });
 		d.addEventListener('pointerleave', () => cursor.classList.remove('is-live'));
 		d.addEventListener('pointerover', (e) => {
 			const t = e.target.closest('a, button, [data-cursor], label, summary');
+			cursor.classList.toggle('is-away', Boolean(t?.matches('.btn, .wp-block-button__link, .motion-btn'))); // Buttons answer in their own colours; the inverting ring would turn orange blue.
 			cursor.classList.toggle('is-hover', Boolean(t));
 			if (tag) tag.textContent = (t && t.dataset.cursor) || '';
 		});
 	}
 
-	/* Layout can change after fonts and images settle: keep triggers honest. */
-	if (ST) {
-		addEventListener('load', () => ST.refresh());
-		if (d.fonts) d.fonts.ready.then(() => ST.refresh());
-	}
+	/* The page is measured again whenever its height changes: pictures, fonts, filters, a turned phone. */
+	replace();
+	addEventListener('resize', replace);
+	if ('ResizeObserver' in window) new ResizeObserver(replace).observe(d.body);
+	if (d.fonts) d.fonts.ready.then(replace);
 })();

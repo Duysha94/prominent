@@ -1,7 +1,6 @@
 <?php
 /**
- * Styles, fonts and the motion stack (GSAP + ScrollTrigger + Lenis, shipped
- * with the theme — no CDN at runtime).
+ * Styles, fonts and the motion script, all shipped with the theme — no CDN.
  *
  * @package AK_Studio
  */
@@ -11,15 +10,11 @@ defined( 'ABSPATH' ) || exit;
 add_action(
 	'wp_enqueue_scripts',
 	static function () {
-		$v    = AK_STUDIO_VERSION;
-		$vend = array( 'in_footer' => true, 'strategy' => 'defer' );
+		$v = AK_STUDIO_VERSION;
 
 		wp_enqueue_style( 'ak-studio', get_theme_file_uri( 'assets/css/main.css' ), array(), $v );
 
-		wp_register_script( 'ak-gsap', get_theme_file_uri( 'assets/vendor/gsap.min.js' ), array(), '3.15.0', $vend );
-		wp_register_script( 'ak-gsap-st', get_theme_file_uri( 'assets/vendor/ScrollTrigger.min.js' ), array( 'ak-gsap' ), '3.15.0', $vend );
-		wp_register_script( 'ak-lenis', get_theme_file_uri( 'assets/vendor/lenis.min.js' ), array(), '1.3.27', $vend );
-		wp_enqueue_script( 'ak-studio', get_theme_file_uri( 'assets/js/main.js' ), array( 'ak-gsap', 'ak-gsap-st', 'ak-lenis' ), $v, $vend );
+		wp_enqueue_script( 'ak-studio', get_theme_file_uri( 'assets/js/main.js' ), array(), $v, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		wp_localize_script(
 			'ak-studio',
 			'akStudio',
@@ -28,6 +23,9 @@ add_action(
 				'prev'  => ak_studio_word( 'prev_image' ),
 				'next'  => ak_studio_word( 'next_image' ),
 				'play'  => ak_studio_word( 'play' ),
+				'stop'  => ak_studio_word( 'stop_motion' ),
+				'go'    => ak_studio_word( 'start_motion' ),
+				'lenis' => get_theme_file_uri( 'assets/vendor/lenis.min.js' ) . '?ver=1.3.27', // Fetched by main.js on computers only.
 			)
 		);
 

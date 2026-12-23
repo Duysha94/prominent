@@ -177,6 +177,30 @@ function ak_brand_schema_graph(): array {
 		);
 	}
 
+	// The season to come, on its own page only (the home page shows the same one).
+	$next = is_page() && ! is_front_page() ? ak_brand_next_event( get_queried_object_id() ) : array();
+	if ( $next ) {
+		$img     = (int) ( $next['imageId'] ?? 0 ) ? wp_get_attachment_image_url( (int) $next['imageId'], 'full' ) : '';
+		$graph[] = array_filter(
+			array(
+				'@type'               => 'Event',
+				'name'                => trim( wp_strip_all_tags( ( $next['label'] ?? '' ) . ' ' . $next['title'] ) ),
+				'description'         => wp_strip_all_tags( (string) ( $next['note'] ?? '' ) ),
+				'startDate'           => $next['date'],
+				'eventStatus'         => 'https://schema.org/EventScheduled',
+				'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
+				'location'            => array(
+					'@type'   => 'Place',
+					'name'    => wp_strip_all_tags( (string) ( $next['venue'] ?? '' ) ),
+					'address' => wp_strip_all_tags( (string) ( ( $next['address'] ?? '' ) ?: ( $next['venue'] ?? '' ) ) ),
+				),
+				'image'               => $img,
+				'organizer'           => array( '@id' => $orgid ),
+				'url'                 => get_permalink(),
+			)
+		);
+	}
+
 	if ( is_singular( 'ak_project' ) ) {
 		$p   = ak_brand_project();
 		$img = ak_brand_seo_image();
@@ -229,6 +253,25 @@ function ak_brand_schema_graph(): array {
 	}
 
 	return (array) apply_filters( 'ak_brand_schema_graph', $graph );
+}
+
+/**
+ * The Event block of a page, typed there or shared, while its day is still ahead.
+ *
+ * @return array<string,mixed>
+ */
+function ak_brand_next_event( int $post_id ): array {
+	$blocks = parse_blocks( (string) get_post_field( 'post_content', $post_id ) );
+	foreach ( $blocks as $block ) {
+		if ( 'core/block' === $block['blockName'] && (int) ( $block['attrs']['ref'] ?? 0 ) === ak_brand_pattern_id( 'event' ) ) {
+			$block = parse_blocks( (string) get_post_field( 'post_content', ak_brand_pattern_id( 'event' ) ) )[0] ?? $block;
+		}
+		if ( 'ak/event' === $block['blockName'] ) {
+			$a = $block['attrs'];
+			return ! empty( $a['title'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) ( $a['date'] ?? '' ) ) && $a['date'] >= current_time( 'Y-m-d' ) ? $a : array();
+		}
+	}
+	return array();
 }
 
 add_action(

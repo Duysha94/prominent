@@ -65,7 +65,7 @@ function ak_seed_project_content( array $p ): string {
 			)
 		);
 	}
-	$out .= ak_b_ak( 'facts', array( 'items' => $facts, 'linkLabel' => $p['link'][0] ?? '', 'linkUrl' => $p['link'][1] ?? '' ) );
+	$out .= ak_b_ak( 'facts', array( 'items' => $facts, 'linkLabel' => $p['link'][0] ?? '', 'linkUrl' => $p['link'][1] ?? '' ) ) . ak_b_ak( 'case' );
 	$body = ak_b_lead( $p['lead'] ) . $p['body'];
 	if ( ! empty( $p['credits'] ) ) {
 		$items = array();

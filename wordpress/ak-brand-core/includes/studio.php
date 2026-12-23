@@ -53,6 +53,7 @@ function ak_brand_studio_fields(): array {
 		'media'   => array(
 			'sizes' => array( 'Sizes of a new photo', 'core', 'select', 'WordPress makes its own six sizes so phones do not download the large file. Themes and plugins can ask for more; those are extra copies and this site does not need them.', array( 'core' => 'Only WordPress’s own sizes', 'all' => 'Also sizes requested by plugins and themes' ) ),
 			'webp'  => array( 'Format of those sizes', 'on', 'select', 'WebP files look the same and weigh about half as much. The photo you upload stays as it is. Photos already here can be converted in Media → Photo copies.', array( 'on' => 'WebP (lighter)', 'off' => 'The same as the photo' ) ),
+			'shots_source' => array( 'Website screenshots', 'https://raw.githubusercontent.com/duysha94/prominent/site-shots/manifest.json', 'text', 'Where the robot that photographs the portfolio websites leaves its report. Leave empty to switch automatic screenshots off. See Work → Website screenshots.' ),
 		),
 		'words'   => array(
 			'w_menu'       => array( 'Menu button', 'Menu', 'text' ),
@@ -63,6 +64,8 @@ function ak_brand_studio_fields(): array {
 			'w_all'        => array( 'Pointer over “All work”', 'All', 'text' ),
 			'w_next'       => array( 'Pointer over the next project', 'Next', 'text' ),
 			'w_play'       => array( 'Play button on films', 'Play film', 'text' ),
+			'w_stop_motion'  => array( 'Button that stops the films and moving lines', 'Pause the motion', 'text' ),
+			'w_start_motion' => array( 'The same button once they are stopped', 'Play the motion', 'text' ),
 			'w_upcoming'   => array( 'Label on a project whose date is ahead', 'Upcoming', 'text' ),
 			'w_min_read'   => array( 'Reading time of an entry', '%d min read', 'text', '%d is the number of minutes.' ),
 			'w_all_work'   => array( 'Button under a project type', 'All work', 'text' ),

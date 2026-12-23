@@ -35,6 +35,6 @@ function ak_studio_word( string $key ): string {
 	if ( function_exists( 'ak_brand_word' ) ) {
 		return ak_brand_word( $key );
 	}
-	$plain = array( 'menu' => 'Menu', 'close' => 'Close', 'skip' => 'Skip to content', 'main_menu' => 'Main menu', 'min_read' => '%d min', 'all_work' => '←', 'play' => 'Play', 'prev_image' => 'Previous', 'next_image' => 'Next' );
+	$plain = array( 'menu' => 'Menu', 'close' => 'Close', 'skip' => 'Skip to content', 'main_menu' => 'Main menu', 'min_read' => '%d min', 'all_work' => '←', 'play' => 'Play', 'stop_motion' => 'Pause the motion', 'start_motion' => 'Play the motion', 'prev_image' => 'Previous', 'next_image' => 'Next' );
 	return $plain[ $key ] ?? '';
 }

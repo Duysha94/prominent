@@ -175,7 +175,7 @@ function ak_brand_webp_convert( int $id ) {
 	$keep = array_merge( $keep, wp_list_pluck( $meta['sizes'], 'file' ) );
 	foreach ( array_keys( $swap ) as $file ) {
 		if ( ! in_array( $file, $keep, true ) && ! ak_brand_file_in_use( $file ) ) {
-			wp_delete_file( path_join( $dir, $file ) );
+			ak_brand_delete_copy( path_join( $dir, $file ) );
 		}
 	}
 	return $sum;
@@ -203,6 +203,14 @@ function ak_brand_extra_copies( int $id ): array {
 		}
 	}
 	return array_filter( $extra, static fn( $file ) => ! in_array( $file, $keep, true ) );
+}
+
+/** Delete one copy, and the twin that image optimisers such as EWWW keep next to it (photo.jpg.webp). */
+function ak_brand_delete_copy( string $path ): void {
+	wp_delete_file( $path );
+	if ( file_exists( $path . '.webp' ) ) {
+		wp_delete_file( $path . '.webp' );
+	}
 }
 
 /**
@@ -252,9 +260,9 @@ function ak_brand_copies_batch( int $after, bool $delete ): array {
 			}
 			$found[ $file ] = true;
 			++$out['files'];
-			$out['bytes'] += (int) filesize( $path );
+			$out['bytes'] += (int) filesize( $path ) + ( file_exists( $path . '.webp' ) ? (int) filesize( $path . '.webp' ) : 0 );
 			if ( $delete ) {
-				wp_delete_file( $path );
+				ak_brand_delete_copy( $path );
 				unset( $meta['sizes'][ $name ] );
 			}
 		}

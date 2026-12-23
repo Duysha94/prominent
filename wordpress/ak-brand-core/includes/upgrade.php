@@ -37,7 +37,10 @@ function ak_brand_upgrade(): array {
 	kses_remove_filters(); // The blocks written here are the plugin's own.
 	$log = array();
 	try {
-		$log = array_merge( ak_brand_upgrade_patterns(), ak_brand_upgrade_films(), ak_brand_upgrade_journal(), ak_brand_upgrade_dates(), ak_brand_upgrade_covers() );
+		$log = array_merge( ak_brand_upgrade_patterns(), ak_brand_upgrade_films(), ak_brand_upgrade_journal(), ak_brand_upgrade_dates(), ak_brand_upgrade_season(), ak_brand_upgrade_founders(), ak_brand_upgrade_case(), ak_brand_upgrade_covers() );
+		if ( function_exists( 'wp_set_option_autoload' ) ) {
+			wp_set_option_autoload( 'akbrand_patterns', true ); // Every page needs it.
+		}
 		update_option( 'akbrand_core_version', AK_BRAND_CORE_VERSION );
 		if ( $log ) {
 			update_option( 'akbrand_upgrade_log', $log, false );
@@ -245,6 +248,72 @@ function ak_brand_upgrade_dates(): array {
 		}
 	}
 	return $titles ? array( 'Sentences that still announced the November 2026 seasons are now in the past tense on: ' . implode( ', ', $titles ) . '. The previous wording is in each page’s revisions.' ) : array();
+}
+
+/**
+ * Season 8 has passed: where a page still shows it, the shared "Next season" takes its place.
+ *
+ * @return string[]
+ */
+function ak_brand_upgrade_season(): array {
+	$ref   = ak_b_pattern( 'event' );
+	$pages = array();
+	foreach ( $ref && ak_brand_season_ahead() ? ak_brand_upgrade_find( '<!-- wp:ak/event ' ) : array() as $post ) {
+		$content = (string) preg_replace_callback(
+			'#<!-- wp:ak/event (\{.*?\}) /-->\n*#s',
+			static function ( $m ) use ( $ref ) {
+				$a = json_decode( $m[1], true );
+				return is_array( $a ) && '2026-11-08' === ( $a['date'] ?? '' ) ? $ref : $m[0];
+			},
+			$post->post_content
+		);
+		if ( ak_brand_upgrade_save( $post, array( 'post_content' => $content ) ) ) {
+			$pages[] = get_the_title( $post );
+		}
+	}
+	return $pages ? array( 'Season 9 of London Fashion Day, 25 April 2027, is now on: ' . implode( ', ', $pages ) . '. It is one shared text — “Next season” in Settings → AK Studio — so the next change is made once.' ) : array();
+}
+
+/**
+ * A place for one photograph of the founders, above their names on Home and Studio.
+ *
+ * @return string[]
+ */
+function ak_brand_upgrade_founders(): array {
+	$id   = ak_brand_pattern_id( 'founders' );
+	$ref  = ak_b_pattern( 'founders' );
+	$done = 0;
+	foreach ( $id ? ak_brand_upgrade_find( 'is-style-founder' ) : array() as $post ) {
+		$text = $post->post_content;
+		$cols = strrpos( substr( $text, 0, (int) strpos( $text, 'is-style-founder' ) ), '<!-- wp:columns' );
+		if ( 'page' === $post->post_type && false !== $cols && false === strpos( $text, '{"ref":' . $id . '}' ) ) {
+			$done += (int) ak_brand_upgrade_save( $post, array( 'post_content' => substr( $text, 0, $cols ) . $ref . substr( $text, $cols ) ) );
+		}
+	}
+	return $done ? array( 'Home and Studio have a place for one photograph of the founders: Settings → AK Studio → “Founders’ photograph”. Until it is chosen, the letters stay.' ) : array();
+}
+
+/**
+ * Projects get the block "Task, work, result" after their facts. It is not shown until it is filled in.
+ *
+ * @return string[]
+ */
+function ak_brand_upgrade_case(): array {
+	$done = 0;
+	foreach ( get_option( 'akbrand_case_added' ) ? array() : ak_brand_upgrade_find( '<!-- wp:ak/facts' ) as $post ) {
+		if ( 'ak_project' !== $post->post_type || has_block( 'ak/case', $post ) ) {
+			continue;
+		}
+		$text  = (string) preg_replace( '#<!-- wp:ak/facts (?:\{.*?\} )?/-->\n*#s', '$0' . ak_b_ak( 'case' ), $post->post_content, 1 );
+		$done += (int) ak_brand_upgrade_save( $post, array( 'post_content' => $text ) );
+	}
+	update_option( 'akbrand_case_added', 1, false );
+	return $done ? array( sprintf( 'Projects have a new block, “Task, work, result” (%d). Fill it in where you have the story and the numbers; visitors do not see it before that.', $done ) ) : array();
+}
+
+/** Whether the season this version brings is still to come. */
+function ak_brand_season_ahead(): bool {
+	return current_time( 'Y-m-d' ) <= '2027-04-25';
 }
 
 /**

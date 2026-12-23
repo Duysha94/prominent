@@ -1,0 +1,70 @@
+# Opens every website in the portfolio once a day and photographs it again when
+# it has changed. The pictures go to the branch "site-shots", from where
+# WordPress collects them (Work → Website screenshots). Nothing else in the
+# repository is touched. GitHub runs the schedule only from the default branch.
+name: Website screenshots
+
+on:
+  schedule:
+    - cron: '40 3 * * *'
+  workflow_dispatch:
+    inputs:
+      sites:
+        description: 'Only these websites (addresses with spaces between them); empty = all'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-shots
+  cancel-in-progress: false
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: wordpress/site-shots
+
+      - name: Pictures from the last run
+        run: |
+          if git fetch --depth=1 origin site-shots 2>/dev/null; then
+            git worktree add --detach /tmp/shots FETCH_HEAD
+          else
+            mkdir -p /tmp/shots
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Turns films that browsers cannot play into ones they can, for the picture only.
+      - name: Film converter
+        run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg)
+
+      - name: Photograph the websites
+        working-directory: wordpress/site-shots
+        env:
+          SITES: ${{ inputs.sites }}
+          SHOTS_CHANNEL: chrome # Already on GitHub's machines.
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          npm ci --no-fund --no-audit
+          read -ra ONLY <<< "$SITES"
+          node shots.mjs /tmp/shots "${ONLY[@]}"
+
+      # One commit, replaced each time: the repository does not grow with every picture.
+      - name: Save them
+        run: |
+          rm -rf /tmp/shots/.git
+          cd /tmp/shots
+          git init -q -b site-shots
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Website screenshots, $(date -u +%F)"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -q --force "https://github.com/$GITHUB_REPOSITORY.git" site-shots
+        env:
+          TOKEN: ${{ github.token }}
