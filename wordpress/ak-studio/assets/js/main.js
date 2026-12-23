@@ -762,4 +762,7 @@
 	addEventListener('resize', replace);
 	if ('ResizeObserver' in window) new ResizeObserver(replace).observe(d.body);
 	if (d.fonts) d.fonts.ready.then(replace);
-})();
+})().catch((e) => {
+	document.documentElement.classList.remove('js'); // Whatever went wrong, nothing stays hidden.
+	setTimeout(() => { throw e; });
+});

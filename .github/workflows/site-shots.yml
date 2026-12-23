@@ -24,7 +24,7 @@ concurrency:
 jobs:
   shots:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,10 +32,9 @@ jobs:
 
       - name: Pictures from the last run
         run: |
+          mkdir -p /tmp/shots
           if git fetch --depth=1 origin site-shots 2>/dev/null; then
-            git worktree add --detach /tmp/shots FETCH_HEAD
-          else
-            mkdir -p /tmp/shots
+            git archive FETCH_HEAD | tar -x -C /tmp/shots
           fi
 
       - uses: actions/setup-node@v4

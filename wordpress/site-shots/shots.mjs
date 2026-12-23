@@ -209,6 +209,29 @@ function difference(a, b) {
 	return still < a.length * 0.15 ? 0 : other / still; // Almost everything moves: nothing reliable to compare.
 }
 
+/**
+ * A film or a slider looks different at every moment, so its part of the
+ * picture says nothing about the site. It is left out, and the page is known
+ * by the files of the film or the slides, their words, the main heading and
+ * the menu.
+ */
+const filmed = (page, [columns, rows]) => page.evaluate(([columns, rows]) => {
+	const sliders = '.swiper, .swiper-container, .slick-slider, .owl-carousel, .flickity-enabled, .splide, .glide, sr7-module, rs-module, .rev_slider, .nivoSlider, .flexslider';
+	const seen = [...document.querySelectorAll(`video, ${sliders}`)].map((v) => [v, v.getBoundingClientRect()]).filter(([, r]) => r.width > 200 && r.height > 150 && r.top < innerHeight && r.bottom > 0 && r.left < innerWidth && r.right > 0);
+	if (!seen.length) return { cells: null, words: '' };
+	const w = innerWidth / columns;
+	const h = innerHeight / rows;
+	const cells = [];
+	for (let y = 0; y < rows; y++) for (let x = 0; x < columns; x++) cells.push(seen.some(([, r]) => r.left < (x + 1) * w && r.right > x * w && r.top < (y + 1) * h && r.bottom > y * h));
+	const text = [...document.querySelectorAll('h1, header nav a'), ...seen.flatMap(([v]) => [...v.querySelectorAll('h2, h3, h4, p, a')])].map((e) => e.textContent.trim().replace(/\s+/g, ' '));
+	const files = [...document.querySelectorAll('video, video source'), ...seen.flatMap(([v]) => [...v.querySelectorAll('img')])]
+		.map((e) => e.dataset.src || e.dataset.lazySrc || e.getAttribute('src') || '')
+		.filter((f) => !f.startsWith('data:'))
+		.map((f) => f.split(/[?#]/)[0].split('/').pop().replace(/-\d+x\d+(?=\.\w+$)/, ''));
+	const films = [...new Set(files)].filter(Boolean).sort();
+	return { cells, words: [...films, ...[...new Set(text)].filter(Boolean).sort()].join('|') };
+}, [columns, rows]).catch(() => ({ cells: null, words: '' }));
+
 /** Why a page must not go into the portfolio, or '' when it is fine. */
 async function trouble(page, response, signature) {
 	if (!response) return 'The site did not answer.';
@@ -281,6 +304,9 @@ async function photograph(browser, tool, site, before) {
 				const range = (cells) => { const n = [...cells].map((c) => parseInt(c, 16)); const m = n.reduce((x, y) => x + y) / n.length; return n.reduce((x, y) => x + (y - m) ** 2, 0); };
 				const { picture, cells: first } = takes.reduce((x, y) => (range(y.cells) > range(x.cells) * 1.15 ? y : x));
 				const signature = [...first].map((c, k) => (takes.some((t) => Math.abs(parseInt(c, 16) - parseInt(t.cells[k], 16)) > 1) ? '.' : c)).join('');
+				const film = await filmed(page, GRID);
+				const compare = film.cells ? [...signature].map((c, k) => (film.cells[k] ? '.' : c)).join('') : signature;
+				const words = film.words ? createHash('sha256').update(film.words).digest('hex').slice(0, 16) : '';
 
 				const note = admittedIn ? await trouble(page, response, first) : 'The host kept checking the visitor and did not show the site.';
 				const old = before?.shots?.[name];
@@ -294,7 +320,11 @@ async function photograph(browser, tool, site, before) {
 					if (old) result.shots[name] = old;
 					continue;
 				}
-				if (old && old.path === list[i] && difference(old.signature, signature) < CHANGED) {
+				if (old && old.path === list[i] && (old.words || '') === words && difference(old.signature, compare) < CHANGED) {
+					result.shots[name] = old;
+					continue;
+				}
+				if (old && film.cells && flat(first)) { // The film stayed black this time: the last good picture is better. Tomorrow is another day.
 					result.shots[name] = old;
 					continue;
 				}
@@ -302,7 +332,7 @@ async function photograph(browser, tool, site, before) {
 				const file = `${domain}/${name}-${sha.slice(0, 8)}.jpg`;
 				await writeFile(join(out, file), picture);
 				const { viewport: v, deviceScaleFactor: s } = options;
-				result.shots[name] = { file, path: list[i], sha256: sha, width: v.width * s, height: v.height * s, signature, taken: now };
+				result.shots[name] = { file, path: list[i], sha256: sha, width: v.width * s, height: v.height * s, signature: compare, words, taken: now };
 				result.changed = now;
 			}
 		} finally {

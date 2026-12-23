@@ -87,7 +87,7 @@ WordPress makes six smaller sizes of every photo you upload and serves the one t
 
 ### Events
 
-The **Event** block (home page, Show in London) shows the event as upcoming until its date, then as the latest season, with the texts from its *After the date* panel. To announce the next season, edit the block on both pages: date, title, venue, image and buttons.
+The **Event** block (home page, Show in London) shows the event as upcoming until its date, then as the latest season, with the texts from its *After the date* panel. Both pages show one shared block, so the next season is announced in one place: open **Appearance → Patterns → Next season** (or the block on either page) and change the date, title, venue, poster and buttons.
 
 ### Briefs
 
