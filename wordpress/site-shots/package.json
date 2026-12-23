@@ -1,0 +1,8 @@
+{
+	"name": "ak-site-shots",
+	"private": true,
+	"type": "module",
+	"description": "Photographs the websites in the studio's portfolio when they change.",
+	"scripts": { "shots": "node shots.mjs" },
+	"dependencies": { "playwright": "1.66.1" }
+}
