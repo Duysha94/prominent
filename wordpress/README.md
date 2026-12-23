@@ -71,6 +71,8 @@ Each website project shows the site in a browser window and on a phone, and thes
 1. Once a day a robot in this repository (`.github/workflows/site-shots.yml`, code in `site-shots/`) opens every portfolio website, on a computer and on a phone, compares it with its last picture and photographs it again if it has changed. The pictures go to the branch `site-shots`. GitHub runs the schedule only when the workflow file is in the default branch. To check at once: **Actions → Website screenshots → Run workflow**.
 2. Once a day WordPress collects new pictures, puts them on the projects and on the wall of websites behind the headings of *Work* and *Websites*, and deletes the robot's previous ones. To collect at once: **Work → Website screenshots → Get the latest pictures**. The same screen shows when each site was last checked and changed, and whether something is wrong with it (does not open, first film cannot be played in many browsers).
 
+If the host of a website does not let the robot in, the website keeps its last pictures and the screen says so. The first pictures of keka.design and utrendstore.co.uk come with the plugin (`ak-brand-core/assets/shots/`) for this reason. Allow the robot in the security settings of that website's Cloudflare account, and it takes over.
+
 A new website project joins by itself as soon as its block has an address. In the block's sidebar you can name the two inner pages to show, or switch **Keep up to date** off and use pictures of your own. The address of the robot's report is in **Settings → AK Studio**.
 
 The frames are drawn by the site. To put in your own plain screenshots, use the **Website screens** block on the project page:
@@ -99,7 +101,8 @@ Briefs arrive under **Briefs** with a status (New, Replied, Won, Closed). The cl
 - **Instagram, Facebook and LinkedIn** are named in the footer as plain text until their addresses are added.
 - **No prices or budget brackets on the site.** Budgets are discussed on request: every enquiry gets a written proposal.
 - **Rights:** the studio holds the rights and model agreements for every photograph and film used.
-- **The studio's role:** the studio **manages** London Fashion Day and Odessa Fashion Day (it did not create them); it **designed and built** the websites; it **directed** the shoots, campaigns and films.
+- **The studio's own projects:** London Fashion Day, Odessa Fashion Day, the fashion label KEKA and PROMINENT Magazine. They stand together on the home page (“Our own projects”), in the footer and on *Studio*; the list for search engines is in **Settings → AK Studio**. The studio did not create London and Odessa Fashion Day.
+- **The studio's role in client work:** it **designed and built** the websites; it **directed** the shoots, campaigns and films.
 - **Seasons:** Odessa Fashion Day — 33 seasons since 2010 (the 33rd on 6–8 November 2026) and SUMMER WEEKEND by OFD since 2015; London Fashion Day — 8 seasons since 2023 (the 8th on 8 November 2026).
 - **Websites in the portfolio:** the nine sites from the previous build plus **showmeyournails.co.uk** (the Marylebone salon) — ten in all; the `.com` address is not shown. When the salon's full site goes live, replace its screenshots (they show the current holding page).
 

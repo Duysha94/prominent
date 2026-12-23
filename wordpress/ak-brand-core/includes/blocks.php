@@ -515,13 +515,17 @@ function ak_bk_render_work( array $a ): string {
 			$c     = ak_brand_card_data( $p );
 			$media = 'video' === ( $h['mediaType'] ?? '' ) && ! empty( $h['mediaUrl'] )
 				? ak_bk_film( (string) $h['mediaUrl'], 0, (string) ( $h['posterUrl'] ?? '' ), '(max-width: 900px) 92vw, 46vw', ak_brand_focus( (int) ( $h['mediaId'] ?? 0 ) ) )
-				: ak_bk_image( $c['image'], '', '(max-width: 900px) 92vw, 46vw', array( 'alt' => '' ) );
+				: '';
+			$site  = $media ? array() : ak_bk_first_block_attrs( $p->ID, 'ak/screens' );
+			$stage = $site ? ak_bk_screens_stage( $site, '(max-width: 900px) 80vw, 33vw' ) : '';
+			$glow  = $stage && preg_match( '/^#[0-9a-f]{3,8}$/i', (string) ( $site['accent'] ?? '' ) ) ? ' style="--glow:' . esc_attr( $site['accent'] ) . '"' : '';
+			$media = $media ?: ( $stage ?: ak_bk_image( $c['image'], '', '(max-width: 900px) 92vw, 46vw', array( 'alt' => '' ) ) );
 			$dl    = '';
 			foreach ( $facts as $f ) {
 				$dl .= '<div><dt>' . esc_html( wp_strip_all_tags( (string) ( $f['label'] ?? '' ) ) ) . '</dt><dd>' . esc_html( wp_strip_all_tags( (string) ( $f['value'] ?? '' ) ) ) . '</dd></div>';
 			}
 			$out .= '<article class="platform" data-rise><a class="platform__link" href="' . esc_url( get_permalink( $p ) ) . '" data-cursor="' . esc_attr( ak_brand_word( 'open' ) ) . '">'
-				. '<div class="platform__media" aria-hidden="true">' . $media . '</div><div class="platform__body">'
+				. '<div class="platform__media' . ( $stage ? ' card__media--screens' : '' ) . '" aria-hidden="true"' . $glow . '>' . $media . '</div><div class="platform__body">'
 				. ( $c['kind'] ? '<p class="platform__kind">' . esc_html( $c['kind'] ) . '</p>' : '' )
 				. '<h3 class="platform__name">' . esc_html( $c['title'] ) . '</h3>'
 				. '<p class="platform__note">' . esc_html( $c['text'] ) . '</p>'
@@ -677,12 +681,14 @@ function ak_bk_render_founders( array $a ): string {
 	if ( $focus ) {
 		$attrs['style'] = 'object-position:' . $focus;
 	}
-	$image = ak_bk_image( $id, (string) ( $a['imageUrl'] ?? '' ), '(max-width: 1560px) 94vw, 1470px', $attrs, 'full' );
+	$size  = (array) wp_get_attachment_metadata( $id );
+	$tall  = ! empty( $size['width'] ) && $size['height'] > $size['width'] * 1.1; // An upright photograph stands beside the two texts, a wide one above them.
+	$image = ak_bk_image( $id, (string) ( $a['imageUrl'] ?? '' ), $tall ? '(max-width: 900px) 92vw, 38vw' : '(max-width: 1560px) 94vw, 1470px', $attrs, 'full' );
 	if ( '' === $image ) {
 		return '';
 	}
 	$caption = trim( (string) ( $a['caption'] ?? '' ) );
-	return '<figure class="founders ak-wide"><div class="founders__photo" data-reveal>' . $image . '</div>' . ( '' !== $caption ? '<figcaption>' . ak_bk_inline( $caption ) . '</figcaption>' : '' ) . '</figure>';
+	return '<figure class="founders' . ( $tall ? ' founders--tall' : '' ) . ' ak-wide"><div class="founders__photo" data-reveal>' . $image . '</div>' . ( '' !== $caption ? '<figcaption>' . ak_bk_inline( $caption ) . '</figcaption>' : '' ) . '</figure>';
 }
 
 /**

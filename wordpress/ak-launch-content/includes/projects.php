@@ -104,7 +104,7 @@ function ak_seed_website( array $w ): array {
 		'order'        => $w['order'],
 		'featured'     => false,
 		'relationship' => $w['relationship'],
-		'types'        => array( 'website' ),
+		'types'        => $w['types'] ?? array( 'website' ),
 		'disciplines'  => $w['disciplines'] ?? array( 'digital' ),
 		'cover'        => "web-{$k}-desktop.jpg",
 		'screens'      => array(
@@ -203,7 +203,7 @@ function ak_brand_seed_projects(): array {
 			'relationship' => 'ak-owned',
 			'disciplines'  => array( 'digital', 'identity' ),
 			'domain'       => 'keka.design',
-			'excerpt'      => 'A film-led brand site for the fashion label KEKA, with lookbooks, news and a store on the way.',
+			'excerpt'      => 'A film-led brand site for our own fashion label KEKA, with lookbooks, news and a store on the way.',
 			'facts'        => array( 'Brand' => 'KEKA', 'What' => 'Brand website with lookbooks and news', 'Store' => 'Online store coming soon', 'Our part' => 'Design and development' ),
 			'lead'         => 'The home of KEKA, a fashion label that treats clothing as a language of identity and self-expression.',
 			'body'         => array(
@@ -244,10 +244,11 @@ function ak_brand_seed_projects(): array {
 			'order'        => 11,
 			'relationship' => 'ak-owned',
 			'disciplines'  => array( 'digital', 'visibility' ),
+			'types'        => array( 'website', 'brand' ),
 			'domain'       => 'prominentmagazine.co.uk',
-			'excerpt'      => 'A London fashion and culture magazine: collections, designer interviews, jewellery and beauty.',
-			'facts'        => array( 'What' => 'London fashion and culture magazine', 'Our part' => 'Design, development and editorial platform' ),
-			'lead'         => 'PROMINENT is a London fashion and culture magazine covering runway collections, designer interviews, jewellery, beauty and the people shaping creative life.',
+			'excerpt'      => 'Our own London magazine of fashion and culture: collections, designer interviews, jewellery and beauty.',
+			'facts'        => array( 'Home' => 'London', 'Sections' => '6', 'Covers' => 'Fashion & culture', 'Our part' => 'Our own magazine: design, development and editorial platform' ),
+			'lead'         => 'PROMINENT is the studio’s own London magazine of fashion and culture, covering runway collections, designer interviews, jewellery, beauty and the people shaping creative life.',
 			'body'         => array(
 				'An editorial design built on large type and full-height images, with the collections, interviews and conversations each given their own section.',
 			),
@@ -566,7 +567,7 @@ function ak_brand_seed_projects(): array {
 		'header_video'  => 'lfd-s6-runway-loop.mp4',
 		'header_poster' => 'lfd-s6-runway-loop.jpg',
 		'eyebrow'       => '<a href="/work/?type=platform">Work</a> / Platforms',
-		'excerpt'       => 'An independent international runway for emerging and independent designers — eight seasons since 2023, managed by the studio.',
+		'excerpt'       => 'An independent international runway for emerging and independent designers — eight seasons since 2023, owned and managed by the studio.',
 		'facts'         => array( 'Since' => '2023', 'Seasons' => '8', 'Home' => 'London' ),
 		'link'          => array( 'londonfashionday.co.uk', 'https://londonfashionday.co.uk/' ),
 		'lead'          => 'London Fashion Day began with a single show: in 2022 the team presented Ukrainian designers at the International Women’s Forum in London, and the response made the case for a permanent platform.',
@@ -602,7 +603,7 @@ function ak_brand_seed_projects(): array {
 		'header_video'  => 'ofd-s31-campaign-loop.mp4',
 		'header_poster' => 'ofd-s31-campaign-loop.jpg',
 		'eyebrow'       => '<a href="/work/?type=platform">Work</a> / Platforms',
-		'excerpt'       => 'A runway for Ukrainian designers since 2010 — 33 seasons in Odesa and a summer edition since 2015, managed by the studio.',
+		'excerpt'       => 'A runway for Ukrainian designers since 2010 — 33 seasons in Odesa and a summer edition since 2015, owned and managed by the studio.',
 		'facts'         => array( 'Since' => '2010', 'Seasons' => '33', 'Home' => 'Odesa' ),
 		'link'          => array( 'ofd.org.ua', 'https://ofd.org.ua/' ),
 		'lead'          => 'Odessa Fashion Day is a cultural initiative that supports and promotes Ukrainian fashion brands, in Odesa and across Ukraine.',
@@ -628,14 +629,14 @@ function ak_brand_seed_projects(): array {
 		'disciplines'  => array( 'strategy', 'identity', 'image', 'experience' ),
 		'cover'        => 'lfd-s7-keka.jpg',
 		'eyebrow'      => '<a href="/work/?type=brand">Work</a> / Brands',
-		'excerpt'      => 'A label that ignores gender, age and convention — on the runway in London and Milan, and being developed for the international market.',
-		'facts'        => array( 'Shown at' => 'London Fashion Day; Fashion For Freedom, Milan Fashion Week 2025', 'Our part' => 'Direction of positioning, campaigns and runway; website design and development' ),
+		'excerpt'      => 'Our own fashion label, beyond gender, age and convention — on the runway in London, Milan, Tbilisi and Odesa.',
+		'facts'        => array( 'Collection' => 'TRACE', 'Sizing' => 'Unisex', 'Shown in' => '4 cities', 'Runways' => 'London Fashion Day; Fashion For Freedom, Milan; Georgia Fashion Week, Tbilisi; Odessa Fashion Day', 'Our part' => 'Our own label: positioning, campaigns, runway and website' ),
 		'link'         => array( 'keka.design', 'https://keka.design/' ),
-		'lead'         => 'KEKA is a fashion label with a philosophy that goes beyond gender, age and traditional norms.',
+		'lead'         => 'KEKA is the studio’s own fashion label, with a philosophy that goes beyond gender, age and traditional norms.',
 		'body'         =>
-			ak_b_p( 'It has shown at London Fashion Day across several seasons and created the official campaign for Season 5, HUMAN. In September 2025 KEKA joined Fashion For Freedom during Milan Fashion Week, reimagining Tudor echoes as a contemporary cultural and political statement.' ) .
+			ak_b_p( 'It has shown at London Fashion Day across several seasons and created the official campaign for Season 5, HUMAN. In September 2025 KEKA joined Fashion For Freedom during Milan Fashion Week, reimagining Tudor echoes as a contemporary cultural and political statement. In 2026 its TRACE collection was shown at London Fashion Day, at Georgia Fashion Week in Tbilisi and at Odessa Fashion Day.' ) .
 			ak_b_p( 'The label is now being developed for the international market — with the same methods the studio brings to clients: positioning, campaigns, runway, press and a <a href="/work/keka-website/">website</a> built for it.' ),
-		'gallery'      => array( 'lfd-s5-keka-by-novikov.jpg', 'lfd-s5-keka-by-novikov-2.jpg', 'web-keka-mobile.jpg' ),
+		'gallery'      => array( 'lfd-s5-keka-by-novikov.jpg', 'lfd-s5-keka-by-novikov-2.jpg', 'lfd-s7-keka.jpg' ),
 	);
 
 	return (array) apply_filters( 'ak_brand_seed_projects', $projects );

@@ -37,7 +37,10 @@ function ak_brand_upgrade(): array {
 	kses_remove_filters(); // The blocks written here are the plugin's own.
 	$log = array();
 	try {
-		$log = array_merge( ak_brand_upgrade_patterns(), ak_brand_upgrade_films(), ak_brand_upgrade_journal(), ak_brand_upgrade_dates(), ak_brand_upgrade_season(), ak_brand_upgrade_founders(), ak_brand_upgrade_case(), ak_brand_upgrade_covers() );
+		$log = array_merge( ak_brand_upgrade_founders_photo(), ak_brand_upgrade_patterns(), ak_brand_upgrade_films(), ak_brand_upgrade_journal(), ak_brand_upgrade_dates(), ak_brand_upgrade_season(), ak_brand_upgrade_founders(), ak_brand_upgrade_case(), ak_brand_upgrade_own(), ak_brand_upgrade_covers() );
+		if ( '' !== (string) ak_brand_studio( 'shots_source' ) && ! wp_next_scheduled( 'ak_brand_shots_more' ) ) {
+			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'ak_brand_shots_more' ); // Fresh pictures of the websites at once, not tomorrow.
+		}
 		if ( function_exists( 'wp_set_option_autoload' ) ) {
 			wp_set_option_autoload( 'akbrand_patterns', true ); // Every page needs it.
 		}
@@ -221,7 +224,22 @@ function ak_brand_upgrade_dates(): array {
 	if ( current_time( 'Y-m-d' ) <= '2026-11-08' ) {
 		return array();
 	}
-	$pairs = ak_brand_upgrade_sentences();
+	$titles = ak_brand_upgrade_words( ak_brand_upgrade_sentences() );
+
+	// The search description of the journal entry about the season.
+	$old  = 'LFD Season 8: London Fashion Day returns to Porchester Hall on 8 November 2026 with twelve fashion voices, the PAST. PRESENT. NEXT. concept and tickets.';
+	$new  = 'LFD Season 8: London Fashion Day at Porchester Hall on 8 November 2026 — twelve fashion voices and the PAST. PRESENT. NEXT. concept.';
+	ak_brand_upgrade_metadesc( $old, $new );
+	return $titles ? array( 'Sentences that still announced the November 2026 seasons are now in the past tense on: ' . implode( ', ', $titles ) . '. The previous wording is in each page’s revisions.' ) : array();
+}
+
+/**
+ * Replace sentences wherever they still read as shipped.
+ *
+ * @param array<string,string> $pairs Shipped wording => new wording.
+ * @return string[] Titles of what was changed.
+ */
+function ak_brand_upgrade_words( array $pairs ): array {
 	$posts = array();
 	foreach ( array_keys( $pairs ) as $old ) {
 		foreach ( ak_brand_upgrade_find( $old ) as $post ) {
@@ -230,15 +248,18 @@ function ak_brand_upgrade_dates(): array {
 	}
 	$titles = array();
 	foreach ( $posts as $post ) {
-		if ( ak_brand_upgrade_save( $post, array( 'post_content' => strtr( $post->post_content, $pairs ), 'post_excerpt' => strtr( $post->post_excerpt, $pairs ) ) ) ) {
+		// A new wording that begins with the old one must not be added to itself.
+		$todo = array_filter( $pairs, static fn( $new, $old ) => ! str_contains( $new, $old ) || ! str_contains( $post->post_content . $post->post_excerpt, $new ), ARRAY_FILTER_USE_BOTH );
+		if ( $todo && ak_brand_upgrade_save( $post, array( 'post_content' => strtr( $post->post_content, $todo ), 'post_excerpt' => strtr( $post->post_excerpt, $todo ) ) ) ) {
 			$titles[] = get_the_title( $post );
 		}
 	}
+	return $titles;
+}
 
-	// The search description of the journal entry about the season.
-	$old  = 'LFD Season 8: London Fashion Day returns to Porchester Hall on 8 November 2026 with twelve fashion voices, the PAST. PRESENT. NEXT. concept and tickets.';
-	$new  = 'LFD Season 8: London Fashion Day at Porchester Hall on 8 November 2026 — twelve fashion voices and the PAST. PRESENT. NEXT. concept.';
-	$with = get_posts( array( 'post_type' => 'post', 'post_status' => 'any', 'numberposts' => 5, 'meta_key' => '_yoast_wpseo_metadesc', 'meta_value' => $old ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+/** The same for a search description. */
+function ak_brand_upgrade_metadesc( string $old, string $new ): void {
+	$with = get_posts( array( 'post_type' => array( 'page', 'post', 'ak_project' ), 'post_status' => 'any', 'numberposts' => 5, 'meta_key' => '_yoast_wpseo_metadesc', 'meta_value' => $old ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
 	foreach ( $with as $post ) {
 		update_post_meta( $post->ID, '_yoast_wpseo_metadesc', $new );
 		$seeded = get_post_meta( $post->ID, '_ak_seo_seed', true );
@@ -247,7 +268,6 @@ function ak_brand_upgrade_dates(): array {
 			update_post_meta( $post->ID, '_ak_seo_seed', $seeded );
 		}
 	}
-	return $titles ? array( 'Sentences that still announced the November 2026 seasons are now in the past tense on: ' . implode( ', ', $titles ) . '. The previous wording is in each page’s revisions.' ) : array();
 }
 
 /**
@@ -294,6 +314,34 @@ function ak_brand_upgrade_founders(): array {
 }
 
 /**
+ * The photograph itself, unless one has been chosen already.
+ *
+ * @return string[]
+ */
+function ak_brand_upgrade_founders_photo(): array {
+	$post = get_post( ak_brand_pattern_id( 'founders' ) );
+	if ( ! $post || get_option( 'akbrand_founders_photo' ) ) {
+		return array();
+	}
+	update_option( 'akbrand_founders_photo', 1, false );
+	$done = 0;
+	$text = (string) preg_replace_callback(
+		'#<!-- wp:ak/founders (\{.*?\} )?/-->#s',
+		static function ( $m ) use ( &$done ) {
+			$a = (array) json_decode( trim( $m[1] ?? '' ), true );
+			if ( ! empty( $a['imageId'] ) || ! empty( $a['imageUrl'] ) ) {
+				return $m[0];
+			}
+			$photo = ak_brand_founders_photo();
+			$done  = $photo ? 1 : 0;
+			return $photo ? rtrim( ak_b_ak( 'founders', $photo + $a ) ) : $m[0];
+		},
+		$post->post_content
+	);
+	return $done && ak_brand_upgrade_save( $post, array( 'post_content' => $text ) ) ? array( 'The photograph of the founders is on Home and Studio. To change it: Settings → AK Studio → “Founders’ photograph”.' ) : array();
+}
+
+/**
  * Projects get the block "Task, work, result" after their facts. It is not shown until it is filled in.
  *
  * @return string[]
@@ -309,6 +357,152 @@ function ak_brand_upgrade_case(): array {
 	}
 	update_option( 'akbrand_case_added', 1, false );
 	return $done ? array( sprintf( 'Projects have a new block, “Task, work, result” (%d). Fill it in where you have the story and the numbers; visitors do not see it before that.', $done ) ) : array();
+}
+
+/**
+ * The studio owns four projects, not two platforms: London Fashion Day, Odessa
+ * Fashion Day, the label KEKA and PROMINENT Magazine. Once, and only where the
+ * pages still read as shipped.
+ *
+ * @return string[]
+ */
+function ak_brand_upgrade_own(): array {
+	if ( get_option( 'akbrand_own_added' ) ) {
+		return array();
+	}
+	$own = array();
+	foreach ( array( 'london-fashion-day', 'odessa-fashion-day', 'keka', 'prominent-magazine' ) as $slug ) {
+		$post = get_page_by_path( $slug, OBJECT, 'ak_project' );
+		if ( $post && 'publish' === $post->post_status ) {
+			$own[ $slug ] = $post;
+		}
+	}
+	if ( count( $own ) < 4 ) {
+		return array();
+	}
+	update_option( 'akbrand_own_added', 1, false );
+
+	$titles = ak_brand_upgrade_words( ak_brand_upgrade_own_sentences() );
+	foreach ( ak_brand_upgrade_own_descriptions() as $old => $new ) {
+		ak_brand_upgrade_metadesc( $old, $new );
+	}
+
+	// The large cards on the Home page: the four, in this order.
+	$ids = array_values( wp_list_pluck( $own, 'ID' ) );
+	foreach ( ak_brand_upgrade_find( '"layout":"feature"' ) as $post ) {
+		$content = (string) preg_replace_callback(
+			'#<!-- wp:ak/work (\{.*?\}) /-->#s',
+			static function ( $m ) use ( $ids ) {
+				$a = json_decode( $m[1], true );
+				if ( ! is_array( $a ) || 'feature' !== ( $a['layout'] ?? '' ) || 'platform' !== ( $a['types'] ?? '' ) || ! empty( $a['ids'] ) ) {
+					return $m[0];
+				}
+				unset( $a['types'] );
+				$a['ids']   = $ids;
+				$a['count'] = count( $ids );
+				return '<!-- wp:ak/work ' . serialize_block_attributes( $a ) . ' /-->';
+			},
+			$post->post_content
+		);
+		$content = str_replace( '>Platforms we manage</p>', '>Our own projects</p>', $content );
+		if ( ak_brand_upgrade_save( $post, array( 'post_content' => $content ) ) ) {
+			$titles[] = get_the_title( $post );
+		}
+	}
+
+	// The list in the footer.
+	$footer = get_post( ak_brand_pattern_id( 'footer' ) );
+	if ( $footer && false === strpos( $footer->post_content, 'keka.design' ) ) {
+		$item    = static fn( string $name, string $url ): string => "\n\n<!-- wp:list-item -->\n<li><a href=\"{$url}\">{$name}</a></li>\n<!-- /wp:list-item -->";
+		$content = (string) preg_replace( '#<li><a href="https://ofd\.org\.ua/"[^>]*>[^<]*</a></li>\s*<!-- /wp:list-item -->#', '$0' . $item( 'KEKA', 'https://keka.design/' ) . $item( 'PROMINENT Magazine', 'https://prominentmagazine.co.uk/' ), $footer->post_content, 1, $n );
+		if ( $n && ak_brand_upgrade_save( $footer, array( 'post_content' => str_replace( '>Platforms we manage</p>', '>Our own projects</p>', $content ) ) ) ) {
+			$titles[] = get_the_title( $footer );
+		}
+	}
+
+	// Short facts for the cards, and PROMINENT among the brands on the Work page.
+	$facts = array(
+		'keka'               => array(
+			array( 'Shown at' => 'London Fashion Day; Fashion For Freedom, Milan Fashion Week 2025', 'Our part' => 'Direction of positioning, campaigns and runway; website design and development' ),
+			array( 'Collection' => 'TRACE', 'Sizing' => 'Unisex', 'Shown in' => '4 cities', 'Runways' => 'London Fashion Day; Fashion For Freedom, Milan; Georgia Fashion Week, Tbilisi; Odessa Fashion Day', 'Our part' => 'Our own label: positioning, campaigns, runway and website' ),
+		),
+		'prominent-magazine' => array(
+			array( 'What' => 'London fashion and culture magazine', 'Our part' => 'Design, development and editorial platform' ),
+			array( 'Home' => 'London', 'Sections' => '6', 'Covers' => 'Fashion & culture', 'Our part' => 'Our own magazine: design, development and editorial platform' ),
+		),
+	);
+	foreach ( $facts as $slug => list( $was, $now ) ) {
+		$post    = get_post( $own[ $slug ]->ID );
+		$content = (string) preg_replace_callback(
+			'#<!-- wp:ak/facts (\{.*?\}) /-->#s',
+			static function ( $m ) use ( $was, $now ) {
+				$a = json_decode( $m[1], true );
+				if ( ! is_array( $a ) || wp_list_pluck( (array) ( $a['items'] ?? array() ), 'value', 'label' ) !== $was ) {
+					return $m[0];
+				}
+				$a['items'] = array_map( static fn( $label, $value ) => array( 'label' => $label, 'value' => $value ), array_keys( $now ), $now );
+				return '<!-- wp:ak/facts ' . serialize_block_attributes( $a ) . ' /-->';
+			},
+			$post->post_content
+		);
+		if ( ak_brand_upgrade_save( $post, array( 'post_content' => $content ) ) ) {
+			$titles[] = get_the_title( $post );
+		}
+	}
+	// KEKA's gallery ended with a collage of the previous website; a runway photograph stands there now.
+	$photo = ak_brand_seed_attachment( 'lfd-s7-keka.jpg' );
+	$keka  = get_post( $own['keka']->ID );
+	if ( $photo && ! str_contains( $keka->post_content, 'wp-image-' . $photo . '"' ) ) {
+		$large = (string) wp_get_attachment_image_url( $photo, 'large' );
+		$block = sprintf(
+			"<!-- wp:image {\"id\":%1\$d,\"sizeSlug\":\"large\",\"linkDestination\":\"media\"} -->\n<figure class=\"wp-block-image size-large\"><a href=\"%2\$s\"><img src=\"%3\$s\" alt=\"%4\$s\" class=\"wp-image-%1\$d\"/></a><figcaption class=\"wp-element-caption\">%5\$s</figcaption></figure>\n<!-- /wp:image -->",
+			$photo,
+			esc_url( (string) wp_get_attachment_url( $photo ) ),
+			esc_url( $large ),
+			esc_attr( (string) get_post_meta( $photo, '_wp_attachment_image_alt', true ) ),
+			esc_html( wp_get_attachment_caption( $photo ) )
+		);
+		$content = (string) preg_replace_callback( '#<!-- wp:image (?:(?!<!-- /wp:image).)*?/web-keka-mobile[^"]*"(?:(?!<!-- /wp:image).)*<!-- /wp:image -->#s', static fn() => $block, $keka->post_content, 1 );
+		if ( ak_brand_upgrade_save( $keka, array( 'post_content' => $content ) ) ) {
+			$titles[] = get_the_title( $keka );
+		}
+	}
+	if ( term_exists( 'brand', 'ak_project_type' ) ) {
+		wp_set_object_terms( $own['prominent-magazine']->ID, 'brand', 'ak_project_type', true );
+	}
+	return $titles ? array( 'London Fashion Day, Odessa Fashion Day, KEKA and PROMINENT Magazine are now shown together as the studio’s own projects: ' . implode( ', ', array_unique( $titles ) ) . '. The previous wording is in each page’s revisions.' ) : array();
+}
+
+/**
+ * @return array<string,string> Shipped wording => new wording.
+ */
+function ak_brand_upgrade_own_sentences(): array {
+	return array(
+		'The studio manages two runway platforms — London Fashion Day and Odessa Fashion Day: 8 seasons in London, 33 in Odesa and SUMMER WEEKEND by OFD since 2015. Every service we offer, we use there first.' => 'Two runway platforms, a fashion label and a magazine belong to the studio: London Fashion Day, Odessa Fashion Day, KEKA and PROMINENT. Every service we offer, we use there first.',
+		'shoots and campaigns we have directed, and the runway platforms we manage.' => 'shoots and campaigns we have directed, and the runway platforms, fashion label and magazine we own.',
+		'Websites we built, shoots we directed and runway platforms we manage — the work of AK Brand Development Studio.' => 'Websites we built, shoots we directed, and the runway platforms, fashion label and magazine we own — the work of AK Brand Development Studio.',
+		'under one roof — and manages the runway platforms London Fashion Day and Odessa Fashion Day.' => 'under one roof — and has four projects of its own: the runway platforms <a href="/work/london-fashion-day/">London Fashion Day</a> and <a href="/work/odessa-fashion-day/">Odessa Fashion Day</a>, the fashion label <a href="/work/keka/">KEKA</a> and <a href="/work/prominent-magazine/">PROMINENT Magazine</a>.',
+		'and the magazines PROMINENT, Fashion Frontier and COOL’BABA, whose websites we built.' => 'our own PROMINENT Magazine, and the magazines Fashion Frontier and COOL’BABA, whose websites we built.',
+		'eight seasons since 2023, managed by the studio.' => 'eight seasons since 2023, owned and managed by the studio.',
+		'a summer edition since 2015, managed by the studio.' => 'a summer edition since 2015, owned and managed by the studio.',
+		'A label that ignores gender, age and convention — on the runway in London and Milan, and being developed for the international market.' => 'Our own fashion label, beyond gender, age and convention — on the runway in London, Milan, Tbilisi and Odesa.',
+		'KEKA is a fashion label with a philosophy that goes beyond gender, age and traditional norms.' => 'KEKA is the studio’s own fashion label, with a philosophy that goes beyond gender, age and traditional norms.',
+		'reimagining Tudor echoes as a contemporary cultural and political statement.' => 'reimagining Tudor echoes as a contemporary cultural and political statement. In 2026 its TRACE collection was shown at London Fashion Day, at Georgia Fashion Week in Tbilisi and at Odessa Fashion Day.',
+		'A film-led brand site for the fashion label KEKA, with lookbooks, news and a store on the way.' => 'A film-led brand site for our own fashion label KEKA, with lookbooks, news and a store on the way.',
+		'A London fashion and culture magazine: collections, designer interviews, jewellery and beauty.' => 'Our own London magazine of fashion and culture: collections, designer interviews, jewellery and beauty.',
+		'PROMINENT is a London fashion and culture magazine covering runway collections, designer interviews, jewellery, beauty and the people shaping creative life.' => 'PROMINENT is the studio’s own London magazine of fashion and culture, covering runway collections, designer interviews, jewellery, beauty and the people shaping creative life.',
+	);
+}
+
+/**
+ * @return array<string,string> Shipped search descriptions => new ones.
+ */
+function ak_brand_upgrade_own_descriptions(): array {
+	return array(
+		'AK Brand Development Studio is an independent London studio founded by Andrii Karakushan and Kostiantyn Lieontiev, who manage London and Odessa Fashion Day.' => 'AK Brand Development Studio, London: founded by Andrii Karakushan and Kostiantyn Lieontiev. Home of London and Odessa Fashion Day, KEKA and PROMINENT.',
+		'KEKA, a fashion brand beyond gender, age and convention: on the runway in London and Milan, with positioning, campaigns and website by our studio.' => 'KEKA, our own fashion brand beyond gender, age and convention: on the runway in London, Milan, Tbilisi and Odesa, with campaigns and website by our studio.',
+		'A fashion magazine website for PROMINENT, the London fashion and culture magazine: collections, designer interviews, jewellery and beauty.' => 'A fashion magazine website for PROMINENT, our own London fashion and culture magazine: collections, designer interviews, jewellery and beauty.',
+	);
 }
 
 /** Whether the season this version brings is still to come. */

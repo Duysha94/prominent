@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const AK_SEED_VERSION    = '3.4.0';
+const AK_SEED_VERSION    = '3.4.1';
 const AK_SEED_MEDIA_STEP = 5;
 
 /**
@@ -75,7 +75,7 @@ function ak_brand_install_run_step( string $step, array $opts = array() ): array
 		} elseif ( 'pages' === $step ) {
 			$log = ak_brand_install_pages( $replace );
 		} elseif ( 'projects' === $step ) {
-			$log = ak_brand_install_projects();
+			$log = array_merge( ak_brand_install_projects(), ak_brand_upgrade_own() ); // The Home page can show the four own projects once they exist.
 		} elseif ( 'posts' === $step ) {
 			$log = ak_brand_install_posts();
 		} elseif ( 'menus' === $step ) {

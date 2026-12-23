@@ -1,0 +1,38 @@
+{
+ "keka.design": {
+  "desktop": {
+   "file": "keka.design/desktop-2ebba0ab.jpg",
+   "sha256": "2ebba0abf8a9feb02a2515ea5dd13cb1829036e0fb8f12be6c593173381b2d6a"
+  },
+  "desktop-2": {
+   "file": "keka.design/desktop-2-ca2bceef.jpg",
+   "sha256": "ca2bceefeaed0e2f76856a0fe33a13b7e4ccbc1a5885b7df8fcfe04a18efe720"
+  },
+  "phone": {
+   "file": "keka.design/phone-e17fc1fe.jpg",
+   "sha256": "e17fc1fe61c4dc14ed243ccffe60240da3286b599a5386013259deef6890b645"
+  },
+  "phone-2": {
+   "file": "keka.design/phone-2-06b0f7ef.jpg",
+   "sha256": "06b0f7ef00e170290de22ad60d29fd7085a30acda5501f992cce9ceee27bf9e7"
+  }
+ },
+ "utrendstore.co.uk": {
+  "desktop": {
+   "file": "utrendstore.co.uk/desktop-16d5048b.jpg",
+   "sha256": "16d5048be71de19ea6c363b92861a8f253910dbad97e0da3a978a205e1afe469"
+  },
+  "desktop-3": {
+   "file": "utrendstore.co.uk/desktop-3-dade00ec.jpg",
+   "sha256": "dade00eccf55b4ffb3074a1edf524cabbddd4e24ab8e0c554216c2f950000530"
+  },
+  "phone": {
+   "file": "utrendstore.co.uk/phone-6b69a47d.jpg",
+   "sha256": "6b69a47dc42661de9a92584a43e51c88363df64bc4e443e2f175e73353ec43f0"
+  },
+  "phone-3": {
+   "file": "utrendstore.co.uk/phone-3-2c161bd3.jpg",
+   "sha256": "2c161bd364f20b823aa2b5d047e142c8876dc88e46ee6f7e90a14bae0d510aa5"
+  }
+ }
+}

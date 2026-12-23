@@ -140,6 +140,12 @@ function ak_brand_schema_graph(): array {
 			$org['founder'][] = array_filter( array( '@type' => 'Person', 'name' => $name, 'jobTitle' => $role ) );
 		}
 	}
+	foreach ( preg_split( '/\R/', ak_brand_studio( 'own' ) ) as $line ) {
+		list( $name, $url ) = array_map( 'trim', array_pad( explode( '|', $line, 2 ), 2, '' ) );
+		if ( '' !== $name ) {
+			$org['brand'][] = array_filter( array( '@type' => 'Brand', 'name' => $name, 'url' => esc_url_raw( $url ) ) );
+		}
+	}
 	if ( ak_brand_studio( 'phone' ) ) {
 		$org['telephone'] = ak_brand_studio( 'phone' );
 	}

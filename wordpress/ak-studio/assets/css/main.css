@@ -115,7 +115,7 @@ button { font: inherit; color: inherit; }
 .link-arrow:hover .link-arrow__icon { transform: translate(2px, -2px); }
 
 /* Split headings: words rise from a mask. */
-.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 0.14em 0.08em 0.06em; margin: 0 -0.14em -0.08em -0.06em; } /* room for the overhang of the slanted letters */
 .w__in { display: inline-block; }
 
 /* ── Film grain over everything ───────────────────────────────────────── */
@@ -372,7 +372,7 @@ p.is-style-plate::after { content: ''; position: absolute; inset: auto -20% -40%
 .wp-block-group.is-style-cta :is(.wp-block-heading, .is-style-display, .is-style-display-xl) { font: 820 clamp(3rem, 8vw, 8.4rem)/0.9 var(--display); font-weight: 820; font-stretch: 70%; text-transform: uppercase; letter-spacing: -0.015em; max-width: 14ch; }
 :is(.wp-block-group.is-style-cta > .wp-block-group__inner-container, .wp-block-group.is-style-cta:not(:has(> .wp-block-group__inner-container))) > :not(.wp-block-heading):not(.is-style-eyebrow) { margin-left: auto; width: min(100%, 34rem); max-width: none; }
 :is(.wp-block-group.is-style-cta > .wp-block-group__inner-container, .wp-block-group.is-style-cta:not(:has(> .wp-block-group__inner-container))) > .wp-block-heading + * { margin-top: clamp(28px, 3vw, 44px); }
-.wp-block-group.is-style-cta p.is-style-lead { font-size: clamp(18px, 1.5vw, 22px); color: var(--ink-dim); }
+.wp-block-group.is-style-cta p.is-style-lead:not(#ak-a) { font-size: clamp(18px, 1.5vw, 22px); color: var(--ink-dim); max-width: none; } /* the button below starts at the same edge */
 
 /* Founder: a letter plate, a name, a role and a few lines. */
 .wp-block-group.is-style-founder { display: grid; gap: 14px; align-content: start; }
@@ -573,6 +573,15 @@ a.pill:hover { border-color: var(--accent); }
 .founders__photo img { width: 100%; height: auto; max-height: min(86svh, 900px); object-fit: cover; object-position: 50% 30%; }
 .founders figcaption { font: 500 12px/1.5 var(--mono); letter-spacing: 0.06em; color: var(--ink-dim); }
 .founders ~ .wp-block-columns .is-style-founder p.is-style-plate { display: none; }
+/* An upright photograph stands beside the heading and the founders' texts: heading level with its top, names with its foot. */
+@media (min-width: 901px) {
+	:is(.wp-block-group, .wp-block-group__inner-container):has(> .founders--tall) { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto 1fr auto; column-gap: clamp(32px, 5vw, 88px); }
+	:is(.wp-block-group, .wp-block-group__inner-container):has(> .founders--tall) > * { grid-column: 2; }
+	:is(.wp-block-group, .wp-block-group__inner-container) > .founders--tall:not(#ak-a) { grid-column: 1; grid-row: 1 / -1; align-self: start; margin-top: 0; position: sticky; top: calc(var(--head-h) + 24px); }
+	:is(.wp-block-group, .wp-block-group__inner-container) > .founders--tall + .wp-block-columns:not(#ak-a) { align-self: end; margin-top: var(--gap-head); }
+	.founders--tall .founders__photo img { max-height: none; }
+}
+@media (min-width: 901px) and (max-width: 1180px) { .founders--tall + .wp-block-columns:not(#ak-a) { flex-direction: column; } }
 
 /* ── One button stops what moves by itself ────────────────────────────── */
 .motion-btn {
@@ -656,12 +665,12 @@ a.pill:hover { border-color: var(--accent); }
 .svc__float img { width: 100%; height: 100%; object-fit: cover; }
 
 /* ── Work (AK block): feature cards ───────────────────────────────────── */
-.platforms__big { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: clamp(16px, 2vw, 28px); }
+.platforms__big { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(420px, 34%)), 1fr)); /* never more than two in a row */ gap: clamp(16px, 2vw, 28px); }
 .platform__link { display: grid; grid-template-rows: auto 1fr; height: 100%; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--bg-raise); transition: border-color 0.3s; }
 .platform__link:hover { border-color: var(--line-2); }
 .platform__media { position: relative; aspect-ratio: 16 / 10; background: #000; overflow: hidden; }
-.platform__media video, .platform__media img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); transition: transform 1.2s var(--ease-out); }
-.platform__link:hover .platform__media :is(video, img) { transform: scale(1.07); }
+.platform__media > video, .platform__media > img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); transition: transform 1.2s var(--ease-out); }
+.platform__link:hover .platform__media > :is(video, img) { transform: scale(1.07); }
 .platform__body { display: grid; gap: 14px; align-content: start; padding: clamp(22px, 2.4vw, 36px); }
 .platform__kind { font: 500 12px/1.3 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
 .platform__name { font: 820 clamp(34px, 4vw, 64px)/0.92 var(--display); font-weight: 820; font-stretch: 70%; text-transform: uppercase; }

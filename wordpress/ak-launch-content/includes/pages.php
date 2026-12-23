@@ -158,9 +158,9 @@ function ak_brand_seed_pages(): array {
 				)
 			) .
 			ak_b_section(
-				ak_b_eyebrow( 'Platforms we manage' ) .
+				ak_b_eyebrow( 'Our own projects' ) .
 				ak_b_display( 'We practise <em>what we sell.</em>' ) .
-				ak_b_lead( 'The studio manages two runway platforms — London Fashion Day and Odessa Fashion Day: 8 seasons in London, 33 in Odesa and SUMMER WEEKEND by OFD since 2015. Every service we offer, we use there first.' ) .
+				ak_b_lead( 'Two runway platforms, a fashion label and a magazine belong to the studio: London Fashion Day, Odessa Fashion Day, KEKA and PROMINENT. Every service we offer, we use there first.' ) .
 				ak_b_ak( 'work', array( 'layout' => 'feature', 'types' => 'platform', 'count' => 2 ) )
 			) .
 			ak_b_pattern( 'event' ) .
@@ -502,7 +502,7 @@ function ak_brand_seed_pages(): array {
 			'question'     => 'Who gets us seen?',
 			'image'        => 'ofd-s31-londonska-hotel.jpg',
 			'what'         => array(
-				'London Fashion Day’s eighth season is carried by twenty official media partners, alongside partners from law firms to colleges, and the magazines PROMINENT, Fashion Frontier and COOL’BABA, whose websites we built. We build the same kind of network around your business: a story worth telling, press materials that get opened, and relationships that last longer than one launch.',
+				'London Fashion Day’s eighth season is carried by twenty official media partners, alongside partners from law firms to colleges, our own PROMINENT Magazine, and the magazines Fashion Frontier and COOL’BABA, whose websites we built. We build the same kind of network around your business: a story worth telling, press materials that get opened, and relationships that last longer than one launch.',
 				'Paid promotion multiplies whatever it lands on, so we run it last and measure it honestly: Google and YouTube for people already searching, Instagram and Facebook for discovery, with budgets planned around your dates and reported in plain numbers.',
 			),
 			'get'          => array(
@@ -534,13 +534,13 @@ function ak_brand_seed_pages(): array {
 		'title'   => 'Work',
 		'slug'    => 'work',
 		'order'   => 2,
-		'excerpt' => 'Websites we built, shoots we directed and runway platforms we manage — the work of AK Brand Development Studio.',
+		'excerpt' => 'Websites we built, shoots we directed, and the runway platforms, fashion label and magazine we own — the work of AK Brand Development Studio.',
 		'content' =>
 			$header(
 				array(
 					'eyebrow' => 'Work',
 					'heading' => 'Websites, shoots, <em>shows and brands.</em>',
-					'lede'    => 'Our portfolio: websites we have designed and built, shoots and campaigns we have directed, and the runway platforms we manage.',
+					'lede'    => 'Our portfolio: websites we have designed and built, shoots and campaigns we have directed, and the runway platforms, fashion label and magazine we own.',
 					'size'    => 'compact',
 				),
 				'web-wall.jpg'
@@ -614,7 +614,7 @@ function ak_brand_seed_pages(): array {
 			ak_b_section(
 				ak_b_h( 'Why AK' ) .
 				ak_b_p( 'A is for Andrii Karakushan. K is for Kostiantyn Lieontiev. The studio carries our initials because the work is ours: we lead every project personally, and we bring to it what we have learned managing runway platforms, directing campaigns and building websites.' ) .
-				ak_b_p( 'AK Brand Development Studio brings strategy, identity, websites, photo and film, shows, PR and promotion under one roof — and manages the runway platforms London Fashion Day and Odessa Fashion Day.' ) .
+				ak_b_p( 'AK Brand Development Studio brings strategy, identity, websites, photo and film, shows, PR and promotion under one roof — and has four projects of its own: the runway platforms <a href="/work/london-fashion-day/">London Fashion Day</a> and <a href="/work/odessa-fashion-day/">Odessa Fashion Day</a>, the fashion label <a href="/work/keka/">KEKA</a> and <a href="/work/prominent-magazine/">PROMINENT Magazine</a>.' ) .
 				ak_b_h( 'What we believe' ) .
 				ak_b_list(
 					array(

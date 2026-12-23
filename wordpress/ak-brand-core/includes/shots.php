@@ -92,6 +92,12 @@ function ak_brand_shots_report() {
 			$sites[ $domain ] = $site;
 		}
 	}
+	// Websites whose host does not let the robot in start with the pictures that came with the plugin.
+	foreach ( (array) wp_json_file_decode( AK_BRAND_CORE_DIR . 'assets/shots/manifest.json', array( 'associative' => true ) ) as $domain => $shots ) {
+		if ( empty( $sites[ $domain ]['shots'] ) && is_array( $shots ) ) {
+			$sites[ $domain ] = array_merge( array( 'ok' => true ), $sites[ $domain ] ?? array(), array( 'shots' => $shots ) );
+		}
+	}
 	return array( 'checked' => (string) ( $data['checked'] ?? '' ), 'wall' => is_array( $data['wall'] ?? null ) ? $data['wall'] : array(), 'sites' => $sites );
 }
 
@@ -117,8 +123,14 @@ function ak_brand_shot_import( array $shot, string $domain, string $view ): int 
 	require_once ABSPATH . 'wp-admin/includes/image.php';
 	require_once ABSPATH . 'wp-admin/includes/media.php';
 	$tmp = wp_tempnam( $file );
-	$res = wp_safe_remote_get( trailingslashit( dirname( (string) ak_brand_studio( 'shots_source' ) ) ) . $file, array( 'timeout' => 30, 'stream' => true, 'filename' => $tmp, 'limit_response_size' => 6 * MB_IN_BYTES ) );
-	$dim = ! is_wp_error( $res ) && 200 === (int) wp_remote_retrieve_response_code( $res ) && hash_file( 'sha256', $tmp ) === $sha ? wp_getimagesize( $tmp ) : false;
+	$own = AK_BRAND_CORE_DIR . 'assets/shots/' . $file;
+	if ( is_readable( $own ) ) {
+		$got = copy( $own, $tmp );
+	} else {
+		$res = wp_safe_remote_get( trailingslashit( dirname( (string) ak_brand_studio( 'shots_source' ) ) ) . $file, array( 'timeout' => 30, 'stream' => true, 'filename' => $tmp, 'limit_response_size' => 6 * MB_IN_BYTES ) );
+		$got = ! is_wp_error( $res ) && 200 === (int) wp_remote_retrieve_response_code( $res );
+	}
+	$dim = $got && hash_file( 'sha256', $tmp ) === $sha ? wp_getimagesize( $tmp ) : false;
 	if ( ! $dim || 'image/jpeg' !== $dim['mime'] || $dim[0] < 300 || $dim[0] > 6000 || $dim[1] > 6000 ) {
 		wp_delete_file( $tmp );
 		return 0;

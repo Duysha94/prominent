@@ -45,7 +45,7 @@ function ak_brand_seed_seo(): array {
 
 		'page:about'                              => array(
 			't' => 'About AK Brand Development Studio — London Studio',
-			'd' => 'AK Brand Development Studio is an independent London studio founded by Andrii Karakushan and Kostiantyn Lieontiev, who manage London and Odessa Fashion Day.',
+			'd' => 'AK Brand Development Studio, London: founded by Andrii Karakushan and Kostiantyn Lieontiev. Home of London and Odessa Fashion Day, KEKA and PROMINENT.',
 			'k' => 'AK Brand Development Studio',
 			's' => array( 'AK Studio London', 'AK brand studio', 'akbrand.studio' ),
 			'r' => array( 'Andrii Karakushan', 'Kostiantyn Lieontiev', 'independent creative studio London', 'brand development studio London' ),
@@ -199,7 +199,7 @@ function ak_brand_seed_seo(): array {
 		),
 		'project:prominent-magazine'              => array(
 			't' => 'Fashion Magazine Website: PROMINENT Magazine London',
-			'd' => 'A fashion magazine website for PROMINENT, the London fashion and culture magazine: collections, designer interviews, jewellery and beauty.',
+			'd' => 'A fashion magazine website for PROMINENT, our own London fashion and culture magazine: collections, designer interviews, jewellery and beauty.',
 			'k' => 'fashion magazine website',
 			's' => array( 'magazine website design', 'online magazine website', 'editorial website' ),
 			'r' => array( 'PROMINENT Magazine', 'London fashion magazine' ),
@@ -328,7 +328,7 @@ function ak_brand_seed_seo(): array {
 
 		'project:keka'                            => array(
 			't' => 'KEKA Fashion Brand — Positioning, Campaigns & Runway',
-			'd' => 'KEKA, a fashion brand beyond gender, age and convention: on the runway in London and Milan, with positioning, campaigns and website by our studio.',
+			'd' => 'KEKA, our own fashion brand beyond gender, age and convention: on the runway in London, Milan, Tbilisi and Odesa, with campaigns and website by our studio.',
 			'k' => 'KEKA fashion brand',
 			's' => array( 'KEKA', 'KEKA label', 'KEKA design' ),
 			'r' => array( 'gender-free fashion', 'brand development for fashion labels' ),

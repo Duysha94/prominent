@@ -36,7 +36,7 @@ function ak_brand_seed_patterns(): array {
 		'founders' => array(
 			'title'   => 'Founders’ photograph',
 			'where'   => 'one photograph for Home and Studio; until it is chosen both show the letters A and K',
-			'content' => ak_b_ak( 'founders' ),
+			'content' => ak_b_ak( 'founders', ak_brand_founders_photo() ),
 		),
 		'footer' => array(
 			'title'   => 'Site footer',
@@ -61,11 +61,13 @@ function ak_brand_seed_patterns(): array {
 								$link( 'PR &amp; promotion', '/services/pr-and-promotion/' ),
 							)
 						),
-						ak_b_eyebrow( 'Platforms we manage' ) .
+						ak_b_eyebrow( 'Our own projects' ) .
 						ak_b_list(
 							array(
 								$link( 'London Fashion Day', 'https://londonfashionday.co.uk/' ),
 								$link( 'Odessa Fashion Day', 'https://ofd.org.ua/' ),
+								$link( 'KEKA', 'https://keka.design/' ),
+								$link( 'PROMINENT Magazine', 'https://prominentmagazine.co.uk/' ),
 							)
 						),
 						ak_b_eyebrow( 'Site' ) .
@@ -163,6 +165,16 @@ function ak_brand_season(): array {
 		'secondaryUrl'    => '/show-in-london/',
 		'anchor'          => 'season',
 	);
+}
+
+/**
+ * The photograph of the founders, brought into the media library.
+ *
+ * @return array<string,mixed> Attributes of the block.
+ */
+function ak_brand_founders_photo(): array {
+	$id = ak_brand_import_file( AK_BRAND_CORE_DIR . 'assets/founders.jpg', 'ak-founders.jpg', array( 'alt' => 'Andrii Karakushan and Kostiantyn Lieontiev, the founders of AK Brand Development Studio, together on the runway between two rows of guests.' ) );
+	return $id ? array( 'imageId' => $id, 'imageUrl' => (string) wp_get_attachment_url( $id ) ) : array();
 }
 
 /**
