@@ -12,6 +12,7 @@ add_action(
 	static function () {
 		load_theme_textdomain( 'ak-studio', get_theme_file_path( 'languages' ) );
 		add_theme_support( 'title-tag' );
+		add_theme_support( 'automatic-feed-links' ); // The journal's feed; AK Brand Core leaves out the empty ones.
 		add_theme_support( 'post-thumbnails' );
 		add_theme_support( 'responsive-embeds' );
 		add_theme_support( 'align-wide' );

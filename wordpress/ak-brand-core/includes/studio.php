@@ -24,6 +24,7 @@ function ak_brand_studio_fields(): array {
 			'email'       => array( 'Studio email', 'ak@akbrand.studio', 'email' ),
 			'phone'       => array( 'Phone', '', 'text', 'Search engines get it. To show it on a page or in the footer, write [ak_studio_phone] there: it stays hidden while this is empty.' ),
 			'city'        => array( 'City', 'London', 'text', 'Shown in the phone menu and given to search engines.' ),
+			'area'        => array( 'Where you work (for search engines)', "United Kingdom\nEurope\nUkraine\nOnline, worldwide", 'textarea', 'One per line.' ),
 			'founders'    => array( 'Founders (for search engines)', "Andrii Karakushan | Co-founder — digital, identity and media\nKostiantyn Lieontiev | Co-founder — fashion production and brand strategy", 'textarea', 'One per line: name | role. The founders’ cards on the pages are edited on those pages.' ),
 			'own'         => array( 'Own projects (for search engines)', "London Fashion Day | https://londonfashionday.co.uk/\nOdessa Fashion Day | https://ofd.org.ua/\nKEKA | https://keka.design/\nPROMINENT Magazine | https://prominentmagazine.co.uk/", 'textarea', 'One per line: name | address. The cards on the Home page and the list in the footer are edited there.' ),
 		),

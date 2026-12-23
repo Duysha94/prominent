@@ -210,7 +210,7 @@ function ak_brand_brief_form( array $args = array() ): string {
 		$js[ $key ] = ak_brand_brief_message( $texts, $key );
 	}
 
-	$field = static function ( string $name, string $key, string $type, string $attrs, bool $required = false ) use ( $f, $t, $texts ): string {
+	$field = static function ( string $name, string $key, string $type, string $attrs, bool $required = false ) use ( $f, $t ): string {
 		$label = $t( $key );
 		if ( '' === trim( wp_strip_all_tags( $label ) ) ) {
 			if ( ! $required ) {

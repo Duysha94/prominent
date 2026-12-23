@@ -623,9 +623,10 @@ function ak_bk_render_screens( array $a ): string {
 	$domain = wp_strip_all_tags( (string) ( $a['domain'] ?? '' ) );
 	$glow   = preg_match( '/^#[0-9a-f]{3,8}$/i', (string) ( $a['accent'] ?? '' ) ) ? ' style="--glow:' . esc_attr( $a['accent'] ) . '"' : '';
 	$out    = '<div class="screens ak-wide"' . $glow . '>' . $stage;
-	$zoom   = static function ( array $p, string $sizes, string $size ): string {
+	$number = 0;
+	$zoom   = static function ( array $p, string $sizes, string $size ) use ( $domain, &$number ): string {
 		$full = ! empty( $p['id'] ) ? (string) wp_get_attachment_url( (int) $p['id'] ) : (string) $p['url'];
-		return '<a class="screens__zoom" href="' . esc_url( $full ) . '" aria-label="' . esc_attr( ak_brand_word( 'enlarge' ) ) . '">' . ak_bk_image( (int) ( $p['id'] ?? 0 ), (string) $p['url'], $sizes, array( 'alt' => '' ), $size ) . '</a>';
+		return '<a class="screens__zoom" href="' . esc_url( $full ) . '" aria-label="' . esc_attr( ak_brand_word( 'enlarge' ) . ': ' . trim( $domain . ' ' . ( ++$number ) ) ) . '">' . ak_bk_image( (int) ( $p['id'] ?? 0 ), (string) $p['url'], $sizes, array( 'alt' => '' ), $size ) . '</a>';
 	};
 	if ( $pages ) {
 		$out .= '<div class="screens__pages">';

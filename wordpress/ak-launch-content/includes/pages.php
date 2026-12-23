@@ -94,11 +94,11 @@ function ak_brand_seed_pages(): array {
 			ak_b_ak(
 				'hero',
 				array(
-					'slate'          => 'London — Brand development studio',
+					'slate'          => 'Branding agency — London, Europe, Ukraine, online',
 					'row1'           => 'From the initial idea',
 					'row2'           => 'To international <em>presence</em>',
 					'row3'           => 'Brands · Websites · Shoots · Shows',
-					'lede'           => 'We help people and businesses build brands that get noticed — strategy and identity, websites and online stores, photo and film, launches, shows, PR and promotion. One London studio, one team, from the first idea to international presence.',
+					'lede'           => 'We help people and businesses build brands that get noticed — strategy and identity, websites and online stores, photo and film, launches, shows, PR and promotion. One London studio, one team, working across the UK, Europe and Ukraine.',
 					'primaryLabel'   => 'Start a project',
 					'primaryUrl'     => '#brief-form',
 					'secondaryLabel' => 'See our work',
@@ -122,7 +122,7 @@ function ak_brand_seed_pages(): array {
 				ak_b_eyebrow( 'What we do' ) .
 				ak_b_display( 'You bring the idea. <em>We make it seen.</em>', 2, 'display-xl' ) .
 				ak_b_p( 'A fashion label, a beauty salon, an interiors company, an online shop, a magazine, a personal brand — whatever you are building, it needs the same things to succeed: a clear position, an identity people remember, a website that sells, pictures worth sharing, a launch, and a reason for the press to care.' ) .
-				ak_b_p( 'We do all of it under one roof, as a branding agency in London. Two founders, one letter each — Andrii Karakushan and Kostiantyn Lieontiev — with the crews, venues and media partners we have built over fifteen years of producing fashion events and campaigns.' ) .
+				ak_b_p( 'We do all of it under one roof, as a branding agency based in London and working online across the UK, Europe and Ukraine. Two founders, one letter each — Andrii Karakushan and Kostiantyn Lieontiev — with the crews, venues and media partners we have built over fifteen years of producing fashion events and campaigns.' ) .
 				ak_b_p( '<a href="/about/">Meet the studio</a>' ),
 				'statement'
 			) .
@@ -207,13 +207,13 @@ function ak_brand_seed_pages(): array {
 				array(
 					'eyebrow' => 'Services',
 					'heading' => 'Everything your brand needs <em>to be seen.</em>',
-					'lede'    => 'Six services, one team. Take a single service, or hand us the whole journey from first idea to international presence.',
+					'lede'    => 'Six brand development services, one team. Take a single service, or hand us the whole journey from first idea to international presence.',
 				)
 			) .
 			ak_b_section( ak_b_ak( 'services', array( 'excludeCurrent' => false ) ) ) .
 			ak_b_section(
 				ak_b_h( 'One brief, one team' ) .
-				ak_b_p( 'Our brand development services run in one studio in London. Most growing businesses end up managing five suppliers: a strategist, a designer, a web developer, a photographer and an agency for ads. Each does good work; none of it adds up. We run every discipline in-house and in sequence, so the positioning decided in week one is the one that appears on the website, in the campaign and in the ad.' ) .
+				ak_b_p( 'Our brand development services are run from one studio in London, in person and online, for clients across the UK, Europe and Ukraine. Most growing businesses end up managing five suppliers: a strategist, a designer, a web developer, a photographer and an agency for ads. Each does good work; none of it adds up. We run every discipline in-house and in sequence, so the positioning decided in week one is the one that appears on the website, in the campaign and in the ad.' ) .
 				ak_b_p( 'It also means one person accountable for the result. Every project is led by one of the founders, with the same crews, venues and media partners we rely on for the platforms we manage.' ) .
 				ak_b_h( 'Ways to work with us' ) .
 				ak_b_list(
@@ -244,7 +244,7 @@ function ak_brand_seed_pages(): array {
 						array( 'Who do you work with?', 'Fashion labels and designers, beauty and lifestyle businesses, shops, salons, studios, magazines and founders building a personal brand. If your business needs to look right and be seen, we can help.' ),
 						array( 'What does it cost?', 'It depends on the scope, so prices are given on request. Send a brief and you will receive a written proposal with the fee before any work begins.' ),
 						array( 'Can you take over a website we already have?', 'Yes. We will look at what you have, tell you honestly what is worth keeping, and either improve it or rebuild it.' ),
-						array( 'Where do you work?', 'The studio is in London. We have managed shows and directed campaigns in London, Odesa, Paris, Dubai, Vienna and Milan, and we work with clients wherever they are.' ),
+						array( 'Where do you work?', 'The studio is in London, and we work online with clients across the UK, Europe and Ukraine. We have managed shows and directed campaigns in London, Odesa, Paris, Dubai, Vienna and Milan.' ),
 						array( 'How soon can you start?', 'It depends on the scope. If you are working towards a fixed date — a launch, an opening, a show — put it in the brief and we will tell you honestly whether it can be done well in the time.' ),
 					)
 				)
@@ -287,12 +287,12 @@ function ak_brand_seed_pages(): array {
 			'title'        => 'Brand strategy',
 			'short'        => 'Brand strategy',
 			'slug'         => 'brand-strategy',
-			'h2'           => 'A brand strategy agency in London',
-			'intro'        => 'AK Brand Development Studio is a brand strategy agency in London for new businesses, relaunches and founders who want a clear position before they spend money on design, a website or advertising.',
+			'h2'           => 'A brand strategy agency for the UK, Europe and Ukraine',
+			'intro'        => 'AK Brand Development Studio is a London-based brand strategy agency for new businesses, relaunches and founders across the UK, Europe and Ukraine who want a clear position before they spend money on design, a website or advertising.',
 			'order'        => 1,
 			'eyebrow'      => 'Service 01 — Strategy',
 			'heading'      => 'Know who you are <em>before you design anything.</em>',
-			'lede'         => 'The work before the logo: what your brand is, who it is for, and why anyone should choose it. For new businesses, relaunches and founders building a personal brand.',
+			'lede'         => 'Brand strategy is the work before the logo: what your brand is, who it is for, and why anyone should choose it. For new businesses, relaunches and founders building a personal brand.',
 			'question'     => 'Who are we?',
 			'image'        => 'lfd-s7-campaign-on-set.jpg',
 			'what'         => array(
@@ -328,12 +328,12 @@ function ak_brand_seed_pages(): array {
 			'title'        => 'Brand identity & creative direction',
 			'short'        => 'Identity & creative direction',
 			'slug'         => 'brand-identity',
-			'h2'           => 'Brand identity design in London',
-			'intro'        => 'We do brand identity design in London for fashion labels, beauty and lifestyle businesses, shops, salons and founders: logo, type, colour, packaging and the creative direction that keeps them consistent.',
+			'h2'           => 'Brand identity design, wherever your brand lives',
+			'intro'        => 'We do brand identity design for fashion labels, beauty and lifestyle businesses, shops, salons and founders across the UK, Europe and Ukraine: logo, type, colour, packaging and the creative direction that keeps them consistent.',
 			'order'        => 2,
 			'eyebrow'      => 'Service 02 — Identity',
 			'heading'      => 'An identity that works <em>at every size.</em>',
-			'lede'         => 'How your brand looks and sounds — designed to hold up on a sign, a label, a website and a six-second ad.',
+			'lede'         => 'Brand identity design: how your brand looks and sounds, made to hold up on a sign, a label, a website and a six-second ad.',
 			'question'     => 'What do we look like?',
 			'image'        => 'lfd-s8-campaign-close-up.jpg',
 			'what'         => array(
@@ -368,12 +368,12 @@ function ak_brand_seed_pages(): array {
 			'title'        => 'Website development & digital',
 			'short'        => 'Websites & digital',
 			'slug'         => 'website-development',
-			'h2'           => 'Website design in London',
-			'intro'        => 'We do website design in London for brands, shops, salons and studios: brand websites, online stores and booking sites, designed and built by one team and handed over ready for you to update.',
+			'h2'           => 'Website development for brands, shops and salons',
+			'intro'        => 'We do website design and website development from London for brands, shops, salons and studios across the UK, Europe and Ukraine: brand websites, online stores and booking sites, designed and built by one team and handed over ready for you to update.',
 			'order'        => 3,
 			'eyebrow'      => 'Service 03 — Websites',
 			'heading'      => 'Websites that turn attention <em>into orders.</em>',
-			'lede'         => 'Websites, online stores and booking sites — fast on a phone, clear on the first screen and easy for you to update.',
+			'lede'         => 'Website development, from brand sites to online stores and booking — fast on a phone, clear on the first screen and easy for you to update.',
 			'question'     => 'Who builds the site?',
 			'image'        => 'web-wall.jpg',
 			'what'         => array(
@@ -411,12 +411,12 @@ function ak_brand_seed_pages(): array {
 			'title'        => 'Photo & film production',
 			'short'        => 'Photo & film',
 			'slug'         => 'photo-video-production',
-			'h2'           => 'Photo and film production in London',
-			'intro'        => 'Our photo and film production in London covers fashion campaigns, lookbooks, product shoots and brand films, with concept, casting, crew, locations and post-production run by one producer.',
+			'h2'           => 'Photo and video production in London, Ukraine and across Europe',
+			'intro'        => 'Our photo and video production covers fashion campaigns, lookbooks, product shoots and brand films, with concept, casting, crew, locations and post-production run by one producer.',
 			'order'        => 4,
 			'eyebrow'      => 'Service 04 — Photo & film',
 			'heading'      => 'Campaigns and films, <em>produced end to end.</em>',
-			'lede'         => 'Campaigns, lookbooks, product shoots and films — concept, casting, crew and post-production, from the team that directs the campaigns of London Fashion Day and Odessa Fashion Day.',
+			'lede'         => 'Photo and video production for campaigns, lookbooks, product shoots and films — concept, casting, crew and post-production, from the team that directs the campaigns of London Fashion Day and Odessa Fashion Day.',
 			'question'     => 'Who shoots this?',
 			'image'        => 'lfd-s7-campaign-regent-street.jpg',
 			'what'         => array(
@@ -452,12 +452,12 @@ function ak_brand_seed_pages(): array {
 			'title'        => 'Fashion show & event production',
 			'short'        => 'Shows & events',
 			'slug'         => 'fashion-show-production',
-			'h2'           => 'Fashion show production in London',
-			'intro'        => 'Our fashion show production in London is run by the team that manages London Fashion Day: runway shows, presentations, product launches and brand events, from the concept to the last look on stage.',
+			'h2'           => 'Fashion show production in London, Odesa and beyond',
+			'intro'        => 'Our fashion show production is run by the team that manages London Fashion Day and Odessa Fashion Day: runway shows, presentations, product launches and brand events, from the concept to the last look on stage.',
 			'order'        => 5,
 			'eyebrow'      => 'Service 05 — Shows & events',
 			'heading'      => 'Shows and launches by the people <em>who run the runway.</em>',
-			'lede'         => 'Runway shows, presentations, product launches and events — by the team that manages London Fashion Day and Odessa Fashion Day.',
+			'lede'         => 'Fashion show production, presentations, product launches and events — by the team that runs London Fashion Day and Odessa Fashion Day.',
 			'question'     => 'Who produces the show?',
 			'image'        => 'lfd-s7-gorsset.jpg',
 			'what'         => array(
@@ -493,12 +493,12 @@ function ak_brand_seed_pages(): array {
 			'title'        => 'PR & promotion',
 			'short'        => 'PR & promotion',
 			'slug'         => 'pr-and-promotion',
-			'h2'           => 'A fashion PR agency in London',
-			'intro'        => 'We work as a fashion PR agency in London for labels, designers, beauty and lifestyle brands: press coverage, media partnerships and paid campaigns, planned together so attention turns into customers.',
+			'h2'           => 'A fashion PR agency for the UK, Europe and Ukraine',
+			'intro'        => 'We work as a fashion PR agency for labels, designers, beauty and lifestyle brands across the UK, Europe and Ukraine: press coverage, media partnerships and paid campaigns, planned together so attention turns into customers.',
 			'order'        => 6,
 			'eyebrow'      => 'Service 06 — PR & promotion',
 			'heading'      => 'Be written about. <em>Be seen.</em>',
-			'lede'         => 'Press, partnerships and paid campaigns — two disciplines with equal weight: earning coverage and buying attention that turns into customers.',
+			'lede'         => 'Fashion PR, partnerships and paid campaigns — two disciplines with equal weight: earning coverage and buying attention that turns into customers.',
 			'question'     => 'Who gets us seen?',
 			'image'        => 'ofd-s31-londonska-hotel.jpg',
 			'what'         => array(
@@ -540,7 +540,7 @@ function ak_brand_seed_pages(): array {
 				array(
 					'eyebrow' => 'Work',
 					'heading' => 'Websites, shoots, <em>shows and brands.</em>',
-					'lede'    => 'Our portfolio: websites we have designed and built, shoots and campaigns we have directed, and the runway platforms, fashion label and magazine we own.',
+					'lede'    => 'Our creative agency portfolio: websites we have designed and built, shoots and campaigns we have directed, and the runway platforms, fashion label and magazine we own.',
 					'size'    => 'compact',
 				),
 				'web-wall.jpg'
@@ -554,13 +554,13 @@ function ak_brand_seed_pages(): array {
 		'title'   => 'Show in London',
 		'slug'    => 'show-in-london',
 		'order'   => 3,
-		'excerpt' => 'Show your collection at London Fashion Day, the independent runway platform our studio manages — how selection works, and how we help designers arrive ready.',
+		'excerpt' => 'Show your collection at London Fashion Day, our own independent runway platform — how selection works, and how we help designers arrive ready.',
 		'content' =>
 			$header(
 				array(
 					'eyebrow' => 'For designers',
 					'heading' => 'Your collection, <em>on a London runway.</em>',
-					'lede'    => 'Our studio manages London Fashion Day — the independent runway platform for emerging and independent designers. Here is how a place works, and how we can help you arrive ready.',
+					'lede'    => 'A runway show in London for emerging and independent designers: our studio owns and runs London Fashion Day. Here is how a place works, and how we can help you arrive ready.',
 				),
 				'still-lfd-westminster-9.jpg'
 			) .
@@ -590,7 +590,7 @@ function ak_brand_seed_pages(): array {
 					)
 				) .
 				ak_b_h( 'Showing in Ukraine' ) .
-				ak_b_p( '<a href="https://ofd.org.ua/">Odessa Fashion Day</a>, which our studio also manages, has presented Ukrainian designers in Odesa since 2010 — 33 seasons, the 33rd on 6–8 November 2026 — and its summer edition, SUMMER WEEKEND by OFD, since 2015. Designers can apply through the OFD website.' )
+				ak_b_p( '<a href="https://ofd.org.ua/">Odessa Fashion Day</a>, which our studio also owns and runs, has presented Ukrainian designers in Odesa since 2010 — 33 seasons, the 33rd on 6–8 November 2026 — and its summer edition, SUMMER WEEKEND by OFD, since 2015. Designers can apply through the OFD website.' )
 			) .
 			ak_b_section( ak_b_gallery( array( 'lfd-s7-gorsset.jpg', 'lfd-s6-lcca-showcase.jpg', 'lfd-s5-elen-ost.jpg', 'lfd-s6-sara-k-couture.jpg', 'lfd-s7-riri-couture.jpg', 'lfd-s6-mogardi.jpg' ) ) ) .
 			ak_seed_cta(),
@@ -702,7 +702,7 @@ function ak_brand_seed_pages(): array {
 				array(
 					'eyebrow' => 'Start a project',
 					'heading' => 'Tell us what <em>you’re building.</em>',
-					'lede'    => 'The more we know, the better the first answer. Tell us about your business, the date you’re working towards and what you need — we read every brief ourselves.',
+					'lede'    => 'Start a project with a few lines about your business, the date you’re working towards and what you need. We read every brief ourselves, and the more we know, the better the first answer.',
 					'size'    => 'compact',
 				)
 			) .
@@ -719,7 +719,7 @@ function ak_brand_seed_pages(): array {
 							)
 						) .
 						ak_b_h( 'Prefer email?' ) .
-						ak_b_p( 'Write to ' . $mail . '. The studio is in London and works with clients wherever they are.' ) .
+						ak_b_p( 'Write to ' . $mail . '. The studio is in London and works online with clients across the UK, Europe and Ukraine.' ) .
 						ak_b_h( 'Designers' ) .
 						ak_b_p( 'Looking to show your collection at London Fashion Day? Start with <a href="/show-in-london/">Show in London</a>.' ),
 					),

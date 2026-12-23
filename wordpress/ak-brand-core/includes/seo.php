@@ -16,7 +16,10 @@ function ak_brand_seo_plugin_active(): bool {
  * One-sentence description of the current view.
  */
 function ak_brand_seo_description(): string {
-	$text = '';
+	$text = ! ak_brand_seo_plugin_active() && ( is_singular() || is_home() ) ? (string) get_post_meta( get_queried_object_id(), '_yoast_wpseo_metadesc', true ) : '';
+	if ( '' !== $text ) {
+		return $text;
+	}
 	if ( is_front_page() ) {
 		$front = (int) get_option( 'page_on_front' );
 		$text  = $front ? get_post_field( 'post_excerpt', $front ) : '';
@@ -61,6 +64,17 @@ function ak_brand_seo_image(): ?array {
 	return null;
 }
 
+/* Without an SEO plugin: the title and description written for Yoast still serve. */
+add_filter(
+	'pre_get_document_title',
+	static function ( $title ) {
+		if ( '' !== (string) $title || ak_brand_seo_plugin_active() || ! ( is_singular() || is_home() ) ) {
+			return $title;
+		}
+		return esc_html( (string) get_post_meta( get_queried_object_id(), '_yoast_wpseo_title', true ) );
+	}
+);
+
 add_filter(
 	'document_title_parts',
 	static function ( $parts ) {
@@ -86,7 +100,7 @@ add_action(
 		$desc  = ak_brand_seo_description();
 		$title = wp_get_document_title();
 		$url   = is_singular() ? get_permalink() : ( is_front_page() ? home_url( '/' ) : ( is_post_type_archive( 'ak_project' ) ? get_post_type_archive_link( 'ak_project' ) : '' ) );
-		if ( is_home() && ! is_front_page() || is_category() || is_tag() || is_tax() ) {
+		if ( ( is_home() && ! is_front_page() ) || is_category() || is_tag() || is_tax() ) {
 			$url = get_pagenum_link( max( 1, (int) get_query_var( 'paged' ) ), false ); // WordPress itself names an address only for single pages.
 			$url = strtok( $url, '?' );
 			echo "\n" . '<link rel="canonical" href="' . esc_url( $url ) . '">';
@@ -115,6 +129,15 @@ add_action(
 );
 
 /**
+ * Where the studio works, for search engines: Settings → AK Studio, one place per line.
+ *
+ * @return array<int,array<string,string>>
+ */
+function ak_brand_area_served(): array {
+	return array_map( static fn( $place ) => array( '@type' => 'Place', 'name' => $place ), array_values( array_filter( array_map( 'trim', preg_split( '/\R/', ak_brand_studio( 'area' ) ) ) ) ) );
+}
+
+/**
  * Structured data graph for the current view.
  *
  * @return array<int,array<string,mixed>>
@@ -131,7 +154,7 @@ function ak_brand_schema_graph(): array {
 		'email'       => ak_brand_studio( 'email' ),
 		'description' => ak_brand_studio( 'description' ),
 		'address'     => array( '@type' => 'PostalAddress', 'addressLocality' => ak_brand_studio( 'city' ), 'addressCountry' => 'GB' ),
-		'areaServed'  => 'Worldwide',
+		'areaServed'  => ak_brand_area_served(),
 		'knowsAbout'  => array_values( array_map( 'ak_brand_short_title', ak_brand_service_pages() ) ),
 	);
 	foreach ( preg_split( '/\R/', ak_brand_studio( 'founders' ) ) as $line ) {
@@ -174,12 +197,13 @@ function ak_brand_schema_graph(): array {
 	if ( is_page() && $services && (int) wp_get_post_parent_id( get_queried_object_id() ) === (int) $services->ID ) {
 		$graph[] = array(
 			'@type'       => 'Service',
+			'@id'         => get_permalink() . '#service',
 			'name'        => get_the_title(),
 			'serviceType' => get_the_title(),
 			'description' => ak_brand_seo_description(),
 			'url'         => get_permalink(),
 			'provider'    => array( '@id' => $orgid ),
-			'areaServed'  => 'Worldwide',
+			'areaServed'  => ak_brand_area_served(),
 		);
 	}
 
@@ -233,6 +257,7 @@ function ak_brand_schema_graph(): array {
 		} else {
 			$graph[] = array(
 				'@type'       => 'CreativeWork',
+				'@id'         => get_permalink() . '#project',
 				'name'        => get_the_title(),
 				'description' => ak_brand_seo_description(),
 				'url'         => get_permalink(),
@@ -357,11 +382,51 @@ add_filter(
 			return $graph;
 		}
 		foreach ( ak_brand_schema_graph() as $piece ) {
-			if ( in_array( $piece['@type'] ?? '', array( 'Service', 'Event' ), true ) ) {
-				$graph[] = $piece;
+			if ( in_array( $piece['@type'] ?? '', array( 'Service', 'Event', 'CreativeWork' ), true ) ) {
+				$graph[] = array_filter( $piece );
+			}
+		}
+		// An entry signed with a sign-in name is signed by the studio instead.
+		if ( is_singular( 'post' ) && ak_brand_signs_itself( (int) get_queried_object()->post_author ) ) {
+			$org   = array( '@id' => home_url( '/' ) . '#organization' );
+			$graph = array_values( array_filter( $graph, static fn( $piece ) => ! in_array( 'Person', (array) ( $piece['@type'] ?? '' ), true ) ) );
+			foreach ( $graph as $i => $piece ) {
+				if ( isset( $piece['author'] ) ) {
+					$graph[ $i ]['author'] = $org;
+				}
 			}
 		}
 		return $graph;
+	}
+);
+
+/* Yoast's own card of the studio, completed: founders, own brands, services, city and where it works. */
+add_filter(
+	'wpseo_schema_organization',
+	static function ( $data ) {
+		if ( ! is_array( $data ) ) {
+			return $data;
+		}
+		$own = ak_brand_schema_graph()[0];
+		return $data + array_filter( array_intersect_key( $own, array_flip( array( 'founder', 'brand', 'areaServed', 'knowsAbout', 'address', 'email', 'telephone', 'sameAs' ) ) ) );
+	}
+);
+
+/* Breadcrumbs in search results: Home → Work → project and Home → Journal → category, not Home → project. */
+add_filter(
+	'wpseo_breadcrumb_links',
+	static function ( $crumbs ) {
+		if ( ! is_array( $crumbs ) || ! $crumbs ) {
+			return $crumbs;
+		}
+		$above = is_singular( 'ak_project' ) || is_tax( 'ak_project_type' ) ? get_page_by_path( 'work' ) : null;
+		if ( is_category() || is_tag() ) {
+			$above = get_post( (int) get_option( 'page_for_posts' ) );
+		}
+		if ( $above && 'publish' === $above->post_status && ! in_array( $above->ID, array_column( $crumbs, 'id' ), true ) ) {
+			array_splice( $crumbs, count( $crumbs ) > 1 ? 1 : 0, 0, array( array( 'url' => (string) get_permalink( $above ), 'text' => get_the_title( $above ), 'id' => $above->ID ) ) );
+		}
+		return $crumbs;
 	}
 );
 
@@ -369,13 +434,84 @@ add_filter(
 add_filter( 'wpseo_sitemap_exclude_taxonomy', static fn( $exclude, $taxonomy ) => in_array( $taxonomy, array( 'ak_capability', 'ak_relationship' ), true ) ? true : $exclude, 10, 2 );
 add_filter( 'wpseo_sitemap_exclude_author', static fn() => array() );
 
-/* Author pages would publish the login name of whoever wrote an entry: send them home. */
+/* ── Names ───────────────────────────────────────────────────────────────
+   Entries are signed with the name in the author's profile. Where that is
+   still the sign-in name, or the author is gone, the studio signs instead,
+   everywhere it shows. */
+
+function ak_brand_signs_itself( int $user_id ): bool {
+	$user = $user_id ? get_userdata( $user_id ) : false;
+	return ! $user || in_array( mb_strtolower( $user->display_name ), array( mb_strtolower( $user->user_login ), mb_strtolower( $user->user_nicename ) ), true );
+}
+
+add_filter(
+	'get_the_author_display_name',
+	static fn( $name, $user_id = 0 ) => ! is_admin() && ak_brand_signs_itself( (int) $user_id ) ? ak_brand_studio( 'name' ) : $name,
+	10,
+	2
+);
+add_filter(
+	'the_author',
+	static function ( $name ) {
+		$post = get_post();
+		return ! is_admin() && $post && ak_brand_signs_itself( (int) $post->post_author ) ? ak_brand_studio( 'name' ) : $name;
+	}
+);
+add_filter(
+	'wpseo_meta_author',
+	static fn( $name, $presentation = null ) => ak_brand_signs_itself( (int) ( $presentation->source->post_author ?? 0 ) ) ? ak_brand_studio( 'name' ) : $name,
+	10,
+	2
+);
+add_filter(
+	'oembed_response_data',
+	static function ( $data, $post ) {
+		if ( ak_brand_signs_itself( (int) $post->post_author ) ) {
+			$data['author_name'] = ak_brand_studio( 'name' );
+		}
+		$data['author_url'] = home_url( '/' );
+		return $data;
+	},
+	20,
+	2
+);
+
+/* The list of the site's users is for the people who work on it. */
+add_filter(
+	'rest_endpoints',
+	static function ( $endpoints ) {
+		if ( ! is_user_logged_in() ) {
+			unset( $endpoints['/wp/v2/users'], $endpoints['/wp/v2/users/(?P<id>[\d]+)'] );
+		}
+		return $endpoints;
+	}
+);
+
+/* There are no author pages: home, before WordPress can turn a number into a name. */
 add_action(
 	'template_redirect',
 	static function () {
-		if ( is_author() ) {
+		if ( is_author() || '' !== (string) get_query_var( 'author' ) || '' !== (string) get_query_var( 'author_name' ) ) {
 			wp_safe_redirect( home_url( '/' ), 301 );
 			exit;
 		}
-	}
+	},
+	0
 );
+
+/* The two groupings kept for the studio's own use stay out of search results; Yoast is told the same in its settings. */
+add_filter(
+	'wp_robots',
+	static fn( $robots ) => is_tax( array( 'ak_capability', 'ak_relationship' ) ) ? array( 'noindex' => true, 'follow' => true ) : $robots,
+	20
+);
+
+/* One feed, of the journal: comments are closed, so their feeds are always empty. And no tags that only describe WordPress itself. */
+add_filter( 'feed_links_show_comments_feed', '__return_false' );
+add_filter( 'feed_links_extra_show_post_comments_feed', '__return_false' );
+add_filter( 'feed_links_extra_show_author_feed', '__return_false' );
+remove_action( 'wp_head', 'rsd_link' );
+remove_action( 'wp_head', 'wp_generator' );
+remove_action( 'wp_head', 'wp_shortlink_wp_head', 10 );
+remove_action( 'template_redirect', 'wp_shortlink_header', 11 );
+add_filter( 'the_generator', '__return_empty_string' );

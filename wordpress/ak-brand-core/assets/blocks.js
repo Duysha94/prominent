@@ -95,8 +95,8 @@
 						return el( Control, { key: f.key, label: f.label, help: f.help, value: item[ f.key ] || '', onChange: function ( v ) { var p = {}; p[ f.key ] = v; update( i, p ); }, __nextHasNoMarginBottom: true } );
 					} ),
 					el( 'div', { className: 'ak-repeater__actions' },
-						el( c.Button, { variant: 'tertiary', onClick: function () { move( i, -1 ); }, disabled: 0 === i }, '↑' ),
-						el( c.Button, { variant: 'tertiary', onClick: function () { move( i, 1 ); }, disabled: i === list.length - 1 }, '↓' ),
+						el( c.Button, { variant: 'tertiary', label: 'Move up', onClick: function () { move( i, -1 ); }, disabled: 0 === i }, '↑' ),
+						el( c.Button, { variant: 'tertiary', label: 'Move down', onClick: function () { move( i, 1 ); }, disabled: i === list.length - 1 }, '↓' ),
 						el( c.Button, { variant: 'link', isDestructive: true, onClick: function () { var next = list.slice(); next.splice( i, 1 ); setter( props, key )( next ); } }, 'Remove' )
 					)
 				);
@@ -691,7 +691,7 @@
 				return el( Panel, { name: 'ak-seo-keywords', title: 'SEO keywords' },
 					el( c.TextareaControl, {
 						label: 'Extended keywords',
-						help: 'The searches this page is written for, separated by commas. Use them in headings and text where they read naturally. The focus keyphrase, synonyms, SEO title and meta description are in the Yoast SEO panel.',
+						help: 'The searches this page is written for, separated by commas. Use them in headings and text where they read naturally. The focus keyphrase, synonyms, SEO title and meta description are in the Yoast SEO panel. The whole list for every page: Settings → SEO core.',
 						rows: 8,
 						value: meta.ak_seo_keywords || '',
 						__nextHasNoMarginBottom: true,

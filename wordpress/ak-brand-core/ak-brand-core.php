@@ -3,11 +3,12 @@
  * Plugin Name:       AK Brand Core
  * Plugin URI:        https://akbrand.studio
  * Description:       Everything the AK Brand Development Studio site knows and edits, independent of the theme: the page blocks, the shared texts (footer, 404, search, cookie banner), the project model, the brief form and its inbox, search and sharing data, and the photo sizes kept in the media library.
- * Version:           3.4.1
+ * Version:           3.5.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            AK Brand Development Studio
  * Author URI:        https://akbrand.studio
+ * Update URI:        https://akbrand.studio/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       ak-brand-core
@@ -17,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AK_BRAND_CORE_VERSION', '3.4.1' );
+define( 'AK_BRAND_CORE_VERSION', '3.5.0' );
 define( 'AK_BRAND_CORE_FILE', __FILE__ );
 define( 'AK_BRAND_CORE_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -26,6 +27,7 @@ require_once AK_BRAND_CORE_DIR . 'includes/practice.php';
 require_once AK_BRAND_CORE_DIR . 'includes/content-model.php';
 require_once AK_BRAND_CORE_DIR . 'includes/brief.php';
 require_once AK_BRAND_CORE_DIR . 'includes/seo.php';
+require_once AK_BRAND_CORE_DIR . 'includes/seo-core.php';
 require_once AK_BRAND_CORE_DIR . 'includes/consent.php';
 require_once AK_BRAND_CORE_DIR . 'includes/focus.php';
 require_once AK_BRAND_CORE_DIR . 'includes/blocks.php';
@@ -34,6 +36,7 @@ require_once AK_BRAND_CORE_DIR . 'includes/patterns.php';
 require_once AK_BRAND_CORE_DIR . 'includes/library.php';
 require_once AK_BRAND_CORE_DIR . 'includes/sizes.php';
 require_once AK_BRAND_CORE_DIR . 'includes/upgrade.php';
+require_once AK_BRAND_CORE_DIR . 'includes/upgrade-texts.php';
 require_once AK_BRAND_CORE_DIR . 'includes/shots.php';
 require_once AK_BRAND_CORE_DIR . 'includes/speed.php';
 

@@ -165,5 +165,5 @@ function ak_studio_header_button(): void {
  * Reading time of the current entry, in minutes.
  */
 function ak_studio_reading_time(): int {
-	return max( 1, (int) round( str_word_count( wp_strip_all_tags( (string) get_the_content() ) ) / 220 ) );
+	return max( 1, (int) round( preg_match_all( '/[\p{L}\p{N}][\p{L}\p{N}’\'-]*/u', wp_strip_all_tags( (string) get_the_content() ) ) / 220 ) );
 }

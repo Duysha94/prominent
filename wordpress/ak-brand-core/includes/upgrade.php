@@ -37,7 +37,7 @@ function ak_brand_upgrade(): array {
 	kses_remove_filters(); // The blocks written here are the plugin's own.
 	$log = array();
 	try {
-		$log = array_merge( ak_brand_upgrade_founders_photo(), ak_brand_upgrade_patterns(), ak_brand_upgrade_films(), ak_brand_upgrade_journal(), ak_brand_upgrade_dates(), ak_brand_upgrade_season(), ak_brand_upgrade_founders(), ak_brand_upgrade_case(), ak_brand_upgrade_own(), ak_brand_upgrade_covers() );
+		$log = array_merge( ak_brand_upgrade_founders_photo(), ak_brand_upgrade_patterns(), ak_brand_upgrade_films(), ak_brand_upgrade_journal(), ak_brand_upgrade_dates(), ak_brand_upgrade_season(), ak_brand_upgrade_founders(), ak_brand_upgrade_case(), ak_brand_upgrade_own(), ak_brand_upgrade_covers(), ak_brand_upgrade_reach(), ak_brand_upgrade_texts(), ak_brand_seo_run() );
 		if ( '' !== (string) ak_brand_studio( 'shots_source' ) && ! wp_next_scheduled( 'ak_brand_shots_more' ) ) {
 			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'ak_brand_shots_more' ); // Fresh pictures of the websites at once, not tomorrow.
 		}
@@ -251,7 +251,7 @@ function ak_brand_upgrade_words( array $pairs ): array {
 		// A new wording that begins with the old one must not be added to itself.
 		$todo = array_filter( $pairs, static fn( $new, $old ) => ! str_contains( $new, $old ) || ! str_contains( $post->post_content . $post->post_excerpt, $new ), ARRAY_FILTER_USE_BOTH );
 		if ( $todo && ak_brand_upgrade_save( $post, array( 'post_content' => strtr( $post->post_content, $todo ), 'post_excerpt' => strtr( $post->post_excerpt, $todo ) ) ) ) {
-			$titles[] = get_the_title( $post );
+			$titles[] = $post->post_title;
 		}
 	}
 	return $titles;
@@ -288,7 +288,7 @@ function ak_brand_upgrade_season(): array {
 			$post->post_content
 		);
 		if ( ak_brand_upgrade_save( $post, array( 'post_content' => $content ) ) ) {
-			$pages[] = get_the_title( $post );
+			$pages[] = $post->post_title;
 		}
 	}
 	return $pages ? array( 'Season 9 of London Fashion Day, 25 April 2027, is now on: ' . implode( ', ', $pages ) . '. It is one shared text — “Next season” in Settings → AK Studio — so the next change is made once.' ) : array();
@@ -406,7 +406,7 @@ function ak_brand_upgrade_own(): array {
 		);
 		$content = str_replace( '>Platforms we manage</p>', '>Our own projects</p>', $content );
 		if ( ak_brand_upgrade_save( $post, array( 'post_content' => $content ) ) ) {
-			$titles[] = get_the_title( $post );
+			$titles[] = $post->post_title;
 		}
 	}
 
@@ -416,7 +416,7 @@ function ak_brand_upgrade_own(): array {
 		$item    = static fn( string $name, string $url ): string => "\n\n<!-- wp:list-item -->\n<li><a href=\"{$url}\">{$name}</a></li>\n<!-- /wp:list-item -->";
 		$content = (string) preg_replace( '#<li><a href="https://ofd\.org\.ua/"[^>]*>[^<]*</a></li>\s*<!-- /wp:list-item -->#', '$0' . $item( 'KEKA', 'https://keka.design/' ) . $item( 'PROMINENT Magazine', 'https://prominentmagazine.co.uk/' ), $footer->post_content, 1, $n );
 		if ( $n && ak_brand_upgrade_save( $footer, array( 'post_content' => str_replace( '>Platforms we manage</p>', '>Our own projects</p>', $content ) ) ) ) {
-			$titles[] = get_the_title( $footer );
+			$titles[] = $footer->post_title;
 		}
 	}
 
@@ -446,7 +446,7 @@ function ak_brand_upgrade_own(): array {
 			$post->post_content
 		);
 		if ( ak_brand_upgrade_save( $post, array( 'post_content' => $content ) ) ) {
-			$titles[] = get_the_title( $post );
+			$titles[] = $post->post_title;
 		}
 	}
 	// KEKA's gallery ended with a collage of the previous website; a runway photograph stands there now.
@@ -464,7 +464,7 @@ function ak_brand_upgrade_own(): array {
 		);
 		$content = (string) preg_replace_callback( '#<!-- wp:image (?:(?!<!-- /wp:image).)*?/web-keka-mobile[^"]*"(?:(?!<!-- /wp:image).)*<!-- /wp:image -->#s', static fn() => $block, $keka->post_content, 1 );
 		if ( ak_brand_upgrade_save( $keka, array( 'post_content' => $content ) ) ) {
-			$titles[] = get_the_title( $keka );
+			$titles[] = $keka->post_title;
 		}
 	}
 	if ( term_exists( 'brand', 'ak_project_type' ) ) {
@@ -532,6 +532,76 @@ function ak_brand_upgrade_covers(): array {
 		}
 	}
 	return $done ? array( sprintf( '%d website projects now use their screenshot as the featured image. The pictures they used before can be deleted in Media → Photo copies.', $done ) ) : array();
+}
+
+/**
+ * The studio is in London and works online with the whole of Europe: the pages say so,
+ * and each opens with the words people search for.
+ *
+ * @return string[]
+ */
+function ak_brand_upgrade_reach(): array {
+	if ( get_option( 'akbrand_reach_added' ) ) {
+		return array();
+	}
+	$titles = ak_brand_upgrade_words(
+		array(
+			'"slate":"London — Brand development studio"' => '"slate":"Branding agency — London, Europe, Ukraine, online"',
+			'We do all of it under one roof, as a branding agency in London.' => 'We do all of it under one roof, as a branding agency based in London and working online across the UK, Europe and Ukraine.',
+			'One London studio, one team, from the first idea to international presence.' => 'One London studio, one team, working across the UK, Europe and Ukraine.',
+			'Our brand development services run in one studio in London.' => 'Our brand development services are run from one studio in London, in person and online, for clients across the UK, Europe and Ukraine.',
+			'The studio is in London. We have managed shows and directed campaigns in London, Odesa, Paris, Dubai, Vienna and Milan, and we work with clients wherever they are.' => 'The studio is in London, and we work online with clients across the UK, Europe and Ukraine. We have managed shows and directed campaigns in London, Odesa, Paris, Dubai, Vienna and Milan.',
+			'>A brand strategy agency in London</h2>' => '>A brand strategy agency for the UK, Europe and Ukraine</h2>',
+			'AK Brand Development Studio is a brand strategy agency in London for new businesses, relaunches and founders who want' => 'AK Brand Development Studio is a London-based brand strategy agency for new businesses, relaunches and founders across the UK, Europe and Ukraine who want',
+			'>Brand identity design in London</h2>' => '>Brand identity design, wherever your brand lives</h2>',
+			'We do brand identity design in London for fashion labels, beauty and lifestyle businesses, shops, salons and founders:' => 'We do brand identity design for fashion labels, beauty and lifestyle businesses, shops, salons and founders across the UK, Europe and Ukraine:',
+			'>Website design in London</h2>' => '>Website development for brands, shops and salons</h2>',
+			'We do website design in London for brands, shops, salons and studios:' => 'We do website design and website development from London for brands, shops, salons and studios across the UK, Europe and Ukraine:',
+			'>Photo and film production in London</h2>' => '>Photo and video production in London, Ukraine and across Europe</h2>',
+			'Our photo and film production in London covers fashion campaigns, lookbooks, product shoots and brand films, with concept,' => 'Our photo and video production covers fashion campaigns, lookbooks, product shoots and brand films, with concept,',
+			'>Fashion show production in London</h2>' => '>Fashion show production in London, Odesa and beyond</h2>',
+			'Our fashion show production in London is run by the team that manages London Fashion Day:' => 'Our fashion show production is run by the team that manages London Fashion Day and Odessa Fashion Day:',
+			'>A fashion PR agency in London</h2>' => '>A fashion PR agency for the UK, Europe and Ukraine</h2>',
+			'We work as a fashion PR agency in London for labels, designers, beauty and lifestyle brands:' => 'We work as a fashion PR agency for labels, designers, beauty and lifestyle brands across the UK, Europe and Ukraine:',
+			'Our portfolio: websites we have designed and built,' => 'Our creative agency portfolio: websites we have designed and built,',
+			'The studio is in London and works with clients wherever they are.' => 'The studio is in London and works online with clients across the UK, Europe and Ukraine.',
+			'A website for Wolax Interiors, who design, manufacture and install bespoke furniture' => 'A website for Wolax Interiors, a company that designs, manufactures and installs bespoke furniture',
+			'The home of KEKA, a fashion label that treats clothing' => 'The brand website of KEKA, a fashion label that treats clothing',
+			'Ultimate Trend Store — an online destination for modern fashion:' => 'Ultimate Trend Store is an online store for modern fashion:',
+			'An editorial design built on large type and full-height images,' => 'The fashion magazine’s website is an editorial design built on large type and full-height images,',
+			'Fashion Frontier brings UK and global fashion news, runway reports, designer profiles and culture stories — independent and London-based.' => 'Fashion Frontier is an independent fashion news website from London: UK and global news, runway reports, designer profiles and culture stories.',
+			'The online home of London Fashion Day — and the system behind every season.' => 'The London Fashion Day website is the platform’s home online and the system behind every season.',
+			'A bilingual home for Odessa Fashion Day: news in Ukrainian and English,' => 'A bilingual website for Odessa Fashion Day: news in Ukrainian and English,',
+			'Season 8 asks what we inherit,' => 'London Fashion Day Season 8 asks what we inherit,',
+			'Season 7 treated clothing as a language' => 'London Fashion Day Season 7 treated clothing as a language',
+			'Under the theme The Art of Being, Season 6 argued' => 'Under the theme The Art of Being, London Fashion Day Season 6 argued',
+			'HUMAN — a declaration of freedom, self-expression and authenticity that brings the person,' => 'HUMAN, the theme of London Fashion Day Season 5, is a declaration of freedom, self-expression and authenticity that brings the person,',
+			'ONE OF A KIND: a conversation about the person' => 'Odessa Fashion Day Season 32 was called ONE OF A KIND: a conversation about the person',
+			'UNYIELDING: resilience, strength and creative movement forward despite the challenges of today.' => 'Odessa Fashion Day Season 31 was called UNYIELDING: resilience, strength and creative movement forward despite the challenges of today.',
+			'KEKA is the studio’s own fashion label, with a philosophy' => 'KEKA is the studio’s own fashion brand, with a philosophy',
+			'London Fashion Day, the runway platform our studio manages, returns to Porchester Hall.' => 'London Fashion Day, our own runway platform, returns to Porchester Hall.',
+			'London Fashion Day, the runway platform our studio manages, returned to Porchester Hall.' => 'London Fashion Day, our own runway platform, returned to Porchester Hall.',
+			'The online home of the runway platform our studio manages, with registration' => 'The online home of our own runway platform, with registration',
+			'Our studio manages London Fashion Day — the independent runway platform for emerging and independent designers. Here is how a place works, and how we can help you arrive ready.' => 'A runway show in London for emerging and independent designers: our studio owns and runs London Fashion Day. Here is how a place works, and how we can help you arrive ready.',
+			'The work before the logo: what your brand is,' => 'Brand strategy is the work before the logo: what your brand is,',
+			'How your brand looks and sounds — designed to hold up on a sign, a label, a website and a six-second ad.' => 'Brand identity design: how your brand looks and sounds, made to hold up on a sign, a label, a website and a six-second ad.',
+			'Websites, online stores and booking sites — fast on a phone, clear on the first screen and easy for you to update.' => 'Website development, from brand sites to online stores and booking — fast on a phone, clear on the first screen and easy for you to update.',
+			'Campaigns, lookbooks, product shoots and films — concept, casting, crew and post-production,' => 'Photo and video production for campaigns, lookbooks, product shoots and films — concept, casting, crew and post-production,',
+			'Runway shows, presentations, product launches and events — by the team that manages London Fashion Day and Odessa Fashion Day.' => 'Fashion show production, presentations, product launches and events — by the team that runs London Fashion Day and Odessa Fashion Day.',
+			'Press, partnerships and paid campaigns — two disciplines with equal weight:' => 'Fashion PR, partnerships and paid campaigns — two disciplines with equal weight:',
+			'Six services, one team. Take a single service,' => 'Six brand development services, one team. Take a single service,',
+			'The more we know, the better the first answer. Tell us about your business, the date you’re working towards and what you need — we read every brief ourselves.' => 'Start a project with a few lines about your business, the date you’re working towards and what you need. We read every brief ourselves, and the more we know, the better the first answer.',
+			'the independent runway platform our studio manages — how selection works' => 'our own independent runway platform — how selection works',
+			', which our studio also manages, has presented Ukrainian designers' => ', which our studio also owns and runs, has presented Ukrainian designers',
+			'London Fashion Day, the platform our studio manages, moved to a 1929 hall' => 'London Fashion Day, our own runway platform, moved to a 1929 hall',
+			'</a>, the runway platform our studio manages. It was first held in 2015;' => '</a>, our own runway platform. It was first held in 2015;',
+		)
+	);
+	if ( ! $titles ) {
+		return array();
+	}
+	update_option( 'akbrand_reach_added', 1, false );
+	return array( sprintf( 'The pages now say that you work across the UK, Europe and Ukraine, online too, and use the words people search for: %s. Sentences you had changed yourself stayed as they were.', implode( ', ', $titles ) ) );
 }
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {

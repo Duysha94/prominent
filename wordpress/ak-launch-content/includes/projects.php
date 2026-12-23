@@ -184,7 +184,7 @@ function ak_brand_seed_projects(): array {
 			'domain'       => 'wolax.co.uk',
 			'excerpt'      => 'A website for a London company making bespoke furniture and interior fit-outs.',
 			'facts'        => array( 'Client' => 'Wolax Interiors London', 'What' => 'Website for a bespoke furniture and fit-out company', 'Our part' => 'Website design and development' ),
-			'lead'         => 'A website for Wolax Interiors, who design, manufacture and install bespoke furniture and interior fit-outs for offices, hospitality and homes across London, the UK and Europe.',
+			'lead'         => 'A website for Wolax Interiors, a company that designs, manufactures and installs bespoke furniture and interior fit-outs for offices, hospitality and homes across London, the UK and Europe.',
 			'body'         => array(
 				'The site leads with the work itself — tailored interiors photographed large — then explains the services, from interior design and project management to budgeting and bespoke manufacturing.',
 				'Every route through the site ends in the same place: a request for a quote.',
@@ -205,7 +205,7 @@ function ak_brand_seed_projects(): array {
 			'domain'       => 'keka.design',
 			'excerpt'      => 'A film-led brand site for our own fashion label KEKA, with lookbooks, news and a store on the way.',
 			'facts'        => array( 'Brand' => 'KEKA', 'What' => 'Brand website with lookbooks and news', 'Store' => 'Online store coming soon', 'Our part' => 'Design and development' ),
-			'lead'         => 'The home of KEKA, a fashion label that treats clothing as a language of identity and self-expression.',
+			'lead'         => 'The brand website of KEKA, a fashion label that treats clothing as a language of identity and self-expression.',
 			'body'         => array(
 				'Film-led and editorial: a runway film opens the site, followed by the collections, lookbooks from each season and the label’s news from London and beyond.',
 				'The online store is being prepared in the same system, so shopping will sit alongside the stories.',
@@ -226,7 +226,7 @@ function ak_brand_seed_projects(): array {
 			'domain'       => 'utrendstore.co.uk',
 			'excerpt'      => 'An online store for designer clothing, shoes and accessories, shipping worldwide from London.',
 			'facts'        => array( 'What' => 'Online store for designer clothing, shoes and accessories', 'Our part' => 'Design, development and online store' ),
-			'lead'         => 'Ultimate Trend Store — an online destination for modern fashion: designer clothing, footwear and statement accessories, shipped worldwide from London.',
+			'lead'         => 'Ultimate Trend Store is an online store for modern fashion: designer clothing, footwear and statement accessories, shipped worldwide from London.',
 			'body'         => array(
 				'Shoppers browse by category or by brand, with new arrivals and trending pieces up front, a secure checkout and free worldwide shipping.',
 			),
@@ -250,7 +250,7 @@ function ak_brand_seed_projects(): array {
 			'facts'        => array( 'Home' => 'London', 'Sections' => '6', 'Covers' => 'Fashion & culture', 'Our part' => 'Our own magazine: design, development and editorial platform' ),
 			'lead'         => 'PROMINENT is the studio’s own London magazine of fashion and culture, covering runway collections, designer interviews, jewellery, beauty and the people shaping creative life.',
 			'body'         => array(
-				'An editorial design built on large type and full-height images, with the collections, interviews and conversations each given their own section.',
+				'The fashion magazine’s website is an editorial design built on large type and full-height images, with the collections, interviews and conversations each given their own section.',
 			),
 		)
 	);
@@ -268,7 +268,7 @@ function ak_brand_seed_projects(): array {
 			'domain'       => 'fashionfrontier.uk',
 			'excerpt'      => 'Independent fashion news from London: runway reports, designer profiles and culture.',
 			'facts'        => array( 'What' => 'Independent fashion news site', 'Our part' => 'Design, development and editorial platform' ),
-			'lead'         => 'Fashion Frontier brings UK and global fashion news, runway reports, designer profiles and culture stories — independent and London-based.',
+			'lead'         => 'Fashion Frontier is an independent fashion news website from London: UK and global news, runway reports, designer profiles and culture stories.',
 			'body'         => array(
 				'A newspaper rhythm on screen: a lead story, a running list of the latest posts and sections for news, runway and culture, set in a crisp serif.',
 			),
@@ -305,9 +305,9 @@ function ak_brand_seed_projects(): array {
 			'order'        => 17,
 			'relationship' => 'ak-owned',
 			'domain'       => 'londonfashionday.co.uk',
-			'excerpt'      => 'The online home of the runway platform our studio manages, with registration and tickets for every season.',
+			'excerpt'      => 'The online home of our own runway platform, with registration and tickets for every season.',
 			'facts'        => array( 'What' => 'Platform website with registrations and tickets', 'Our part' => 'Design, development and content' ),
-			'lead'         => 'The online home of London Fashion Day — and the system behind every season.',
+			'lead'         => 'The London Fashion Day website is the platform’s home online and the system behind every season.',
 			'body'         => array(
 				'Season news, galleries and the running order sit alongside online registration for designers, models, media and guests.',
 				'Guests choose the shows they want to see and receive tickets with a QR code for check-in; designers apply through a step-by-step form reviewed by the selection team.',
@@ -328,7 +328,7 @@ function ak_brand_seed_projects(): array {
 			'domain'       => 'ofd.org.ua',
 			'excerpt'      => 'A bilingual home for Odessa Fashion Day: news, seasons and registrations in Ukrainian and English.',
 			'facts'        => array( 'What' => 'Bilingual platform website', 'Languages' => 'Ukrainian and English', 'Our part' => 'Design, development and content' ),
-			'lead'         => 'A bilingual home for Odessa Fashion Day: news in Ukrainian and English, season programmes and schedules, and registration for designers, models, media and guests.',
+			'lead'         => 'A bilingual website for Odessa Fashion Day: news in Ukrainian and English, season programmes and schedules, and registration for designers, models, media and guests.',
 			'body'         => array(
 				'The season campaign opens the site full-screen, and a legal hub covers media consent and consent for under-18 models — the paperwork every show needs, online.',
 			),
@@ -354,7 +354,7 @@ function ak_brand_seed_projects(): array {
 		'excerpt'      => 'Twelve fashion voices at the historic Porchester Hall — and a campaign built around a student designer and an emerging model.',
 		'facts'        => array( 'When' => '8 November 2026', 'Where' => 'Porchester Hall, Westminster', 'Our part' => 'Season management; campaign direction; production and press' ),
 		'link'         => array( 'londonfashionday.co.uk', 'https://londonfashionday.co.uk/' ),
-		'lead'         => 'Fashion has always been a conversation between generations. Season 8 asks what we inherit, what we create today and what we choose to pass on.',
+		'lead'         => 'Fashion has always been a conversation between generations. London Fashion Day Season 8 asks what we inherit, what we create today and what we choose to pass on.',
 		'body'         =>
 			ak_b_p( '<strong>PAST</strong> is cultural memory, heritage and craftsmanship. <strong>PRESENT</strong> is the moment those traditions meet technology. <strong>NEXT</strong> is a new generation of names and ideas — and a question about what kind of fashion we want to leave behind. The venue makes the point: Porchester Hall opened in 1929 and has been part of London’s cultural life for almost a century.' ) .
 			ak_b_h( 'The campaign' ) .
@@ -384,7 +384,7 @@ function ak_brand_seed_projects(): array {
 		'excerpt'      => 'A campaign film shot at sunrise on Regent Street and a day of shows in Hyde Park, built on one idea: fashion as a language beyond borders.',
 		'facts'        => array( 'When' => '1 May 2026', 'Where' => 'St John’s Church, Hyde Park', 'Our part' => 'Season management; direction of the campaign film; show day and press' ),
 		'link'         => array( 'londonfashionday.co.uk', 'https://londonfashionday.co.uk/' ),
-		'lead'         => 'Season 7 treated clothing as a language that exists beyond borders, beyond spoken words and beyond fixed identity.',
+		'lead'         => 'London Fashion Day Season 7 treated clothing as a language that exists beyond borders, beyond spoken words and beyond fixed identity.',
 		'body'         =>
 			ak_b_p( 'The campaign was captured at sunrise on Regent Street: Iranian model Amirsam Mohammadzadeh, whose life and work connect him to Ukraine, in a look by the Ukrainian brand YADVIGA NETYKSHA — transparent fabrics that reveal the body while concealing the face.' ) .
 			ak_b_quote( 'No matter how much we search for perfection in style, trends, or fashion directions, at the centre of it all there is always a person: their individuality, their identity.', 'Kostiantyn Lieontiev, London Fashion Day' ) .
@@ -437,7 +437,7 @@ function ak_brand_seed_projects(): array {
 		'excerpt'      => 'A season about the value of individuality, with a campaign starring Miss Ukraine Kateryna Zakharchenko.',
 		'facts'        => array( 'When' => '16–17 May 2026', 'Where' => 'Luxury Gallery, Sady Peremohy, Odesa', 'Our part' => 'Season management; campaign direction; show production' ),
 		'link'         => array( 'ofd.org.ua', 'https://ofd.org.ua/' ),
-		'lead'         => 'ONE OF A KIND: a conversation about the person and their uniqueness at a time when the world leans towards standardisation.',
+		'lead'         => 'Odessa Fashion Day Season 32 was called ONE OF A KIND: a conversation about the person and their uniqueness at a time when the world leans towards standardisation.',
 		'body'         =>
 			ak_b_p( 'The official campaign starred Kateryna Zakharchenko, Miss Ukraine, in a look by designer Dima Makeiev from his Hôtel Le Mirage collection — semi-transparent textures, sculptural forms and a deep, dark palette.' ) .
 			ak_b_p( 'The main day of shows took place at Luxury Gallery in the Sady Peremohy shopping centre, with design students of Ushynsky University, VEO BRAND with Mira Models, Magnat Dress, Stahova, Saiman El Sabari, BUDU, Babyface, CIAO CIAO, Mint &amp; Lonza New York, Nimblescissors and Tetyana Paliy.' ),
@@ -490,7 +490,7 @@ function ak_brand_seed_projects(): array {
 		'excerpt'      => 'Authenticity as the new luxury: a record number of guests, a pop-up space and an expanded line-up in Hyde Park.',
 		'facts'        => array( 'When' => '1 November 2025', 'Where' => 'St John’s Church, Hyde Park', 'Our part' => 'Season management; casting, show day and press' ),
 		'link'         => array( 'londonfashionday.co.uk', 'https://londonfashionday.co.uk/' ),
-		'lead'         => 'Under the theme The Art of Being, Season 6 argued that authenticity is the new luxury — in the collections, and in the casting, production and storytelling around them.',
+		'lead'         => 'Under the theme The Art of Being, London Fashion Day Season 6 argued that authenticity is the new luxury — in the collections, and in the casting, production and storytelling around them.',
 		'body'         =>
 			ak_b_p( 'The sixth season took place on 1 November 2025 inside St John’s Church in central London, with a record number of guests, a Pop-Up Corner Space and an expanded designer line-up.' ) .
 			ak_b_quote( 'In 2025, being yourself is a creative statement.', 'Kostiantyn Lieontiev, London Fashion Day' ) .
@@ -516,7 +516,7 @@ function ak_brand_seed_projects(): array {
 		'excerpt'      => 'Two days, two landmark venues and one theme: resilience, strength and creative movement forward.',
 		'facts'        => array( 'When' => '14–15 November 2025', 'Where' => 'Sady Peremohy · Londonska Hotel, Odesa', 'Our part' => 'Season management; direction of the campaign film; two days of shows' ),
 		'link'         => array( 'ofd.org.ua', 'https://ofd.org.ua/' ),
-		'lead'         => 'UNYIELDING: resilience, strength and creative movement forward despite the challenges of today.',
+		'lead'         => 'Odessa Fashion Day Season 31 was called UNYIELDING: resilience, strength and creative movement forward despite the challenges of today.',
 		'body'         =>
 			ak_b_p( 'Day one opened in the Luxury Gallery of the Sady Peremohy shopping mall with Effetto, Anna Dobrydneva by Sadnytskyy, Mur Mur and Maison Sophy G. Day two moved to the Londonska Hotel, one of Odesa’s landmark buildings, with thirteen collections — from upcycling and avant-garde forms to classic lines.' ) .
 			ak_b_p( 'The campaign film set a sculptural navy gown against coral light.' ),
@@ -542,7 +542,7 @@ function ak_brand_seed_projects(): array {
 		'excerpt'      => 'A season that put the person, not the standard, at the front of fashion — with a campaign made with KEKA.',
 		'facts'        => array( 'When' => '26 April 2025', 'Where' => 'St John’s Church, Hyde Park', 'Our part' => 'Season management; campaign with KEKA; show day' ),
 		'link'         => array( 'londonfashionday.co.uk', 'https://londonfashionday.co.uk/' ),
-		'lead'         => 'HUMAN — a declaration of freedom, self-expression and authenticity that brings the person, not the standard, to the front of fashion.',
+		'lead'         => 'HUMAN, the theme of London Fashion Day Season 5, is a declaration of freedom, self-expression and authenticity that brings the person, not the standard, to the front of fashion.',
 		'body'         =>
 			ak_b_p( 'The official campaign was created with the Ukrainian label KEKA, whose philosophy goes beyond gender, age and traditional norms: Zain Shan as the face of the season, direction and video by Dinara Ostr, photography by Nicolo Urbani and production by Kostiantyn Lieontiev.' ) .
 			ak_b_quote( 'This season is not about the image — it’s about the person.', 'Kostiantyn Lieontiev, London Fashion Day' ) .
@@ -632,7 +632,7 @@ function ak_brand_seed_projects(): array {
 		'excerpt'      => 'Our own fashion label, beyond gender, age and convention — on the runway in London, Milan, Tbilisi and Odesa.',
 		'facts'        => array( 'Collection' => 'TRACE', 'Sizing' => 'Unisex', 'Shown in' => '4 cities', 'Runways' => 'London Fashion Day; Fashion For Freedom, Milan; Georgia Fashion Week, Tbilisi; Odessa Fashion Day', 'Our part' => 'Our own label: positioning, campaigns, runway and website' ),
 		'link'         => array( 'keka.design', 'https://keka.design/' ),
-		'lead'         => 'KEKA is the studio’s own fashion label, with a philosophy that goes beyond gender, age and traditional norms.',
+		'lead'         => 'KEKA is the studio’s own fashion brand, with a philosophy that goes beyond gender, age and traditional norms.',
 		'body'         =>
 			ak_b_p( 'It has shown at London Fashion Day across several seasons and created the official campaign for Season 5, HUMAN. In September 2025 KEKA joined Fashion For Freedom during Milan Fashion Week, reimagining Tudor echoes as a contemporary cultural and political statement. In 2026 its TRACE collection was shown at London Fashion Day, at Georgia Fashion Week in Tbilisi and at Odessa Fashion Day.' ) .
 			ak_b_p( 'The label is now being developed for the international market — with the same methods the studio brings to clients: positioning, campaigns, runway, press and a <a href="/work/keka-website/">website</a> built for it.' ),

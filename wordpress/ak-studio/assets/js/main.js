@@ -123,6 +123,9 @@
 		if (lenis) lenis.scrollTo(target, { offset: headOffset(), duration: 1.4 });
 		else target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
 		history.replaceState(null, '', url.hash);
+		// The keyboard and a screen reader go where the page went.
+		if (!target.matches('a[href], button, input, select, textarea, [tabindex]')) target.tabIndex = -1;
+		target.focus({ preventScroll: true });
 	});
 
 	/* ── Header: solid once the page moves, away while reading down ─── */
@@ -634,10 +637,11 @@
 	await breathe();
 
 	/* ── Gallery lightbox: photographs open large, one gallery at a time ── */
-	const galleries = [...d.querySelectorAll('.wp-block-gallery.is-style-masonry')];
+	const galleries = [...d.querySelectorAll('.wp-block-gallery.is-style-masonry, .screens')];
 	if (galleries.length && typeof HTMLDialogElement === 'function') {
 		const dlg = d.createElement('dialog');
 		dlg.className = 'lightbox';
+		dlg.setAttribute('aria-label', d.title);
 		dlg.innerHTML = '<img alt=""><p class="lightbox__cap"></p><button type="button" class="lightbox__close"></button><button type="button" class="lightbox__nav lightbox__nav--prev">←</button><button type="button" class="lightbox__nav lightbox__nav--next">→</button>';
 		d.body.appendChild(dlg);
 		const im = dlg.querySelector('img');
@@ -652,15 +656,16 @@
 			const a = links[idx];
 			const thumb = a.querySelector('img');
 			im.src = a.href;
-			im.alt = thumb ? thumb.alt : '';
+			im.alt = (thumb && thumb.alt) || (a.getAttribute('aria-label') || '').replace(/^[^:]*:\s*/, '');
 			const fc = a.closest('figure') ? a.closest('figure').querySelector('figcaption') : null;
 			cap.textContent = fc ? fc.textContent : '';
 		};
 		galleries.forEach((g) => {
-			const own = [...g.querySelectorAll('figure.wp-block-image > a[href]')].filter((a) => /\.(jpe?g|png|webp|gif|avif)(\?.*)?$/i.test(a.getAttribute('href')));
+			const own = [...g.querySelectorAll('figure.wp-block-image > a[href], .screens__zoom')].filter((a) => /\.(jpe?g|png|webp|gif|avif)(\?.*)?$/i.test(a.getAttribute('href')));
 			own.forEach((a, i) => a.addEventListener('click', (e) => {
 				e.preventDefault();
 				links = own;
+				dlg.classList.toggle('is-single', own.length < 2);
 				show(i);
 				dlg.showModal();
 				if (lenis) lenis.stop();
