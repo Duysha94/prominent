@@ -10,7 +10,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /** Raise it when data/ changes: the site fills itself once for each number. */
-const AK_BRAND_SEO_CORE = '2026-12-23';
+const AK_BRAND_SEO_CORE = '2026-12-23-gb';
 
 /**
  * Names searched together with everything the studio does, and the words
@@ -20,10 +20,10 @@ const AK_BRAND_SEO_CORE = '2026-12-23';
  */
 function ak_brand_seo_groups(): array {
 	return array(
-		'studio' => 'AK Brand Development Studio, AK Brand Studio, AK Studio London, akbrand.studio, Andrii Karakushan, Kostiantyn Lieontiev, Андрій Каракушан, Костянтин Лєонтьєв',
-		'web'    => 'website development, website design, web design agency, website design London, web design UK, web design Europe, web design Ukraine, WordPress website, розробка сайтів, створення сайту під ключ, разработка сайтов, создание сайта под ключ',
-		'lfd'    => 'London Fashion Day, LFD, LFD London, londonfashionday.co.uk, London runway, London fashion show, independent designers, emerging designers, Лондон Фешн Дей, London Fashion Day Лондон, Лондон Фэшн Дей',
-		'ofd'    => 'Odessa Fashion Day, Odesa Fashion Day, OFD, ofd.org.ua, Ukrainian fashion, Ukrainian designers, Одеса Фешн Дей, Odessa Fashion Day Одеса, тиждень моди Одеса, українські дизайнери, Одесса Фэшн Дей, неделя моды Одесса, украинские дизайнеры',
+		'studio' => 'AK Brand Development Studio, AK Brand Studio, AK Studio London, akbrand.studio, Andrii Karakushan, Kostiantyn Lieontiev',
+		'web'    => 'website development, website design, web design agency, website design London, web design UK, web design Europe, web design Ukraine, WordPress website, website designer UK, bespoke website',
+		'lfd'    => 'London Fashion Day, LFD, LFD London, londonfashionday.co.uk, London runway, London fashion show, independent designers, emerging designers',
+		'ofd'    => 'Odessa Fashion Day, Odesa Fashion Day, OFD, ofd.org.ua, Ukrainian fashion, Ukrainian designers',
 	);
 }
 
