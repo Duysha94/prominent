@@ -45,15 +45,25 @@ The three pieces are released together and always carry **one version number**. 
 
 - **Type straight into the blocks.** Headings, paragraphs, button labels, the hero lines, the page header — click and type. In large headings, *italic* words turn into the orange serif accent.
 - **Films, photographs, links and numbers** of the AK blocks are in the right-hand sidebar (**Block** tab): the hero reel's films and posters, captions, numbers and button links; a page header's photo or silent film; the event's date, image and buttons; which projects a Work block shows.
-- **Looks** are chosen under **Block → Styles**: paragraphs (Eyebrow, Lead, Letter plate), headings (Display, Display XL), lists (Steps, Steps in a row, Cards, Timeline, Marquee, Credits), groups (Section, Statement, Panel, Call to action, Founder), columns (Split), galleries (Masonry with lightbox) and videos (Film with play button).
+- **Looks** are chosen under **Block → Styles**: paragraphs (Eyebrow, Lead, Letter plate), headings (Display, Display XL), lists (Steps, Steps in a row, Cards, Timeline, Marquee, Credits), groups (Section, Statement, Panel, Call to action, Founder), columns (Split), galleries (Masonry with lightbox) and videos (Film with play button; Silent film, plays by itself).
 - **A photograph beside the text** (*You bring the idea* on the home page): select it and choose **Replace**. Any group in the *Statement* style works this way: an Image block inside it stands to the right of the text, as tall as the text, and under it on a phone; without one the letters A and K are drawn there.
 - **Add a section:** the **+** inserter → **Patterns → AK Studio** (heading and text, projects, steps, questions, photographs, project brief).
 - **Shared texts** are synced patterns under **Appearance → Patterns** (also listed with links in **Settings → AK Studio**): *Call to action*, *Site footer* (its large heading leads to the form, so it is left out on the pages that have the form, Home and Contact, and on those that end with a *Call to action* of their own), *Site footer — last line*, *Page not found (404)*, *Search results*, *End of a journal entry*, *End of a project*, *Cookie banner*. Edit one and every page that shows it updates.
 - **The brief form**: click the *Project brief form* block and type over any label, example, choice, button or the thank-you text; error messages are in its sidebar. Clear the label of an optional field to remove that field.
 - **Small words** that belong to no page (Menu, Close, “min read”, labels for screen readers) are in **Settings → AK Studio → Small words**.
 - **Menus:** **Appearance → Menus** — *AK Primary* is the main menu, *AK Call to action* is the orange header button (its first item's label and link).
-- **Logo:** the header shows the full AK logo with the name in white (it is built into the theme, so it always reads on the dark site); the sign-in screen uses the dark-text version. Both versions, as SVG and transparent PNG, are in `wordpress/brand/` for print, social media and documents. The browser icon is set in **Appearance → Customize → Site Identity**.
+- **Logo:** the header shows the full AK logo with the name in white (it is built into the theme and changes with the light and the dark look); the sign-in screen uses the dark-text version. Both versions, as SVG and transparent PNG, are in `wordpress/brand/` for print, social media and documents. The browser icon is set in **Appearance → Customize → Site Identity**.
 - **What stays in frame:** every photograph has a focus point (set at launch on the main face), used wherever the image is cropped — cards, headers, the event. Change it in **Media → (image) → Focus point**, or click the subject in the Page header block's sidebar.
+
+### Light and dark
+
+The sun or moon in the header switches the site between the dark and the light look. The visitor's choice is kept in their own browser (`ak-theme`, named in the Cookie Policy) and holds on every page. What a *first* visitor sees is set in **Settings → AK Studio → Light and dark**: dark (as delivered), light, the same as the visitor's device, or always dark without the button. The label of the button is under *Small words*. Films and photographs with a heading on them look the same in both.
+
+For developers: all colours are tokens at the top of `ak-studio/assets/css/main.css`, one set per look; the choice is applied by a few lines in the `<head>` before the page is drawn, so stored pages (W3 Total Cache, Cloudflare) work for both.
+
+### The studio's reel
+
+The film on the **Studio** page is an ordinary Video block in the style *Silent film, plays by itself*: it is fetched and played only while it is on the screen, has no sound, and has a pause button. To change it, select the film and choose **Replace**; its first picture is **Poster image** in the sidebar. For a film with sound choose the style *Film with play button* instead. How the reel and the Instagram films are made is in the `reel/` folder of the repository.
 
 ### A new service
 

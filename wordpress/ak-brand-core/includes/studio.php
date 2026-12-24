@@ -52,6 +52,9 @@ function ak_brand_studio_fields(): array {
 			'consent' => array( 'Cookie banner', 'auto', 'select', 'Auto shows the banner only when Google Site Kit or a tag ID is active. Its text is edited in the “Cookie banner” pattern.', array( 'auto' => 'Auto', 'on' => 'Always', 'off' => 'Never' ) ),
 			'ga_id'   => array( 'Google tag ID (optional)', '', 'text', 'Only if you are not using Site Kit. Loaded after consent.' ),
 		),
+		'look'    => array(
+			'look' => array( 'What a first visitor sees', 'dark', 'select', 'The sun or moon in the header changes the look, and the site remembers the choice on that device.', array( 'dark' => 'Dark', 'light' => 'Light', 'auto' => 'As set on their phone or computer', 'only-dark' => 'Always dark, no button' ) ),
+		),
 		'media'   => array(
 			'sizes' => array( 'Sizes of a new photo', 'core', 'select', 'WordPress makes its own six sizes so phones do not download the large file. Themes and plugins can ask for more; those are extra copies and this site does not need them.', array( 'core' => 'Only WordPress’s own sizes', 'all' => 'Also sizes requested by plugins and themes' ) ),
 			'webp'  => array( 'Format of those sizes', 'on', 'select', 'WebP files look the same and weigh about half as much. The photo you upload stays as it is. Photos already here can be converted in Media → Photo copies.', array( 'on' => 'WebP (lighter)', 'off' => 'The same as the photo' ) ),
@@ -64,6 +67,8 @@ function ak_brand_studio_fields(): array {
 			'w_play'       => array( 'Play button on films', 'Play film', 'text' ),
 			'w_stop_motion'  => array( 'Button that stops the films and moving lines', 'Pause the motion', 'text' ),
 			'w_start_motion' => array( 'The same button once they are stopped', 'Play the motion', 'text' ),
+			'w_to_light'   => array( 'Button in the header while the site is dark', 'Switch to light mode', 'text' ),
+			'w_to_dark'    => array( 'The same button while it is light', 'Switch to dark mode', 'text' ),
 			'w_upcoming'   => array( 'Label on a project whose date is ahead', 'Upcoming', 'text' ),
 			'w_min_read'   => array( 'Reading time of an entry', '%d min read', 'text', '%d is the number of minutes.' ),
 			'w_all_work'   => array( 'Button under a project type', 'All work', 'text' ),
@@ -192,6 +197,7 @@ function ak_brand_render_settings(): void {
 		'social'  => __( 'Studio profiles', 'ak-brand-core' ),
 		'brief'   => __( 'Project briefs', 'ak-brand-core' ),
 		'privacy' => __( 'Cookies & analytics', 'ak-brand-core' ),
+		'look'    => __( 'Light and dark', 'ak-brand-core' ),
 		'media'   => __( 'Photos', 'ak-brand-core' ),
 		'words'   => __( 'Small words', 'ak-brand-core' ),
 	);

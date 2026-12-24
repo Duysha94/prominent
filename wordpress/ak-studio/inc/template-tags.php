@@ -133,6 +133,23 @@ function ak_studio_logo(): void {
 }
 
 /**
+ * The sun and the moon in the header: the visitor's own choice between the dark
+ * and the light look. Settings → AK Studio → Light and dark can leave it out.
+ */
+function ak_studio_theme_button(): void {
+	if ( 'only-dark' === ak_studio_look() ) {
+		return;
+	}
+	printf(
+		'<button class="theme-btn" type="button" data-theme-btn data-light="%1$s" data-dark="%2$s" aria-label="%1$s" title="%1$s">'
+		. '<svg class="theme-btn__sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>'
+		. '<svg class="theme-btn__moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z"/></svg></button>',
+		esc_attr( ak_studio_word( 'to_light' ) ),
+		esc_attr( ak_studio_word( 'to_dark' ) )
+	);
+}
+
+/**
  * The header button: the first item of the "Header button" menu, or a link
  * to the contact page until that menu exists.
  */

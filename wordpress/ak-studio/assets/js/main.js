@@ -33,6 +33,31 @@
 	setSbw();
 	addEventListener('resize', setSbw);
 
+	/* ── Dark and light ────────────────────────────────────────────── */
+	/* The head has already set the look (inc/assets.php); here it changes, in every open tab at once. */
+	const themeBtn = d.querySelector('[data-theme-btn]');
+	if (themeBtn) {
+		const bar = d.querySelector('meta[name="theme-color"]');
+		const wear = (theme) => {
+			root.dataset.theme = theme;
+			if (bar) bar.content = theme === 'light' ? '#f4efe6' : '#0d0c0b';
+			themeBtn.title = theme === 'light' ? themeBtn.dataset.dark : themeBtn.dataset.light;
+			themeBtn.setAttribute('aria-label', themeBtn.title);
+			d.querySelectorAll('.cf-turnstile').forEach((box) => { box.dataset.theme = theme; });
+		};
+		const kept = () => { try { return localStorage.getItem('ak-theme'); } catch (e) { return null; } };
+		wear(root.dataset.theme);
+		themeBtn.addEventListener('click', () => {
+			const theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+			try { localStorage.setItem('ak-theme', theme); } catch (e) { /* private window: for this page only */ }
+			if (!d.startViewTransition || reduced) { wear(theme); return; }
+			root.classList.add('is-changing');
+			d.startViewTransition(() => wear(theme)).finished.finally(() => root.classList.remove('is-changing'));
+		});
+		addEventListener('storage', (e) => { if (e.key === 'ak-theme' && e.newValue) wear(e.newValue); });
+		addEventListener('pageshow', (e) => { if (e.persisted && kept()) wear(kept()); }); // The Back button brings a page as it was left.
+	}
+
 	if (!('animate' in d.body) || !('IntersectionObserver' in window)) {
 		root.classList.remove('js'); // nothing would bring the hidden parts in
 		return;
@@ -398,6 +423,44 @@
 	};
 	const play = (v) => { if (saveData || still()) return; load(v); const p = v.play(); if (p) p.catch(() => {}); };
 
+	/* The pause and play button of anything that moves by itself. */
+	const motionButton = () => {
+		const b = d.createElement('button');
+		b.type = 'button';
+		b.className = 'motion-btn';
+		b.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path class="motion-btn__pause" d="M4.5 3h2.2v10H4.5zM9.3 3h2.2v10H9.3z"/><path class="motion-btn__play" d="M5 2.8v10.4L13 8z"/></svg>';
+		return b;
+	};
+	const nameButton = (b, stopped) => {
+		b.setAttribute('aria-label', stopped ? i18n.go : i18n.stop);
+		b.title = stopped ? i18n.go : i18n.stop;
+	};
+
+	/* A silent film inside a page: plays while it is on the screen, with its own button to stop it.
+	   Where films must not start by themselves it keeps the browser's controls. */
+	d.querySelectorAll('.wp-block-video.is-style-silent video').forEach((v) => {
+		v.muted = true;
+		if (reduced || saveData || !('IntersectionObserver' in window)) return;
+		v.controls = false;
+		v.loop = true;
+		v.playsInline = true;
+		const b = motionButton();
+		let stopped = still();
+		let seen = false;
+		const run = () => {
+			b.classList.toggle('is-stopped', stopped);
+			nameButton(b, stopped);
+			if (stopped || !seen || d.hidden) { v.pause(); return; }
+			const p = v.play();
+			if (p) p.catch(() => {});
+		};
+		b.addEventListener('click', () => { stopped = !stopped; run(); });
+		v.insertAdjacentElement('afterend', b);
+		new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }, { threshold: 0.35 }).observe(v);
+		d.addEventListener('visibilitychange', run);
+		run();
+	});
+
 	const autos = [...d.querySelectorAll('video[data-autoplay]')];
 	const onScreen = new Set();
 	if (autos.length && !reduced && !saveData && 'IntersectionObserver' in window) {
@@ -471,14 +534,10 @@
 	const film = d.querySelector('.page-head__media video');
 	const stage = d.querySelector('[data-hero] .hero__meta') || (film && film.closest('.page-head').querySelector('.page-head__inner'));
 	if (stage && !reduced) {
-		const b = d.createElement('button');
-		b.type = 'button';
-		b.className = 'motion-btn';
-		b.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path class="motion-btn__pause" d="M4.5 3h2.2v10H4.5zM9.3 3h2.2v10H9.3z"/><path class="motion-btn__play" d="M5 2.8v10.4L13 8z"/></svg>';
+		const b = motionButton();
 		const set = (stop) => {
 			root.classList.toggle('is-still', stop);
-			b.setAttribute('aria-label', stop ? i18n.go : i18n.stop);
-			b.title = stop ? i18n.go : i18n.stop;
+			nameButton(b, stop);
 			if (stop) {
 				rowsGo();
 				if (reelStop) reelStop();

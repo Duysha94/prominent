@@ -37,7 +37,7 @@ function ak_brand_upgrade(): array {
 	kses_remove_filters(); // The blocks written here are the plugin's own.
 	$log = array();
 	try {
-		$log = array_merge( ak_brand_upgrade_founders_photo(), ak_brand_upgrade_patterns(), ak_brand_upgrade_films(), ak_brand_upgrade_journal(), ak_brand_upgrade_dates(), ak_brand_upgrade_season(), ak_brand_upgrade_founders(), ak_brand_upgrade_case(), ak_brand_upgrade_statement(), ak_brand_upgrade_own(), ak_brand_upgrade_covers(), ak_brand_upgrade_reach(), ak_brand_upgrade_texts(), ak_brand_seo_run() );
+		$log = array_merge( ak_brand_upgrade_founders_photo(), ak_brand_upgrade_patterns(), ak_brand_upgrade_films(), ak_brand_upgrade_journal(), ak_brand_upgrade_dates(), ak_brand_upgrade_season(), ak_brand_upgrade_founders(), ak_brand_upgrade_case(), ak_brand_upgrade_statement(), ak_brand_upgrade_reel(), ak_brand_upgrade_look(), ak_brand_upgrade_own(), ak_brand_upgrade_covers(), ak_brand_upgrade_reach(), ak_brand_upgrade_texts(), ak_brand_seo_run() );
 		if ( '' !== (string) ak_brand_studio( 'shots_source' ) && ! wp_next_scheduled( 'ak_brand_shots_more' ) ) {
 			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'ak_brand_shots_more' ); // Fresh pictures of the websites at once, not tomorrow.
 		}
@@ -355,6 +355,44 @@ function ak_brand_upgrade_case(): array {
 	}
 	update_option( 'akbrand_case_added', 1, false );
 	return $done ? array( sprintf( 'Projects have a new block, “Task, work, result” (%d). Fill it in where you have the story and the numbers; visitors do not see it before that.', $done ) ) : array();
+}
+
+/**
+ * The studio's reel on the Studio page, right after its heading. Once: removed, it stays removed.
+ *
+ * @return string[]
+ */
+function ak_brand_upgrade_reel(): array {
+	$post = get_page_by_path( 'about' );
+	if ( ! $post || get_option( 'akbrand_reel_added' ) ) {
+		return array();
+	}
+	if ( str_contains( $post->post_content, 'ak-studio-reel' ) ) {
+		update_option( 'akbrand_reel_added', 1, false ); // A new site has it from the start.
+		return array();
+	}
+	$reel = ak_b_reel();
+	if ( '' === $reel || ! preg_match( '#^\s*<!-- wp:ak/page-header (?:\{.*?\} )?/-->\s*#s', $post->post_content, $m ) ) {
+		return array();
+	}
+	update_option( 'akbrand_reel_added', 1, false );
+	$text = $m[0] . $reel . substr( $post->post_content, strlen( $m[0] ) );
+	return ak_brand_upgrade_save( $post, array( 'post_content' => $text ) ) ? array( 'The Studio page opens with the studio’s reel, one minute without sound. To change it, open the page, select the film and choose Replace.' ) : array();
+}
+
+/**
+ * The cookie policy names what the browser keeps when a visitor chooses the light or the dark look.
+ *
+ * @return string[]
+ */
+function ak_brand_upgrade_look(): array {
+	$post = get_page_by_path( 'cookie-policy' );
+	if ( ! $post || str_contains( $post->post_content, 'ak-theme' ) ) {
+		return array();
+	}
+	$text = (string) preg_replace( '#(<!-- wp:list-item -->\s*<li><code>ak_consent</code>.*?</li>\s*<!-- /wp:list-item -->\s*)#s', '$1' . "<!-- wp:list-item -->\n<li>" . AK_BRAND_LOOK_NOTE . "</li>\n<!-- /wp:list-item -->\n\n", $post->post_content, 1 );
+	$text = str_replace( 'Last updated 2 November 2026.', 'Last updated 24 December 2026.', $text );
+	return $text !== $post->post_content && str_contains( $text, 'ak-theme' ) && ak_brand_upgrade_save( $post, array( 'post_content' => $text ) ) ? array( 'The Cookie Policy says that the site remembers the light or dark look in the visitor’s browser.' ) : array();
 }
 
 /**

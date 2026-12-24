@@ -28,6 +28,14 @@ function ak_studio_get( string $key ): string {
 }
 
 /**
+ * What a first visitor sees: dark, light, auto (as their device) or only-dark.
+ */
+function ak_studio_look(): string {
+	$look = ak_studio_get( 'look' );
+	return in_array( $look, array( 'dark', 'light', 'auto', 'only-dark' ), true ) ? $look : 'dark';
+}
+
+/**
  * A small word of the interface (menu, close, “min read”…), edited in
  * Settings → AK Studio → Small words.
  */
@@ -35,6 +43,6 @@ function ak_studio_word( string $key ): string {
 	if ( function_exists( 'ak_brand_word' ) ) {
 		return ak_brand_word( $key );
 	}
-	$plain = array( 'menu' => 'Menu', 'close' => 'Close', 'skip' => 'Skip to content', 'main_menu' => 'Main menu', 'min_read' => '%d min', 'all_work' => '←', 'play' => 'Play', 'stop_motion' => 'Pause the motion', 'start_motion' => 'Play the motion', 'prev_image' => 'Previous', 'next_image' => 'Next' );
+	$plain = array( 'menu' => 'Menu', 'close' => 'Close', 'skip' => 'Skip to content', 'main_menu' => 'Main menu', 'min_read' => '%d min', 'all_work' => '←', 'play' => 'Play', 'stop_motion' => 'Pause the motion', 'start_motion' => 'Play the motion', 'prev_image' => 'Previous', 'next_image' => 'Next', 'to_light' => 'Switch to light mode', 'to_dark' => 'Switch to dark mode' );
 	return $plain[ $key ] ?? '';
 }

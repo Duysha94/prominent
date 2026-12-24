@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       AK Launch Content
  * Description:       The launch pages, projects, journal, photographs and films of AK Brand Development Studio, installed once under Tools → AK launch content. After that this plugin can be deleted: everything it installed stays in WordPress.
- * Version:           3.8.1
+ * Version:           3.9.0
  * Requires at least: 7.2
  * Requires PHP:      8.4
  * Requires Plugins:  ak-brand-core
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AK_LAUNCH_VERSION', '3.8.1' );
+define( 'AK_LAUNCH_VERSION', '3.9.0' );
 define( 'AK_LAUNCH_DIR', plugin_dir_path( __FILE__ ) );
 
 add_action(

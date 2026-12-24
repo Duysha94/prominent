@@ -612,6 +612,7 @@ function ak_brand_seed_pages(): array {
 				),
 				'lfd-s7-kostiantyn-lieontiev-runway.jpg'
 			) .
+			ak_b_reel() .
 			ak_b_section(
 				ak_b_h( 'Why AK' ) .
 				ak_b_p( 'A is for Andrii Karakushan. K is for Kostiantyn Lieontiev. The studio carries our initials because the work is ours: we lead every project personally, and we bring to it what we have learned managing runway platforms, directing campaigns and building websites.' ) .
@@ -794,13 +795,14 @@ function ak_brand_seed_pages(): array {
 		'order'   => 21,
 		'excerpt' => 'Which cookies this site uses, and how to change your choice.',
 		'content' =>
-			$header( array( 'eyebrow' => 'Legal', 'heading' => 'Cookie Policy', 'lede' => 'Which cookies this site uses, and how to change your choice. Last updated ' . $updated . '.', 'size' => 'compact' ) ) .
+			$header( array( 'eyebrow' => 'Legal', 'heading' => 'Cookie Policy', 'lede' => 'Which cookies this site uses, and how to change your choice. Last updated 24 December 2026.', 'size' => 'compact' ) ) .
 			ak_b_section(
 				ak_b_h( 'Strictly necessary' ) .
 				ak_b_p( 'These make the site work and are set without asking:' ) .
 				ak_b_list(
 					array(
 						'<code>ak_consent</code> — remembers whether you accepted or declined analytics cookies, so we don’t ask on every page. Kept for six months.',
+						AK_BRAND_LOOK_NOTE,
 						'<code>wordpress_*</code> and <code>wp-settings-*</code> — set only for the studio’s own team when they sign in to manage the site.',
 					)
 				) .

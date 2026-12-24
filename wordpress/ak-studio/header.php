@@ -41,6 +41,7 @@ defined( 'ABSPATH' ) || exit;
 		</div>
 	</nav>
 	<div class="site-head__end">
+		<?php ak_studio_theme_button(); ?>
 		<?php ak_studio_header_button(); ?>
 		<button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-close="<?php echo esc_attr( ak_studio_word( 'close' ) ); ?>"><?php echo esc_html( ak_studio_word( 'menu' ) ); ?></button>
 	</div>

@@ -8,6 +8,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/** The cookie policy on what the light and dark switch leaves in the browser. */
+const AK_BRAND_LOOK_NOTE = '<code>ak-theme</code> — remembers whether you chose the light or the dark look. It is kept in your browser’s own storage, never sent to us, and stays until you clear it.';
+
 /** The photograph beside “You bring the idea” on the home page. */
 const AK_BRAND_STATEMENT_PHOTO = 'lfd-s7-campaign-sunrise.jpg';
 
@@ -205,6 +208,23 @@ function ak_b_video( string $file, string $poster_file, string $caption = '' ): 
 	$pos = $p['url'] ? ' poster="' . esc_url( $p['url'] ) . '"' : '';
 	$cap = $caption ? '<figcaption class="wp-element-caption">' . esc_html( $caption ) . '</figcaption>' : '';
 	return "<!-- wp:video {\"id\":{$v['id']},\"className\":\"is-style-film\"} -->\n<figure class=\"wp-block-video is-style-film\"><video controls{$pos} preload=\"none\" src=\"" . esc_url( $v['url'] ) . "\"></video>{$cap}</figure>\n<!-- /wp:video -->\n\n";
+}
+
+/**
+ * The studio's reel as a section: one minute, silent, playing while it is seen.
+ */
+function ak_b_reel(): string {
+	$film  = ak_brand_import_file( AK_BRAND_CORE_DIR . 'assets/ak-studio-reel.mp4', 'ak-studio-reel.mp4' );
+	$still = ak_brand_import_file( AK_BRAND_CORE_DIR . 'assets/ak-studio-reel.webp', 'ak-studio-reel.webp', array( 'alt' => 'A frame of the studio’s reel.' ) );
+	if ( ! $film ) {
+		return '';
+	}
+	$poster = $still ? ' poster="' . esc_url( (string) wp_get_attachment_url( $still ) ) . '"' : '';
+	return ak_b_section(
+		ak_b_eyebrow( 'Showreel' ) .
+		ak_b_display( 'One minute <em>of our work.</em>' ) .
+		"<!-- wp:video {\"id\":{$film},\"className\":\"is-style-silent\"} -->\n<figure class=\"wp-block-video is-style-silent\"><video controls loop muted{$poster} preload=\"none\" src=\"" . esc_url( (string) wp_get_attachment_url( $film ) ) . "\" playsinline></video><figcaption class=\"wp-element-caption\">Campaign films, fashion shows, websites and our own projects. No sound.</figcaption></figure>\n<!-- /wp:video -->\n\n"
+	);
 }
 
 /**

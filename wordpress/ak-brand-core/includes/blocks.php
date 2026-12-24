@@ -1123,7 +1123,7 @@ add_action(
 			'core/group'     => array( 'section' => 'Section', 'statement' => 'Statement (a photo beside, or the letters A K)', 'panel' => 'Panel', 'cta' => 'Call to action', 'founder' => 'Founder' ),
 			'core/columns'   => array( 'split' => 'Split (first column stays in view)' ),
 			'core/gallery'   => array( 'masonry' => 'Masonry with lightbox' ),
-			'core/video'     => array( 'film' => 'Film with play button' ),
+			'core/video'     => array( 'film' => 'Film with play button', 'silent' => 'Silent film, plays by itself' ),
 		);
 		foreach ( $styles as $block => $list ) {
 			foreach ( $list as $name => $label ) {
