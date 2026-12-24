@@ -518,10 +518,13 @@ await Promise.all([1, 2, 3].map(async () => {
 	for (let site = queue.shift(); site; site = queue.shift()) {
 		const before = previous.sites.find((s) => s.domain === site.domain);
 		let r;
-		try {
-			r = await photograph(browser, tool, site, before);
-		} catch (e) {
-			r = { ...(before || { shots: {}, changed: null }), domain: site.domain, checked: now, ok: false, note: `The check stopped: ${String(e.message).split('\n')[0]}` };
+		for (let attempt = 1; attempt < 3; attempt++) { // The browser sometimes stumbles once.
+			try {
+				r = await photograph(browser, tool, site, before);
+				break;
+			} catch (e) {
+				r = { ...(before || { shots: {}, changed: null }), domain: site.domain, checked: now, ok: false, note: `The check stopped: ${String(e.message).split('\n')[0]}` };
+			}
 		}
 		results.set(site.domain, r);
 		console.log(`${r.ok ? (r.changed === now ? 'NEW    ' : 'same   ') : 'PROBLEM'} ${site.domain} ${Object.keys(r.shots).length} pictures ${r.note}`);
