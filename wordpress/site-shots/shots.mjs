@@ -286,6 +286,14 @@ async function film(page) {
 	await camera.send('Animation.enable');
 	await camera.send('Animation.setPlaybackRate', { playbackRate: rate });
 	await page.evaluate((r) => {
+		// A letter to subscribe to likes to slide in halfway down the page: not in the film.
+		const late = [...document.querySelectorAll('[role="dialog"], [aria-modal="true"], dialog')];
+		for (const input of document.querySelectorAll('input[type="email"]')) {
+			let el = input;
+			while (el && getComputedStyle(el).position !== 'fixed') el = el.parentElement;
+			if (el && !el.matches('header, nav')) late.push(el);
+		}
+		for (const el of late) if (!el.contains(window.__box)) el.style.setProperty('display', 'none', 'important');
 		document.querySelectorAll('video').forEach((v) => { if (v.ended) v.play().catch(() => {}); }); // From the beginning again.
 		window.__slow?.(r);
 		window.__from = performance.now();
@@ -432,11 +440,11 @@ async function photograph(browser, tool, site, before) {
 		}
 	}
 
-	// The film goes with the first screen: a new one needs a new film.
+	// The film goes with the first screen: a new one needs a new film. So does a website asked for by name.
 	const same = before?.shots?.desktop && before.shots.desktop.file === result.shots.desktop?.file;
 	result.filmed = before?.filmed;
 	result.shots.film = before?.shots?.film;
-	if (!same || !result.filmed || Date.parse(now) - Date.parse(result.filmed) > FILM.days * 864e5) {
+	if (only.length || !same || !result.filmed || Date.parse(now) - Date.parse(result.filmed) > FILM.days * 864e5) {
 		const context = await visitor(browser, { ...VIEWS.desktop, deviceScaleFactor: 1 });
 		try {
 			await context.addInitScript(slowable);
