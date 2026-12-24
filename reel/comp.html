@@ -1,0 +1,67 @@
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><title>AK reel</title>
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo-latin-wdth-normal.woff2);font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:Instrument;src:url(fonts/instrument-serif-latin-400-italic.woff2);font-style:italic}
+@font-face{font-family:Mono;src:url(fonts/jetbrains-mono-latin-wght-normal.woff2);font-weight:100 800}
+*{margin:0;box-sizing:border-box}html,body{width:1920px;height:1080px;overflow:hidden;background:#0d0c0b}
+canvas{position:absolute;inset:0}#text{position:absolute;inset:0;color:#f1ece2}
+.cue{position:absolute;left:96px;bottom:84px;display:none}.l{overflow:hidden;padding:.06em .12em .16em 0;margin-bottom:-.16em}.l>span{display:inline-block;will-change:transform}
+.h{font:820 210px/.92 Archivo;font-stretch:70%;text-transform:uppercase;letter-spacing:-.015em}.h em,.t em{font:italic 400 1.06em/.8 Instrument;text-transform:none;letter-spacing:-.01em;color:#f37021}
+.t{font:820 104px/.95 Archivo;font-stretch:70%;text-transform:uppercase;letter-spacing:-.01em}
+.n>span{font-size:176px}.e{font:600 33px/1.3 Mono;letter-spacing:.01em;color:#f1ece2;margin-bottom:12px}
+.site{left:340px;width:1240px;bottom:62px}.site .t{font-size:92px}.site .u{position:absolute;right:0;bottom:22px}
+.mid{left:0;width:1920px;text-align:center;bottom:auto;top:792px}.mid .e{font-size:32px;color:#b0a99d;margin-bottom:14px}.mid .t{font-size:100px;text-transform:none;letter-spacing:-.005em}
+#logo{position:absolute;left:610px;top:270px;width:700px;display:none}
+</style><canvas id="c" width="1920" height="1080"></canvas><div id="text"></div><img id="logo" src="still/ak-logo-light.svg" alt="">
+<script>
+const W=1920,H=1080,x=document.getElementById('c').getContext('2d',{alpha:false});x.imageSmoothingQuality='high';
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,oe=t=>t>=1?1:1-2**(-10*cl(t)),io=t=>(t=cl(t),t<.5?4*t*t*t:1-(-2*t+2)**3/2),ic=t=>cl(t)**3;
+const CUES=[ // from, to, kind, lines
+[20,90,'h',['You bring','<em>the idea.</em>']],[102,187,'h',['We make','<em>it seen.</em>']],
+[196,237,'h',['Photo','<em>&amp; film</em>']],
+[245,333,'l','Campaign film, London Fashion Day','Westminster Bridge'],[341,429,'l','Campaign film, London Fashion Day Season 7','Regent Street'],
+[437,525,'l','Campaign film, Odessa Fashion Day Season 31','Unyielding'],[532,574,'l','Campaign film, London Fashion Day Season 8','Past. Present. Next.'],
+[584,621,'h',['Shows','<em>&amp; events</em>']],
+[629,717,'l','London Fashion Day Season 7','St John’s Church, Hyde Park'],[725,861,'l','London Fashion Day Season 8','Porchester Hall'],
+[868,910,'l','London Fashion Day Season 8','Backstage'],[916,958,'l','Media partners, Season 8','PR <em>&amp; promotion</em>'],
+[966,1005,'h',['Websites','<em>&amp; digital</em>']],
+[1020,1054,'s','KEKA','Brand website'],[1067,1102,'s','Lenie Boya','Online store'],[1115,1150,'s','Fashion Frontier','Online magazine'],[1163,1198,'s','Wolax Interiors','Company website'],
+[1206,1247,'h',['Designed','<em>and built</em>']],
+[1256,1438,'e','Our own projects'],[1256,1294,'n','London Fashion Day'],[1303,1342,'n','Odessa Fashion Day'],[1351,1390,'n','KEKA'],[1399,1438,'n','Prominent'],
+[1514,1640,'m','London, working across the UK, Europe and Ukraine','akbrand.studio']];
+const box=document.getElementById('text');
+for(const c of CUES){const d=document.createElement('div');d.className='cue';const L=(k,t)=>`<div class="l ${k}"><span>${t}</span></div>`;
+ d.innerHTML=c[2]=='h'?c[3].map(t=>L('h',t)).join(''):c[2]=='l'?L('e',c[3])+L('t',c[4]):c[2]=='s'?L('t',c[3])+L('e u',c[4]):c[2]=='e'?L('e',c[3]):c[2]=='n'?L('h n',c[3]):L('t',c[4])+L('e',c[3]);
+ if(c[2]=='s')d.classList.add('site');if(c[2]=='m')d.classList.add('mid');if(c[2]=='e')d.style.bottom='262px';if(c[2]=='m')d.querySelector('.e').style.marginTop='26px';box.append(d);c.el=d;c.ls=[...d.querySelectorAll('.l>span')]}
+const cache=new Map();async function img(u){if(!cache.has(u)){if(cache.size>90)cache.delete(cache.keys().next().value);cache.set(u,(async()=>{const i=new Image();i.src=u;await i.decode();return i})())}return cache.get(u)}
+const p4=n=>String(n).padStart(4,'0');let EDL;
+const cover=(i,X,Y,w,h,z=1,cx=.5,cy=.5)=>{const s=Math.max(w/i.width,h/i.height)*z,sw=w/s,sh=h/s;x.drawImage(i,cl(i.width*cx-sw/2,0,i.width-sw),cl(i.height*cy-sh/2,0,i.height-sh),sw,sh,X,Y,w,h)};
+const scrim=(a,from=.42)=>{const g=x.createLinearGradient(0,H*from,0,H);for(let k=0;k<=12;k++){const t=k/12;g.addColorStop(t,`rgba(13,12,11,${a*(1-Math.cos(Math.PI*Math.min(1,t*1.12)))/2})`)};x.fillStyle=g;x.fillRect(0,0,W,H)};
+const side=a=>{const g=x.createLinearGradient(0,0,W*.62,0);g.addColorStop(0,`rgba(13,12,11,${a})`);g.addColorStop(1,'rgba(13,12,11,0)');x.fillStyle=g;x.fillRect(0,0,W,H)};
+async function shot(k,f,dy=0){const [a,n,s,,o]=EDL.shots[k],i=cl(f-a,0,n-1),z=o.z||[1,1+n*.0009],t=cl((f-a)/n);const m=await img(`foot/${String(k).padStart(2,'0')}/${p4(i)}.jpg`);
+ x.filter=s=='s8show'?'contrast(1.1) saturate(1.14) brightness(1.06)':s=='s7show'?'contrast(1.03) brightness(1.08)':'none';cover(m,0,dy,W,H,mix(z[0],z[1],t),o.cx||.5,.5);x.filter='none'}
+const rr=(X,Y,w,h,r)=>{x.beginPath();x.roundRect(X,Y,w,h,r)};
+async function win(name,i,X,Y,w,dim=0,bar=1){const b=w*.029*bar,h=w*.625,m=await img(i<0?`still/w-${name}.jpg`:`web/${name}/${p4(Math.round(cl(i,0,149)))}.jpg`);x.save();rr(X,Y,w,h+b,w*.012*bar);x.clip();x.fillStyle='#24211d';x.fillRect(X,Y,w,b+2);x.fillStyle='#6b655c';for(let k=0;k<3;k++){x.beginPath();x.arc(X+b*(.72+k*.62),Y+b/2,b*.15,0,7);x.fill()}x.drawImage(m,X,Y+b,w,h);if(dim){x.fillStyle=`rgba(13,12,11,${dim})`;x.fillRect(X,Y,w,h+b)}x.restore()}
+const SITES=[['keka',962],['lenieboya',1064],['frontier',1112],['wolax',1160]];
+async function sites(f){x.fillStyle='#0d0c0b';x.fillRect(0,0,W,H);
+ if(f<1200){const pull=io((f-1003)/20),pos=[0,io((f-1050)/16),io((f-1098)/16),io((f-1146)/16)].reduce((a,b)=>a+b);
+  for(let k=0;k<SITES.length;k++){const d=k-pos;if(Math.abs(d)>1.7||(k&&pull<.02))continue;const[n,s]=SITES[k];if(!k&&pull<1){const w=mix(1920*mix(1.0,1.04,cl((f-960)/48)),1240,pull);await win(n,f<1016?(f-960)*.16:9+(f-1016)*1.5,960-w/2,mix(-60*cl((f-960)/48),66,pull),w,0,pull)}else{const w=1240*(1-.07*Math.min(1,Math.abs(d)));await win(n,Math.max(0,f-s),960-w/2+d*1330+(k?(1-pull)*700:0),66+(1240-w)*.33,w,.55*Math.min(1,Math.abs(d)))}}
+  const a=.8*(1-pull);if(a>0){scrim(a,.3);side(a*.7)}
+ }else{const t=(f-1200)/48,z=mix(1.2,1.0,oe(t*1.1));x.save();x.translate(W/2,H/2);x.transform(1,-.12,.1,1,0,0);x.rotate(-.1);x.scale(z,z);
+  const C=[['wolax','w:prominentmagazine-co-uk','keka','w:utrendstore-co-uk'],['frontier','w:londonfashionday-co-uk','lenieboya','w:coolbaba-in-ua'],['w:coolbaba-in-ua','ofd','w:showmeyournails-co-uk','frontier']];
+  for(let c=0;c<3;c++)for(let r=0;r<4;r++){const n=C[c][r],w=760;await win(n.replace('w:',''),n[1]==':'?-1:(f-1200)+34,-1190+c*810,-1060+r*530+(c%2?-1:1)*mix(60,-60,t)+(c%2?130:0),w)}
+  x.restore();scrim(.88,.35);side(.55)}}
+const OWN=[['lfd-s7-gorsset','lfd-s6-mogardi','lfd-s6-relique-london'],['ofd-s32-runway-blue','ofd-s31-londonska-hotel','ofd-s32-runway-poppies'],['lfd-s5-keka-by-novikov','lfd-s7-keka','lfd-s5-keka-by-novikov-2'],['pr1','pr2']];
+async function own(f){const b=Math.floor((f-1248)/48);if(b==0)await sites(1247);for(const k of [b-1,b]){if(k<0)continue;const S=OWN[k],w=W/S.length,s=1248+k*48;for(let i=0;i<S.length;i++){const p=oe((f-s-i*3)/17),m=await img(`still/${S[i]}.jpg`),q=k<b?oe((f-s-48)/20):0;if(p<=0)continue;x.save();x.beginPath();x.rect(Math.round(i*w),H*(1-p),Math.ceil(w)+1,H*p+1);x.clip();cover(m,Math.round(i*w),mix(220,0,p)-q*120,Math.ceil(w)+1,H,mix(1.02,1.07,cl((f-s)/60)),.5,S.length==2?0:.36);x.restore()}}scrim(.94,.3)}
+window.ready=(async()=>{EDL=await(await fetch('edl.json')).json();await Promise.all([document.fonts.load('820 90px Archivo'),document.fonts.load('italic 90px Instrument'),document.fonts.load('500 30px Mono')]);await document.getElementById('logo').decode()})();
+window.seek=async f=>{const logo=document.getElementById('logo');logo.style.display='none';
+ if(f<960||(f>=1440&&f<1488)){const k=EDL.shots.findIndex(s=>f>=s[0]&&f<s[0]+s[1]);
+  if(f>=576&&f<594){const p=oe((f-576)/17);await shot(k-1,575,-p*160);x.save();x.beginPath();x.rect(0,H*(1-p),W,H*p+1);x.clip();await shot(k,f,mix(200,0,p));x.restore()}else await shot(k,f);
+  if(f<96){side(.66);x.fillStyle=`rgba(13,12,11,${1-cl(f/26)})`;x.fillRect(0,0,W,H)}
+  else if(f<240||(f>=576&&f<624)){scrim(.86,.32);side(.42)}else if(f<1440)scrim(.86,.5)}
+ else if(f<1248)await sites(f);else if(f<1440)await own(f);
+ else{x.fillStyle='#0d0c0b';x.fillRect(0,0,W,H);logo.style.display='block';const p=oe((f-1488)/22),o=1-cl((f-1612)/17);logo.style.clipPath=`inset(${(1-p)*100}% 0 0 0)`;logo.style.transform=`translateY(${(1-p)*90}px) scale(${mix(1,1.03,(f-1488)/144)})`;logo.style.opacity=o;box.style.opacity=o}
+ if(f<1488)box.style.opacity=1;
+ for(const c of CUES){const on=f>=c[0]&&f<c[1]+1;c.el.style.display=on?'block':'none';if(on)c.ls.forEach((e,j)=>{const p=oe((f-c[0]-j*3)/15),q=ic((f-c[1]+7)/8);e.style.transform=`translateY(${(1-p)*118-q*118}%)`})}
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return true};
+</script></html>
