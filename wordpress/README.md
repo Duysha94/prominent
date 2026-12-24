@@ -46,17 +46,18 @@ The three pieces are released together and always carry **one version number**. 
 - **Type straight into the blocks.** Headings, paragraphs, button labels, the hero lines, the page header — click and type. In large headings, *italic* words turn into the orange serif accent.
 - **Films, photographs, links and numbers** of the AK blocks are in the right-hand sidebar (**Block** tab): the hero reel's films and posters, captions, numbers and button links; a page header's photo or silent film; the event's date, image and buttons; which projects a Work block shows.
 - **Looks** are chosen under **Block → Styles**: paragraphs (Eyebrow, Lead, Letter plate), headings (Display, Display XL), lists (Steps, Steps in a row, Cards, Timeline, Marquee, Credits), groups (Section, Statement, Panel, Call to action, Founder), columns (Split), galleries (Masonry with lightbox) and videos (Film with play button).
+- **A photograph beside the text** (*You bring the idea* on the home page): select it and choose **Replace**. Any group in the *Statement* style works this way: an Image block inside it stands to the right of the text, as tall as the text, and under it on a phone; without one the letters A and K are drawn there.
 - **Add a section:** the **+** inserter → **Patterns → AK Studio** (heading and text, projects, steps, questions, photographs, project brief).
 - **Shared texts** are synced patterns under **Appearance → Patterns** (also listed with links in **Settings → AK Studio**): *Call to action*, *Site footer*, *Site footer — last line*, *Page not found (404)*, *Search results*, *End of a journal entry*, *End of a project*, *Cookie banner*. Edit one and every page that shows it updates.
 - **The brief form**: click the *Project brief form* block and type over any label, example, choice, button or the thank-you text; error messages are in its sidebar. Clear the label of an optional field to remove that field.
-- **Small words** that belong to no page (Menu, Close, the word on the pointer, “min read”, labels for screen readers) are in **Settings → AK Studio → Small words**.
+- **Small words** that belong to no page (Menu, Close, “min read”, labels for screen readers) are in **Settings → AK Studio → Small words**.
 - **Menus:** **Appearance → Menus** — *AK Primary* is the main menu, *AK Call to action* is the orange header button (its first item's label and link).
 - **Logo:** the header shows the full AK logo with the name in white (it is built into the theme, so it always reads on the dark site); the sign-in screen uses the dark-text version. Both versions, as SVG and transparent PNG, are in `wordpress/brand/` for print, social media and documents. The browser icon is set in **Appearance → Customize → Site Identity**.
 - **What stays in frame:** every photograph has a focus point (set at launch on the main face), used wherever the image is cropped — cards, headers, the event. Change it in **Media → (image) → Focus point**, or click the subject in the Page header block's sidebar.
 
 ### A new service
 
-**Pages → Add New** → choose **Service page** → set **Parent: Services** and an **Order** (Page panel). The service joins the Services list on the home page and the Services page, and the brief form's checkboxes, automatically. Its name in those lists is the **Short title** in the sidebar. At the foot of the page, the Work block shows related projects: pick the project type or service in its sidebar.
+**Pages → Add New** → choose **Service page** → set **Parent: Services** and an **Order** (Page panel). The service joins the Services list on the home page and the Services page, and the brief form's checkboxes, automatically. Its name in those lists is the **Short title** in the sidebar; its photograph there is the one in its page header. It follows the pointer on a computer and stands above the name on a phone or tablet. At the foot of the page, the Work block shows related projects: pick the project type or service in its sidebar.
 
 ### A new project
 

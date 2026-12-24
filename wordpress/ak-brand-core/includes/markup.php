@@ -8,6 +8,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/** The photograph beside “You bring the idea” on the home page. */
+const AK_BRAND_STATEMENT_PHOTO = 'lfd-s7-campaign-sunrise.jpg';
+
 function ak_b_p( string $html, string $class = '' ): string {
 	$attrs = $class ? ' {"className":"' . $class . '"}' : '';
 	$cls   = $class ? ' class="' . $class . '"' : '';
@@ -156,6 +159,14 @@ function ak_b_media( string $file, string $size = 'large' ): array {
 		'alt'     => (string) get_post_meta( $id, '_wp_attachment_image_alt', true ),
 		'caption' => (string) wp_get_attachment_caption( $id ),
 	);
+}
+
+/**
+ * One seed photograph.
+ */
+function ak_b_image( string $file ): string {
+	$m = ak_b_media( $file );
+	return $m['id'] ? "<!-- wp:image {\"id\":{$m['id']},\"sizeSlug\":\"large\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-large\"><img src=\"" . esc_url( $m['url'] ) . '" alt="' . esc_attr( $m['alt'] ) . "\" class=\"wp-image-{$m['id']}\"/></figure>\n<!-- /wp:image -->\n\n" : '';
 }
 
 /**

@@ -44,6 +44,36 @@ add_filter(
 	2
 );
 
+/*
+ * The photograph beside a statement is cropped to the height of the text: it
+ * keeps its focus point too, asks for a file of its real width and waits until
+ * it is near (WordPress would fetch it ahead of the first screen).
+ */
+add_filter(
+	'render_block_core/group',
+	static function ( string $html, array $block ): string {
+		if ( ! str_contains( (string) ( $block['attrs']['className'] ?? '' ), 'is-style-statement' ) || ! str_contains( $html, '<img' ) ) {
+			return $html;
+		}
+		$tags = new WP_HTML_Tag_Processor( $html );
+		while ( $tags->next_tag( 'IMG' ) ) {
+			$focus = preg_match( '/\bwp-image-(\d+)/', (string) $tags->get_attribute( 'class' ), $m ) ? ak_brand_focus( (int) $m[1] ) : '';
+			$style = (string) $tags->get_attribute( 'style' );
+			if ( $focus && ! str_contains( $style, 'object-position' ) ) {
+				$tags->set_attribute( 'style', ltrim( $style . ';object-position:' . $focus, ';' ) );
+			}
+			foreach ( array( 'loading' => 'lazy', 'decoding' => 'async', 'sizes' => '(max-width: 900px) 92vw, 34vw' ) as $name => $value ) {
+				if ( null === $tags->get_attribute( $name ) ) {
+					$tags->set_attribute( $name, $value );
+				}
+			}
+		}
+		return $tags->get_updated_html();
+	},
+	10,
+	2
+);
+
 /* The field in the media library. */
 add_filter(
 	'attachment_fields_to_edit',

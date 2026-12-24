@@ -314,6 +314,11 @@ function ak_brand_shots_wall( array $shot, int $last ): int {
 	return $new;
 }
 
+/** Whether a picture is the wall of websites, the first one or the robot's. */
+function ak_brand_is_wall( int $id ): bool {
+	return $id && in_array( $id, array( (int) ( get_option( 'akbrand_shots' )['wall'] ?? 0 ), ak_brand_seed_attachment( 'web-wall.jpg' ) ), true );
+}
+
 /** Whether a picture is still on some page, or stands for some project. */
 function ak_brand_shot_shown( int $id ): bool {
 	global $wpdb;

@@ -148,7 +148,7 @@ function ak_brand_lines_cloudflare(): array {
 	if ( $linked ) {
 		$lines[] = $is_on( 'automatic_platform_optimization' )
 			? ak_brand_line( 'ok', 'Whole pages at Cloudflare', 'Automatic Platform Optimization is on: a page comes from the data centre nearest to the visitor.' )
-			: ak_brand_line( 'info', 'Whole pages at Cloudflare', 'Now Cloudflare keeps pictures, styles and scripts. Automatic Platform Optimization (paid on the free plan) keeps the pages too.', $screen, 'Cloudflare' );
+			: ak_brand_line( 'info', 'Whole pages at Cloudflare', 'Cloudflare keeps pictures, styles and scripts; the pages themselves come from this server’s store. That is all a free plan needs: Automatic Platform Optimization, a paid extra there, would keep the pages at Cloudflare too.' );
 	}
 	if ( $w3tc && $linked ) {
 		$lines[] = ak_brand_line( 'info', 'Two connections', 'Both the Cloudflare plugin and W3 Total Cache are connected to Cloudflare. One is enough: switch off the Cloudflare extension of W3 Total Cache.', admin_url( 'admin.php?page=w3tc_extensions' ), 'Extensions' );

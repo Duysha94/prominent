@@ -145,7 +145,7 @@
 	addEventListener('scroll', onScroll, { passive: true });
 	onScroll();
 	if (menuBtn && head) {
-		const rest = [...d.body.children].filter((el) => el !== head && !/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(el.tagName) && !el.matches('.grain, .cursor, #wpadminbar'));
+		const rest = [...d.body.children].filter((el) => el !== head && !/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(el.tagName) && !el.matches('.grain, #wpadminbar'));
 		const isOpen = () => head.classList.contains('is-open');
 		const setMenu = (open, refocus = true) => {
 			if (open === isOpen()) return;
@@ -690,7 +690,6 @@
 		const b = d.createElement('button');
 		b.type = 'button';
 		b.className = 'film__play';
-		b.setAttribute('data-cursor', i18n.play);
 		b.innerHTML = '<span class="film__icon" aria-hidden="true"></span><span class="film__label"></span>';
 		b.querySelector('.film__label').textContent = i18n.play;
 		frame.appendChild(b);
@@ -743,22 +742,6 @@
 			el.addEventListener('pointerenter', () => { box = el.getBoundingClientRect(); });
 			el.addEventListener('pointermove', (e) => { if (box) go({ x: (e.clientX - box.left - box.width / 2) * 0.22, y: (e.clientY - box.top - box.height / 2) * 0.35 }); });
 			el.addEventListener('pointerleave', () => { box = null; go({ x: 0, y: 0 }, 14); }); // Let go: it swings back.
-		});
-	}
-
-	/* ── Cursor ────────────────────────────────────────────────────── */
-	const cursor = d.querySelector('.cursor');
-	if (cursor && fine && !reduced) {
-		root.classList.add('has-cursor');
-		const tag = cursor.querySelector('.cursor__label');
-		const go = spring(900, 60, (v) => { cursor.style.transform = `translate(${v.x.toFixed(1)}px, ${v.y.toFixed(1)}px)`; });
-		addEventListener('pointermove', (e) => { cursor.classList.add('is-live'); go({ x: e.clientX, y: e.clientY }); }, { passive: true });
-		d.addEventListener('pointerleave', () => cursor.classList.remove('is-live'));
-		d.addEventListener('pointerover', (e) => {
-			const t = e.target.closest('a, button, [data-cursor], label, summary');
-			cursor.classList.toggle('is-away', Boolean(t?.matches('.btn, .wp-block-button__link, .motion-btn'))); // Buttons answer in their own colours; the inverting ring would turn orange blue.
-			cursor.classList.toggle('is-hover', Boolean(t));
-			if (tag) tag.textContent = (t && t.dataset.cursor) || '';
 		});
 	}
 

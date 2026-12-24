@@ -19,7 +19,6 @@ defined( 'ABSPATH' ) || exit;
 <?php wp_body_open(); ?>
 <a class="skip" href="#main"><?php echo esc_html( ak_studio_word( 'skip' ) ); ?></a>
 <div class="grain" aria-hidden="true"></div>
-<div class="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"><span class="cursor__label"></span></span></div>
 
 <header class="site-head" data-head>
 	<?php ak_studio_logo(); ?>

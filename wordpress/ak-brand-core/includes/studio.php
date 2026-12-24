@@ -60,11 +60,7 @@ function ak_brand_studio_fields(): array {
 		'words'   => array(
 			'w_menu'       => array( 'Menu button', 'Menu', 'text' ),
 			'w_close'      => array( 'Close button (menu and photos)', 'Close', 'text' ),
-			'w_view'       => array( 'Pointer over a project', 'View', 'text' ),
-			'w_open'       => array( 'Pointer over a service or platform', 'Open', 'text' ),
-			'w_read'       => array( 'Pointer over a journal entry', 'Read', 'text' ),
-			'w_all'        => array( 'Pointer over “All work”', 'All', 'text' ),
-			'w_next'       => array( 'Pointer over the next project', 'Next', 'text' ),
+			'w_all'        => array( 'First button of the filters', 'All', 'text' ),
 			'w_play'       => array( 'Play button on films', 'Play film', 'text' ),
 			'w_stop_motion'  => array( 'Button that stops the films and moving lines', 'Pause the motion', 'text' ),
 			'w_start_motion' => array( 'The same button once they are stopped', 'Play the motion', 'text' ),

@@ -118,7 +118,7 @@ function ak_brand_card( WP_Post $post, string $class = '', string $sizes = '(max
 	ob_start();
 	?>
 	<article class="card <?php echo esc_attr( $class ); ?>" data-types="<?php echo esc_attr( $c['types'] ); ?>"<?php echo $hidden ? ' hidden' : ''; ?>>
-		<a class="card__link" href="<?php echo esc_url( get_permalink( $post ) ); ?>" data-cursor="<?php echo esc_attr( ak_brand_word( 'view' ) ); ?>">
+		<a class="card__link" href="<?php echo esc_url( get_permalink( $post ) ); ?>">
 			<?php $screens = ak_bk_first_block_attrs( $post->ID, 'ak/screens' ); ?>
 			<?php $stage = $screens ? ak_bk_screens_stage( $screens, $sizes ) : ''; ?>
 			<div class="card__media<?php echo $stage ? ' card__media--screens' : ''; ?>" data-reveal<?php echo $stage && preg_match( '/^#[0-9a-f]{3,8}$/i', (string) ( $screens['accent'] ?? '' ) ) ? ' style="--glow:' . esc_attr( $screens['accent'] ) . '"' : ''; ?>>
@@ -136,14 +136,21 @@ function ak_brand_card( WP_Post $post, string $class = '', string $sizes = '(max
 	return (string) ob_get_clean();
 }
 
-function ak_brand_post_card( WP_Post $post, string $tag = 'h3' ): string {
-	$cats = get_the_category( $post->ID );
+/**
+ * An entry of the journal. The lead one opens the Journal page: a large card
+ * whose photograph is asked for at once, as it stands on the first screen.
+ */
+function ak_brand_post_card( WP_Post $post, string $tag = 'h3', bool $lead = false ): string {
+	$cats  = get_the_category( $post->ID );
+	$image = $lead
+		? ak_bk_image( (int) get_post_thumbnail_id( $post ), '', '(max-width: 1200px) 92vw, 42vw', array( 'alt' => '', 'loading' => 'eager', 'fetchpriority' => 'high' ) )
+		: ak_bk_image( (int) get_post_thumbnail_id( $post ), '', '(max-width: 900px) 92vw, 30vw', array( 'alt' => '' ), 'medium_large' );
 	ob_start();
 	?>
-	<article class="post-card">
-		<a class="post-card__link" href="<?php echo esc_url( get_permalink( $post ) ); ?>" data-cursor="<?php echo esc_attr( ak_brand_word( 'read' ) ); ?>">
-			<div class="post-card__media" data-reveal>
-				<?php echo ak_bk_image( (int) get_post_thumbnail_id( $post ), '', '(max-width: 900px) 92vw, 30vw', array( 'alt' => '' ), 'medium_large' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+	<article class="post-card<?php echo $lead ? ' post-card--lead' : ''; ?>">
+		<a class="post-card__link" href="<?php echo esc_url( get_permalink( $post ) ); ?>">
+			<div class="post-card__media"<?php echo $lead ? '' : ' data-reveal'; ?>>
+				<?php echo $image; // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			</div>
 			<p class="post-card__meta"><time datetime="<?php echo esc_attr( get_the_date( 'c', $post ) ); ?>"><?php echo esc_html( get_the_date( 'j M Y', $post ) ); ?></time><?php echo $cats ? ' · ' . esc_html( $cats[0]->name ) : ''; ?></p>
 			<<?php echo tag_escape( $tag ); ?> class="post-card__title"><?php echo esc_html( get_the_title( $post ) ); ?></<?php echo tag_escape( $tag ); ?>>
@@ -397,6 +404,7 @@ function ak_bk_render_services( array $a ): string {
 		$pages  = $parent ? (array) get_pages( array( 'parent' => $parent->ID, 'sort_column' => 'menu_order', 'post_status' => 'publish' ) ) : array();
 	}
 	$current = is_page() ? get_queried_object_id() : 0;
+	$blank   = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 	$items   = '';
 	$n       = 0;
 	foreach ( $pages as $page ) {
@@ -409,7 +417,12 @@ function ak_bk_render_services( array $a ): string {
 		$line  = wp_strip_all_tags( (string) ( $h['lede'] ?? '' ) ) ?: get_the_excerpt( $page );
 		$img   = ! empty( $h['mediaId'] ) ? wp_get_attachment_image_url( (int) $h['mediaId'], 'medium_large' ) : ( $h['mediaUrl'] ?? '' );
 		$name  = ak_brand_short_title( $page );
-		$items .= '<li class="svc__item" data-rise><a class="svc__link" href="' . esc_url( get_permalink( $page ) ) . '" data-svc-img="' . esc_url( (string) $img ) . '" data-cursor="' . esc_attr( ak_brand_word( 'open' ) ) . '">'
+		$first = '' === $items && $current && $page->post_parent === $current; // On the Services page this photograph is on a phone's first screen.
+		$photo = ak_bk_image( (int) ( $h['mediaId'] ?? 0 ), (string) ( $h['mediaUrl'] ?? '' ), '(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 30vw', array( 'alt' => '' ) + ( $first ? array( 'loading' => 'eager', 'fetchpriority' => 'high' ) : array() ), 'medium_large' );
+		$wall  = ak_brand_is_wall( (int) ( $h['mediaId'] ?? 0 ) ) ? ' svc__photo--wall' : '';
+		$skip  = $first ? '<source media="(min-width: 901px) and (hover: hover)" srcset="' . $blank . '">' : ''; // A computer does not fetch what it does not show.
+		$items .= '<li class="svc__item"' . ( $first ? '' : ' data-rise' ) . '><a class="svc__link" href="' . esc_url( get_permalink( $page ) ) . '" data-svc-img="' . esc_url( (string) $img ) . '">'
+			. ( $photo ? '<picture class="svc__photo' . $wall . '" hidden>' . $skip . $photo . '</picture>' : '' ) // The theme shows it where there is no pointer to follow.
 			. '<span class="svc__num">' . esc_html( str_pad( (string) $n, 2, '0', STR_PAD_LEFT ) ) . '</span>'
 			. '<span class="svc__name">' . esc_html( $name ) . '</span>'
 			. '<span class="svc__q">' . esc_html( $q ) . '</span>'
@@ -419,7 +432,7 @@ function ak_bk_render_services( array $a ): string {
 	if ( '' === $items ) {
 		return '';
 	}
-	return '<div class="ak-services ak-wide"><ol class="svc" data-svc>' . $items . '</ol><div class="svc__float" aria-hidden="true" data-svc-float><img alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" decoding="async"></div></div>';
+	return '<div class="ak-services ak-wide"><ol class="svc" data-svc>' . $items . '</ol><div class="svc__float" aria-hidden="true" data-svc-float><img alt="" src="' . $blank . '" decoding="async"></div></div>';
 }
 
 /**
@@ -509,7 +522,7 @@ function ak_bk_render_work( array $a ): string {
 		}
 		$end = '';
 		if ( ! empty( $a['moreUrl'] ) ) {
-			$end = '<a class="work__more" href="' . esc_url( (string) $a['moreUrl'] ) . '" data-cursor="' . esc_attr( ak_brand_word( 'all' ) ) . '"><span class="display">' . ak_bk_inline( (string) ( $a['moreLabel'] ?: ak_brand_word( 'all_work' ) ) ) . '</span>' . ak_bk_arrow( 'work__more-arrow' ) . '</a>';
+			$end = '<a class="work__more" href="' . esc_url( (string) $a['moreUrl'] ) . '"><span class="display">' . ak_bk_inline( (string) ( $a['moreLabel'] ?: ak_brand_word( 'all_work' ) ) ) . '</span>' . ak_bk_arrow( 'work__more-arrow' ) . '</a>';
 		}
 		return '<div class="work ak-full" data-rail><div class="work__viewport"><div class="work__track" data-rail-track>' . $cards . $end . '</div></div></div>';
 	}
@@ -531,7 +544,7 @@ function ak_bk_render_work( array $a ): string {
 			foreach ( $facts as $f ) {
 				$dl .= '<div><dt>' . esc_html( wp_strip_all_tags( (string) ( $f['label'] ?? '' ) ) ) . '</dt><dd>' . esc_html( wp_strip_all_tags( (string) ( $f['value'] ?? '' ) ) ) . '</dd></div>';
 			}
-			$out .= '<article class="platform" data-rise><a class="platform__link" href="' . esc_url( get_permalink( $p ) ) . '" data-cursor="' . esc_attr( ak_brand_word( 'open' ) ) . '">'
+			$out .= '<article class="platform" data-rise><a class="platform__link" href="' . esc_url( get_permalink( $p ) ) . '">'
 				. '<div class="platform__media' . ( $stage ? ' card__media--screens' : '' ) . '" aria-hidden="true"' . $glow . '>' . $media . '</div><div class="platform__body">'
 				. ( $c['kind'] ? '<p class="platform__kind">' . esc_html( $c['kind'] ) . '</p>' : '' )
 				. '<h3 class="platform__name">' . esc_html( $c['title'] ) . '</h3>'
@@ -841,6 +854,8 @@ function ak_bk_render_listing( array $a ): string {
 	}
 	$items = '';
 	$widths = is_tax() ? ak_bk_card_widths( $GLOBALS['wp_query']->posts ) : array();
+	$count  = count( $GLOBALS['wp_query']->posts );
+	$lead   = ! empty( $a['leadFirst'] ) && is_home() && ! is_paged() && $count > 2; // The newest entry opens the journal; its older pages and categories are even lists.
 	if ( ! is_search() ) {
 		ak_brand_prime_cards( $GLOBALS['wp_query']->posts );
 	}
@@ -854,7 +869,7 @@ function ak_bk_render_listing( array $a ): string {
 		} elseif ( 'ak_project' === $post->post_type ) {
 			$items .= ak_brand_card( $post, $widths[ $post->ID ] ?? '', '(max-width: 900px) 92vw, 46vw', false, 'h2' );
 		} else {
-			$items .= ak_brand_post_card( $post, 'h2' );
+			$items .= ak_brand_post_card( $post, 'h2', $lead && '' === $items );
 		}
 	}
 	wp_reset_postdata();
@@ -863,7 +878,7 @@ function ak_bk_render_listing( array $a ): string {
 	} elseif ( is_tax() ) {
 		$out .= '<div class="ak-work ak-wide"><div class="card-grid">' . $items . '</div></div>';
 	} else {
-		$out .= '<div class="post-grid post-grid--list ak-wide">' . $items . '</div>';
+		$out .= '<div class="post-grid post-grid--list' . ( $lead ? ' post-grid--lead' : '' ) . ' ak-wide"' . ( $lead ? ' style="--rows:' . (int) ceil( ( $count - 1 ) / 2 ) . '"' : '' ) . '>' . $items . '</div>';
 	}
 	return $out . get_the_posts_pagination( array( 'mid_size' => 1, 'prev_text' => esc_html( $text( 'newerLabel' ) ), 'next_text' => esc_html( $text( 'olderLabel' ) ) ) );
 }
@@ -884,7 +899,7 @@ function ak_bk_render_next_project( array $a ): string {
 	}
 	$next  = get_post( $ids[ ( $pos + 1 ) % count( $ids ) ] );
 	$label = wp_strip_all_tags( (string) ( $a['label'] ?? '' ) );
-	return '<nav class="next-project ak-full" aria-label="' . esc_attr( $label ?: ak_brand_word( 'next_work' ) ) . '"><a href="' . esc_url( get_permalink( $next ) ) . '" data-cursor="' . esc_attr( ak_brand_word( 'next' ) ) . '">'
+	return '<nav class="next-project ak-full" aria-label="' . esc_attr( $label ?: ak_brand_word( 'next_work' ) ) . '"><a href="' . esc_url( get_permalink( $next ) ) . '">'
 		. '<div class="next-project__media" aria-hidden="true">' . ak_bk_image( (int) get_post_thumbnail_id( $next ), '', '100vw', array( 'alt' => '' ) ) . '</div>'
 		. '<div class="wrap next-project__inner">' . ( $label ? '<p class="eyebrow">' . esc_html( $label ) . '</p>' : '' )
 		. '<p class="display next-project__title">' . esc_html( ak_brand_card_data( $next )['title'] ) . '</p></div></a></nav>';
@@ -1039,7 +1054,7 @@ function ak_bk_definitions(): array {
 			'title'       => __( 'List of entries (automatic)', 'ak-brand-core' ),
 			'description' => __( 'The entries or search results that belong to this page, with page numbers. Category pages of the journal use the texts set on the Journal page.', 'ak-brand-core' ),
 			'icon'        => 'excerpt-view',
-			'attributes'  => array( 'showCategories' => $b( true ), 'allLabel' => $t( 'All' ), 'emptyText' => $t( 'Nothing published here yet.' ), 'newerLabel' => $t( 'Newer' ), 'olderLabel' => $t( 'Older' ) ),
+			'attributes'  => array( 'showCategories' => $b( true ), 'leadFirst' => $b( true ), 'allLabel' => $t( 'All' ), 'emptyText' => $t( 'Nothing published here yet.' ), 'newerLabel' => $t( 'Newer' ), 'olderLabel' => $t( 'Older' ) ),
 			'render'      => 'ak_bk_render_listing',
 		),
 		'next-project' => array(
@@ -1102,7 +1117,7 @@ add_action(
 			'core/paragraph' => array( 'eyebrow' => 'Eyebrow', 'lead' => 'Lead', 'plate' => 'Letter plate', 'ghost' => 'Giant outlined word (behind the text)' ),
 			'core/heading'   => array( 'display' => 'Display', 'display-xl' => 'Display XL' ),
 			'core/list'      => array( 'steps' => 'Steps', 'steps-row' => 'Steps in a row', 'cards' => 'Cards', 'timeline' => 'Timeline', 'marquee' => 'Marquee', 'credits' => 'Credits' ),
-			'core/group'     => array( 'section' => 'Section', 'statement' => 'Statement (AK letters)', 'panel' => 'Panel', 'cta' => 'Call to action', 'founder' => 'Founder' ),
+			'core/group'     => array( 'section' => 'Section', 'statement' => 'Statement (a photo beside, or the letters A K)', 'panel' => 'Panel', 'cta' => 'Call to action', 'founder' => 'Founder' ),
 			'core/columns'   => array( 'split' => 'Split (first column stays in view)' ),
 			'core/gallery'   => array( 'masonry' => 'Masonry with lightbox' ),
 			'core/video'     => array( 'film' => 'Film with play button' ),

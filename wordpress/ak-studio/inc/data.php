@@ -28,7 +28,7 @@ function ak_studio_get( string $key ): string {
 }
 
 /**
- * A small word of the interface (menu, close, pointer labels…), edited in
+ * A small word of the interface (menu, close, “min read”…), edited in
  * Settings → AK Studio → Small words.
  */
 function ak_studio_word( string $key ): string {

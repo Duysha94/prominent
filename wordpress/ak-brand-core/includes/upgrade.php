@@ -37,7 +37,7 @@ function ak_brand_upgrade(): array {
 	kses_remove_filters(); // The blocks written here are the plugin's own.
 	$log = array();
 	try {
-		$log = array_merge( ak_brand_upgrade_founders_photo(), ak_brand_upgrade_patterns(), ak_brand_upgrade_films(), ak_brand_upgrade_journal(), ak_brand_upgrade_dates(), ak_brand_upgrade_season(), ak_brand_upgrade_founders(), ak_brand_upgrade_case(), ak_brand_upgrade_own(), ak_brand_upgrade_covers(), ak_brand_upgrade_reach(), ak_brand_upgrade_texts(), ak_brand_seo_run() );
+		$log = array_merge( ak_brand_upgrade_founders_photo(), ak_brand_upgrade_patterns(), ak_brand_upgrade_films(), ak_brand_upgrade_journal(), ak_brand_upgrade_dates(), ak_brand_upgrade_season(), ak_brand_upgrade_founders(), ak_brand_upgrade_case(), ak_brand_upgrade_statement(), ak_brand_upgrade_own(), ak_brand_upgrade_covers(), ak_brand_upgrade_reach(), ak_brand_upgrade_texts(), ak_brand_seo_run() );
 		if ( '' !== (string) ak_brand_studio( 'shots_source' ) && ! wp_next_scheduled( 'ak_brand_shots_more' ) ) {
 			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'ak_brand_shots_more' ); // Fresh pictures of the websites at once, not tomorrow.
 		}
@@ -355,6 +355,29 @@ function ak_brand_upgrade_case(): array {
 	}
 	update_option( 'akbrand_case_added', 1, false );
 	return $done ? array( sprintf( 'Projects have a new block, “Task, work, result” (%d). Fill it in where you have the story and the numbers; visitors do not see it before that.', $done ) ) : array();
+}
+
+/**
+ * A photograph from a shoot beside “You bring the idea” on the home page,
+ * where the letters A and K stood on their own. Once, and only if nobody has
+ * put a picture there already.
+ *
+ * @return string[]
+ */
+function ak_brand_upgrade_statement(): array {
+	$post  = get_post( (int) get_option( 'page_on_front' ) );
+	$photo = ak_b_image( AK_BRAND_STATEMENT_PHOTO );
+	if ( ! $post || '' === $photo || get_option( 'akbrand_statement_photo' ) ) {
+		return array();
+	}
+	update_option( 'akbrand_statement_photo', 1, false );
+	$text = (string) preg_replace_callback(
+		'#(<!-- wp:group \{[^\n]*?is-style-statement[^\n]*? -->)(.*?)(</div>\s*<!-- /wp:group -->)#s',
+		static fn( $m ) => preg_match( '#<!-- wp:(group|image|video|cover|media-text|gallery|columns)\b#', $m[2] ) ? $m[0] : $m[1] . rtrim( $m[2] ) . "\n\n" . rtrim( $photo ) . $m[3],
+		$post->post_content,
+		1
+	);
+	return ak_brand_upgrade_save( $post, array( 'post_content' => $text ) ) ? array( 'Home has a photograph beside “What we do”. To change it, open the page, select the photograph and choose Replace.' ) : array();
 }
 
 /**

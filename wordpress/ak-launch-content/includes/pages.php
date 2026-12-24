@@ -123,7 +123,8 @@ function ak_brand_seed_pages(): array {
 				ak_b_display( 'You bring the idea. <em>We make it seen.</em>', 2, 'display-xl' ) .
 				ak_b_p( 'A fashion label, a beauty salon, an interiors company, an online shop, a magazine, a personal brand — whatever you are building, it needs the same things to succeed: a clear position, an identity people remember, a website that sells, pictures worth sharing, a launch, and a reason for the press to care.' ) .
 				ak_b_p( 'We do all of it under one roof, as a branding agency based in London and working online across the UK, Europe and Ukraine. Two founders, one letter each — Andrii Karakushan and Kostiantyn Lieontiev — with the crews, venues and media partners we have built over fifteen years of producing fashion events and campaigns.' ) .
-				ak_b_p( '<a href="/about/">Meet the studio</a>' ),
+				ak_b_p( '<a href="/about/">Meet the studio</a>' ) .
+				ak_b_image( AK_BRAND_STATEMENT_PHOTO ),
 				'statement'
 			) .
 			ak_b_section(
