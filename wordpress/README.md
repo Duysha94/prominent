@@ -6,7 +6,7 @@ The site is a plugin and a theme. Every page, project and journal entry is built
 |---|---|
 | `ak-brand-core/` → **AK Brand Core** plugin | What the site *knows and does*: the AK blocks, block styles, the project model behind `/work/`, the brief form and its inbox, search and sharing data, cookie consent, photo sizes. |
 | `ak-studio/` → **AK Studio** theme | How the site *looks and moves*: header, footer, the design of every block on the site and in the editor, starter patterns, and the motion layer (written for this site on the browser's own animation tools; only smooth scrolling for a mouse, Lenis, is a bundled library). It carries no photographs and no films. |
-| `site-shots/` | A small robot for GitHub Actions: opens the portfolio websites once a day and photographs those that have changed. Not installed on the site. |
+| `site-shots/` | A small robot for GitHub Actions: opens the portfolio websites once a day, photographs those that have changed and films their home page being scrolled. Not installed on the site. |
 | `ak-launch-content/` → **AK Launch Content** plugin | All copy, photographs, screenshots and films for a **new** installation. An existing site does not need it. It can be deleted once the content is in. |
 
 **Needs WordPress 7.2 and PHP 8.4 or newer.** WordPress refuses to install the ZIPs on anything older, so switch the hosting first.
@@ -48,7 +48,7 @@ The three pieces are released together and always carry **one version number**. 
 - **Looks** are chosen under **Block → Styles**: paragraphs (Eyebrow, Lead, Letter plate), headings (Display, Display XL), lists (Steps, Steps in a row, Cards, Timeline, Marquee, Credits), groups (Section, Statement, Panel, Call to action, Founder), columns (Split), galleries (Masonry with lightbox) and videos (Film with play button).
 - **A photograph beside the text** (*You bring the idea* on the home page): select it and choose **Replace**. Any group in the *Statement* style works this way: an Image block inside it stands to the right of the text, as tall as the text, and under it on a phone; without one the letters A and K are drawn there.
 - **Add a section:** the **+** inserter → **Patterns → AK Studio** (heading and text, projects, steps, questions, photographs, project brief).
-- **Shared texts** are synced patterns under **Appearance → Patterns** (also listed with links in **Settings → AK Studio**): *Call to action*, *Site footer*, *Site footer — last line*, *Page not found (404)*, *Search results*, *End of a journal entry*, *End of a project*, *Cookie banner*. Edit one and every page that shows it updates.
+- **Shared texts** are synced patterns under **Appearance → Patterns** (also listed with links in **Settings → AK Studio**): *Call to action*, *Site footer* (its large heading leads to the form, so it is left out on the pages that have the form: Home and Contact), *Site footer — last line*, *Page not found (404)*, *Search results*, *End of a journal entry*, *End of a project*, *Cookie banner*. Edit one and every page that shows it updates.
 - **The brief form**: click the *Project brief form* block and type over any label, example, choice, button or the thank-you text; error messages are in its sidebar. Clear the label of an optional field to remove that field.
 - **Small words** that belong to no page (Menu, Close, “min read”, labels for screen readers) are in **Settings → AK Studio → Small words**.
 - **Menus:** **Appearance → Menus** — *AK Primary* is the main menu, *AK Call to action* is the orange header button (its first item's label and link).
@@ -74,10 +74,10 @@ The project then appears by itself on **Work** (with its filter, e.g. `/work/?ty
 
 Each website project shows the site in a browser window and on a phone, and these pictures keep themselves up to date:
 
-1. Once a day a robot in this repository (`.github/workflows/site-shots.yml`, code in `site-shots/`) opens every portfolio website, on a computer and on a phone, compares it with its last picture and photographs it again if it has changed. The pictures go to the branch `site-shots`. GitHub runs the schedule only when the workflow file is in the default branch. To check at once: **Actions → Website screenshots → Run workflow**.
+1. Once a day a robot in this repository (`.github/workflows/site-shots.yml`, code in `site-shots/`) opens every portfolio website, on a computer and on a phone, compares it with its last picture and photographs it again if it has changed. With a new first screen comes a new film: about ten seconds of the home page scrolled from top to bottom, without sound. The pictures and films go to the branch `site-shots`. GitHub runs the schedule only when the workflow file is in the default branch. To check at once: **Actions → Website screenshots → Run workflow**.
 2. Once a day WordPress collects new pictures, puts them on the projects and on the wall of websites behind the headings of *Work* and *Websites*, and deletes the robot's previous ones. To collect at once: **Work → Website screenshots → Get the latest pictures**. The same screen shows when each site was last checked and changed, and whether something is wrong with it (does not open, first film cannot be played in many browsers).
 
-If the host of a website does not let the robot in, the website keeps its last pictures and the screen says so. The first pictures of keka.design and utrendstore.co.uk come with the plugin (`ak-brand-core/assets/shots/`) for this reason. Allow the robot in the security settings of that website's Cloudflare account, and it takes over.
+If the host of a website does not let the robot in, the website keeps its last pictures and the screen says so. The first pictures and films of keka.design and utrendstore.co.uk come with the plugin (`ak-brand-core/assets/shots/`) for this reason. Allow the robot in the security settings of that website's Cloudflare account, and it takes over.
 
 A new website project joins by itself as soon as its block has an address. In the block's sidebar you can name the two inner pages to show, or switch **Keep up to date** off and use pictures of your own. The address of the robot's report is in **Settings → AK Studio**.
 
@@ -87,7 +87,7 @@ The frames are drawn by the site. To put in your own plain screenshots, use the 
 - click the phone to add or replace the **phone** screenshot — an ordinary screenshot taken on the phone;
 - in the block's sidebar: the address shown in the browser bar, the colour of the glow behind, and **More pages** (more computer and phone screenshots shown below).
 
-The project's card on Work, on the home page and on the service pages uses the same two screenshots, so a new screenshot updates everywhere at once.
+The project's card on Work, on the home page and on the service pages uses the same two screenshots, so a new screenshot updates everywhere at once. While a pointer rests on the card (or the keyboard is on it), the browser window plays the film; it is fetched only then, so it costs the page nothing. Phones, visitors who asked for less motion or for less data, and websites of a single screen keep the still picture. In the block's sidebar **Scroll the website on its card** switches it off for one project, and an MP4 of your own can take its place.
 
 ### Photographs
 

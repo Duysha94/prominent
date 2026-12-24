@@ -41,7 +41,7 @@ function ak_brand_prime_cards( array $posts ): void {
 		$ids[] = (int) get_post_thumbnail_id( $post );
 		if ( 'ak_project' === $post->post_type ) {
 			$screens = ak_bk_first_block_attrs( $post->ID, 'ak/screens' );
-			array_push( $ids, (int) ( $screens['desktopId'] ?? 0 ), (int) ( $screens['mobileId'] ?? 0 ) );
+			array_push( $ids, (int) ( $screens['desktopId'] ?? 0 ), (int) ( $screens['mobileId'] ?? 0 ), (int) ( $screens['filmId'] ?? 0 ) );
 		}
 	}
 	ak_brand_prime( $ids );

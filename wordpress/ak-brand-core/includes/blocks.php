@@ -600,7 +600,9 @@ function ak_bk_render_work( array $a ): string {
 
 /**
  * A website shown in a browser window and on a phone, from two plain
- * screenshots. Used by the Website screens block and by website cards.
+ * screenshots. Used by the Website screens block and by website cards; on a
+ * card the browser window also knows the address of the film of the site being
+ * scrolled, which main.js asks for only when the pointer rests on the card.
  *
  * @param array<string,mixed> $a     Block attributes.
  * @param string              $sizes sizes attribute for the desktop screenshot.
@@ -615,9 +617,10 @@ function ak_bk_screens_stage( array $a, string $sizes = '(max-width: 1520px) 66v
 		return '';
 	}
 	$domain = wp_strip_all_tags( (string) ( $a['domain'] ?? '' ) );
+	$film   = $describe || false === ( $a['film'] ?? true ) ? '' : (string) ( ( empty( $a['filmId'] ) ? '' : wp_get_attachment_url( (int) $a['filmId'] ) ) ?: ( $a['filmUrl'] ?? '' ) );
 	$out    = '<div class="screens__stage' . ( $phone ? '' : ' screens__stage--desktop' ) . ( $desk ? '' : ' screens__stage--phone' ) . '">';
 	if ( $desk ) {
-		$out .= '<figure class="screens__browser"><div class="screens__bar" aria-hidden="true"><i></i><i></i><i></i><span>' . esc_html( $domain ) . '</span></div><div class="screens__view">' . $desk . '</div></figure>';
+		$out .= '<figure class="screens__browser"><div class="screens__bar" aria-hidden="true"><i></i><i></i><i></i><span>' . esc_html( $domain ) . '</span></div><div class="screens__view"' . ( $film ? ' data-film="' . esc_url( $film ) . '"' : '' ) . '>' . $desk . '</div></figure>';
 	}
 	if ( $phone ) {
 		$out .= '<figure class="screens__phone"><div class="screens__screen">' . $phone . '</div></figure>';
@@ -1005,7 +1008,7 @@ function ak_bk_definitions(): array {
 			'title'       => __( 'Website screens', 'ak-brand-core' ),
 			'description' => __( 'A website in a browser window and on a phone, from two ordinary screenshots — plus more pages if you like. The frames are drawn by the site.', 'ak-brand-core' ),
 			'icon'        => 'desktop',
-			'attributes'  => array( 'domain' => $s, 'desktopId' => $n(), 'desktopUrl' => $s, 'mobileId' => $n(), 'mobileUrl' => $s, 'pages' => $arr, 'phones' => $arr, 'accent' => $s, 'auto' => $b( true ), 'paths' => $s ),
+			'attributes'  => array( 'domain' => $s, 'desktopId' => $n(), 'desktopUrl' => $s, 'mobileId' => $n(), 'mobileUrl' => $s, 'pages' => $arr, 'phones' => $arr, 'accent' => $s, 'auto' => $b( true ), 'paths' => $s, 'filmId' => $n(), 'filmUrl' => $s, 'film' => $b( true ) ),
 			'render'      => 'ak_bk_render_screens',
 		),
 		'facts'       => array(

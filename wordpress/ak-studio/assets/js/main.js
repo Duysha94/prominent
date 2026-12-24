@@ -615,6 +615,45 @@
 		});
 	}
 
+	/* ── A website on a card is scrolled while the pointer rests on it ─ */
+	if (fine && !reduced && !saveData) {
+		d.querySelectorAll('.screens__view[data-film]').forEach((view) => {
+			const link = view.closest('a');
+			if (!link) return;
+			let film = null;
+			let on = false;
+			let wait = 0;
+			const stop = () => {
+				on = false;
+				clearTimeout(wait);
+				view.classList.remove('is-rolling');
+				wait = setTimeout(() => { if (film) { film.pause(); film.currentTime = 0; } }, 400); // Once it has faded out.
+			};
+			const start = () => {
+				clearTimeout(wait);
+				if (still()) return;
+				on = true;
+				wait = setTimeout(() => { // Not for a pointer that is only passing by.
+					if (!film) {
+						film = d.createElement('video');
+						Object.assign(film, { className: 'screens__film', muted: true, playsInline: true, disablePictureInPicture: true, tabIndex: -1, src: view.dataset.film });
+						film.setAttribute('aria-hidden', 'true');
+						film.addEventListener('playing', () => { if (on) view.classList.add('is-rolling'); });
+						film.addEventListener('ended', stop);
+						view.append(film);
+					}
+					film.play().catch(() => {});
+				}, film ? 0 : 140);
+			};
+			link.addEventListener('pointerenter', start);
+			link.addEventListener('pointerleave', stop);
+			link.addEventListener('focus', () => { if (link.matches(':focus-visible')) start(); });
+			link.addEventListener('blur', stop);
+		});
+	}
+
+	await breathe();
+
 	/* ── From a card to its project: the same picture travels (see main.css) ── */
 	const cardTo = (url) => {
 		if (!url) return null;

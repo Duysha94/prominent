@@ -5,7 +5,8 @@
  * A web host has no browser, so the pictures are taken by a small robot in the
  * studio's GitHub repository (site-shots/): once a day it opens every website
  * in the portfolio, compares it with its last picture and photographs it again
- * when it has changed. This file is the other half: it tells the robot which
+ * when it has changed, together with a short film of its home page being
+ * scrolled, which plays on the project's card under the pointer. This file is the other half: it tells the robot which
  * websites there are, and once a day brings new pictures into the media
  * library and onto the projects. A project whose pictures were chosen by hand
  * is left alone (Website screens block → Keep up to date).
@@ -102,17 +103,18 @@ function ak_brand_shots_report() {
 }
 
 /**
- * One picture from the robot in the media library.
+ * One picture from the robot, or its film, in the media library.
  *
  * @param array<string,mixed> $shot   Its line in the report.
  * @param string              $domain Website.
- * @param string              $view   desktop, desktop-2, phone … or wall.
+ * @param string              $view   desktop, desktop-2, phone …, film or wall.
  * @return int Attachment id, 0 when the picture is not usable.
  */
 function ak_brand_shot_import( array $shot, string $domain, string $view ): int {
 	$sha  = (string) ( $shot['sha256'] ?? '' );
 	$file = (string) ( $shot['file'] ?? '' );
-	if ( ! preg_match( '/^[0-9a-f]{64}$/', $sha ) || ! preg_match( '#^[a-z0-9.-]+/[a-z0-9-]+\.jpg$#', $file ) || str_contains( $file, '..' ) ) {
+	$film = 'film' === $view;
+	if ( ! preg_match( '/^[0-9a-f]{64}$/', $sha ) || ! preg_match( '#^[a-z0-9.-]+/[a-z0-9-]+\.' . ( $film ? 'mp4' : 'jpg' ) . '$#', $file ) || str_contains( $file, '..' ) ) {
 		return 0;
 	}
 	$known = get_posts( array( 'post_type' => 'attachment', 'post_status' => 'inherit', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => '_ak_shot', 'meta_value' => $sha ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
@@ -130,25 +132,34 @@ function ak_brand_shot_import( array $shot, string $domain, string $view ): int 
 		$res = wp_safe_remote_get( trailingslashit( dirname( (string) ak_brand_studio( 'shots_source' ) ) ) . $file, array( 'timeout' => 30, 'stream' => true, 'filename' => $tmp, 'limit_response_size' => 6 * MB_IN_BYTES ) );
 		$got = ! is_wp_error( $res ) && 200 === (int) wp_remote_retrieve_response_code( $res );
 	}
-	$dim = $got && hash_file( 'sha256', $tmp ) === $sha ? wp_getimagesize( $tmp ) : false;
-	if ( ! $dim || 'image/jpeg' !== $dim['mime'] || $dim[0] < 300 || $dim[0] > 6000 || $dim[1] > 6000 ) {
+	$same = $got && hash_file( 'sha256', $tmp ) === $sha;
+	$dim  = $same && ! $film ? wp_getimagesize( $tmp ) : false;
+	$fine = $film
+		? $same && 'ftyp' === file_get_contents( $tmp, false, null, 4, 4 ) // An MP4 says so in its first bytes.
+		: $dim && 'image/jpeg' === $dim['mime'] && $dim[0] >= 300 && $dim[0] <= 6000 && $dim[1] <= 6000;
+	if ( ! $fine ) {
 		wp_delete_file( $tmp );
 		return 0;
 	}
-	$phone = str_starts_with( $view, 'phone' );
-	/* translators: %s: website address */
-	$title = sprintf( $phone ? __( '%s on a phone', 'ak-brand-core' ) : __( '%s on a computer', 'ak-brand-core' ), $domain );
-	if ( 'wall' === $view ) {
-		$title = __( 'Websites designed and built by the studio', 'ak-brand-core' );
-	}
-	$name = 'wall' === $view ? 'websites-wall.jpg' : 'site-' . str_replace( '.', '-', $domain ) . '-' . $view . '.jpg';
+	$title = match ( true ) {
+		'wall' === $view                  => __( 'Websites designed and built by the studio', 'ak-brand-core' ),
+		/* translators: %s: website address */
+		$film                             => sprintf( __( '%s, scrolled from top to bottom', 'ak-brand-core' ), $domain ),
+		/* translators: %s: website address */
+		str_starts_with( $view, 'phone' ) => sprintf( __( '%s on a phone', 'ak-brand-core' ), $domain ),
+		/* translators: %s: website address */
+		default                           => sprintf( __( '%s on a computer', 'ak-brand-core' ), $domain ),
+	};
+	$name  = 'wall' === $view ? 'websites-wall.jpg' : 'site-' . str_replace( '.', '-', $domain ) . '-' . $view . ( $film ? '.mp4' : '.jpg' );
 	$id   = media_handle_sideload( array( 'name' => $name, 'tmp_name' => $tmp ), 0, $title );
 	if ( is_wp_error( $id ) ) {
 		wp_delete_file( $tmp );
 		return 0;
 	}
 	update_post_meta( $id, '_ak_shot', $sha );
-	update_post_meta( $id, '_wp_attachment_image_alt', $title );
+	if ( ! $film ) {
+		update_post_meta( $id, '_wp_attachment_image_alt', $title );
+	}
 	return (int) $id;
 }
 
@@ -182,7 +193,7 @@ function ak_brand_shots_sync( int $seconds = 20 ): array {
 		if ( ! isset( $shots['desktop'], $shots['phone'] ) ) {
 			continue;
 		}
-		$stamp = md5( (string) wp_json_encode( array_map( static fn( $s ) => $s['sha256'] ?? '', $shots ) ) );
+		$stamp = md5( '2' . wp_json_encode( array_map( static fn( $s ) => $s['sha256'] ?? '', $shots ) ) ); // 2: with films, since 3.8.0.
 		if ( get_post_meta( $p['id'], '_ak_shots', true ) === $stamp ) {
 			continue;
 		}
@@ -190,11 +201,12 @@ function ak_brand_shots_sync( int $seconds = 20 ): array {
 			++$out['left'];
 			continue;
 		}
-		if ( ak_brand_shots_apply( $p, $shots ) ) {
+		$done = ak_brand_shots_apply( $p, $shots );
+		if ( 'all' === $done ) {
 			update_post_meta( $p['id'], '_ak_shots', $stamp );
 			$out['updated'][] = $p['domain'];
 		} else {
-			$sites[ $p['domain'] ]['note'] = __( 'The new pictures did not download. They will be tried again tomorrow.', 'ak-brand-core' );
+			$sites[ $p['domain'] ]['note'] = $done ? __( 'The pictures are new, but the film did not download. It will be tried again tomorrow.', 'ak-brand-core' ) : __( 'The new pictures did not download. They will be tried again tomorrow.', 'ak-brand-core' );
 		}
 	}
 	$wall = (int) ( $state['wall'] ?? 0 );
@@ -206,20 +218,21 @@ function ak_brand_shots_sync( int $seconds = 20 ): array {
 }
 
 /**
- * One project: import its pictures, then change the block and the featured image.
+ * One project: import its pictures and film, then change the block and the featured image.
  *
  * @param array{id:int,domain:string,attrs:array<string,mixed>} $p     Project.
  * @param array<string,array<string,mixed>>                    $shots Pictures by view.
+ * @return string all, pictures (without the film), or '' when nothing changed.
  */
-function ak_brand_shots_apply( array $p, array $shots ): bool {
+function ak_brand_shots_apply( array $p, array $shots ): string {
 	$new = array();
-	foreach ( array( 'desktop', 'desktop-2', 'desktop-3', 'phone', 'phone-2', 'phone-3' ) as $view ) {
+	foreach ( array( 'desktop', 'desktop-2', 'desktop-3', 'phone', 'phone-2', 'phone-3', 'film' ) as $view ) {
 		if ( is_array( $shots[ $view ] ?? null ) ) {
 			$new[ $view ] = ak_brand_shot_import( $shots[ $view ], $p['domain'], $view );
 		}
 	}
 	if ( empty( $new['desktop'] ) || empty( $new['phone'] ) ) {
-		return false; // Both or nothing: a computer and a phone always show the same site.
+		return ''; // Both or nothing: a computer and a phone always show the same site.
 	}
 	$pick = static function ( string ...$views ) use ( $new ): array {
 		$ids = array_filter( array_map( static fn( $v ) => $new[ $v ] ?? 0, $views ) );
@@ -232,6 +245,8 @@ function ak_brand_shots_apply( array $p, array $shots ): bool {
 		'mobileUrl'  => (string) wp_get_attachment_url( $new['phone'] ),
 		'pages'      => $pick( 'desktop-2', 'desktop-3' ),
 		'phones'     => $pick( 'phone-2', 'phone-3' ),
+		'filmId'     => $new['film'] ?? 0, // A site of a single screen has none.
+		'filmUrl'    => empty( $new['film'] ) ? '' : (string) wp_get_attachment_url( $new['film'] ),
 	);
 	$post = get_post( $p['id'] );
 	$done = false;
@@ -248,9 +263,9 @@ function ak_brand_shots_apply( array $p, array $shots ): bool {
 		$post->post_content
 	);
 	if ( ! $done ) {
-		return false;
+		return '';
 	}
-	$old = array_merge( array( (int) ( $p['attrs']['desktopId'] ?? 0 ), (int) ( $p['attrs']['mobileId'] ?? 0 ) ), array_map( intval(...), wp_list_pluck( (array) ( $p['attrs']['pages'] ?? array() ), 'id' ) ), array_map( intval(...), wp_list_pluck( (array) ( $p['attrs']['phones'] ?? array() ), 'id' ) ) );
+	$old = array_merge( array( (int) ( $p['attrs']['desktopId'] ?? 0 ), (int) ( $p['attrs']['mobileId'] ?? 0 ), (int) ( $p['attrs']['filmId'] ?? 0 ) ), array_map( intval(...), wp_list_pluck( (array) ( $p['attrs']['pages'] ?? array() ), 'id' ) ), array_map( intval(...), wp_list_pluck( (array) ( $p['attrs']['phones'] ?? array() ), 'id' ) ) );
 
 	$filtered = has_filter( 'content_save_pre', 'wp_filter_post_kses' );
 	kses_remove_filters(); // The daily run has no user; the text is the page's own.
@@ -267,7 +282,7 @@ function ak_brand_shots_apply( array $p, array $shots ): bool {
 			wp_delete_attachment( $id, true );
 		}
 	}
-	return true;
+	return isset( $new['film'] ) && ! $new['film'] ? 'pictures' : 'all';
 }
 
 /**
@@ -387,7 +402,7 @@ function ak_brand_shots_page(): void {
 	?>
 	<div class="wrap">
 		<h1><?php esc_html_e( 'Website screenshots', 'ak-brand-core' ); ?></h1>
-		<p style="max-width:46rem"><?php esc_html_e( 'Once a day a robot opens every website in your portfolio on a computer and on a phone. When a website has changed, it takes new pictures, and this site puts them on the project by itself. A new project with an address in its Website screens block joins the round automatically.', 'ak-brand-core' ); ?></p>
+		<p style="max-width:46rem"><?php esc_html_e( 'Once a day a robot opens every website in your portfolio on a computer and on a phone. When a website has changed, it takes new pictures and films the home page being scrolled, and this site puts them on the project by itself. The film plays on the project’s card while the pointer rests on it. A new project with an address in its Website screens block joins the round automatically.', 'ak-brand-core' ); ?></p>
 		<?php if ( ! empty( $state['error'] ) ) : ?>
 			<div class="notice notice-warning inline"><p><?php echo esc_html( $state['error'] ); ?></p></div>
 		<?php endif; ?>
@@ -399,7 +414,7 @@ function ak_brand_shots_page(): void {
 			<span role="status" data-status style="margin-left:.5em"></span>
 		</p>
 		<table class="widefat striped">
-			<thead><tr><th><?php esc_html_e( 'Project', 'ak-brand-core' ); ?></th><th><?php esc_html_e( 'Computer', 'ak-brand-core' ); ?></th><th><?php esc_html_e( 'Phone', 'ak-brand-core' ); ?></th><th><?php esc_html_e( 'Last check', 'ak-brand-core' ); ?></th><th><?php esc_html_e( 'Last change', 'ak-brand-core' ); ?></th><th><?php esc_html_e( 'State', 'ak-brand-core' ); ?></th></tr></thead>
+			<thead><tr><th><?php esc_html_e( 'Project', 'ak-brand-core' ); ?></th><th><?php esc_html_e( 'Computer', 'ak-brand-core' ); ?></th><th><?php esc_html_e( 'Phone', 'ak-brand-core' ); ?></th><th><?php esc_html_e( 'Film', 'ak-brand-core' ); ?></th><th><?php esc_html_e( 'Last check', 'ak-brand-core' ); ?></th><th><?php esc_html_e( 'Last change', 'ak-brand-core' ); ?></th><th><?php esc_html_e( 'State', 'ak-brand-core' ); ?></th></tr></thead>
 			<tbody>
 			<?php
 			$projects = ak_brand_shot_projects();
@@ -411,13 +426,14 @@ function ak_brand_shots_page(): void {
 					<td><strong><a href="<?php echo esc_url( (string) get_edit_post_link( $p['id'] ) ); ?>"><?php echo esc_html( get_the_title( $p['id'] ) ); ?></a></strong><br><a href="<?php echo esc_url( 'https://' . $p['domain'] ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $p['domain'] ); ?></a></td>
 					<td><?php echo $pic( 'desktopId', 120 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></td>
 					<td><?php echo $pic( 'mobileId', 36 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></td>
+					<td><?php echo empty( $p['attrs']['filmUrl'] ) ? '—' : '<a href="' . esc_url( (string) $p['attrs']['filmUrl'] ) . '" target="_blank" rel="noopener">' . esc_html__( 'Watch', 'ak-brand-core' ) . '</a>'; ?></td>
 					<td><?php echo esc_html( $ago( $s['checked'] ?? '' ) ); ?></td>
 					<td><?php echo esc_html( $ago( $s['changed'] ?? '' ) ); ?></td>
 					<td><?php echo ! empty( $s['ok'] ) || ! $s ? '' : '<span style="color:#b32d2e">●</span> '; ?><?php echo esc_html( ( $s['note'] ?? '' ) ?: ( ! empty( $s['checked'] ) ? __( 'Up to date', 'ak-brand-core' ) : __( 'Waiting for the first check', 'ak-brand-core' ) ) ); ?><?php echo ! empty( $s['hint'] ) ? '<br><small>' . esc_html( $s['hint'] ) . '</small>' : ''; ?></td>
 				</tr>
 			<?php endforeach; ?>
 			<?php if ( ! $projects ) : ?>
-				<tr><td colspan="6"><?php esc_html_e( 'No project has a Website screens block with an address yet.', 'ak-brand-core' ); ?></td></tr>
+				<tr><td colspan="7"><?php esc_html_e( 'No project has a Website screens block with an address yet.', 'ak-brand-core' ); ?></td></tr>
 			<?php endif; ?>
 			</tbody>
 		</table>

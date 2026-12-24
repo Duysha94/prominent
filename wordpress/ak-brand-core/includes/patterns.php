@@ -40,7 +40,7 @@ function ak_brand_seed_patterns(): array {
 		),
 		'footer' => array(
 			'title'   => 'Site footer',
-			'where'   => 'the footer of every page',
+			'where'   => 'the footer of every page; the heading that leads to the form is left out where the form is on the page',
 			'content' =>
 				ak_b_eyebrow( 'Start a project' ) .
 				ak_b_display( '<a href="/contact/">Have a brand <em>in mind?</em></a>', 2, 'display-xl' ) .
@@ -238,6 +238,9 @@ function ak_brand_render_pattern( string $key ): string {
 	if ( '' === $source ) {
 		return '';
 	}
+	if ( 'footer' === $key && is_singular() && has_block( 'ak/brief', get_queried_object() ) ) {
+		$source = ak_brand_without_call( $source );
+	}
 	$html = do_shortcode( do_blocks( $source ) );
 	if ( 'footer' === $key ) {
 		// "Instagram", "Facebook", "LinkedIn" and "TikTok" lines link to the studio's profiles once they are set in Settings → AK Studio.
@@ -249,6 +252,28 @@ function ak_brand_render_pattern( string $key ): string {
 		}
 	}
 	return $html;
+}
+
+/**
+ * The footer for a page that has the form on it: a heading that leads to the
+ * form, and the small line above it, would ask for the same thing twice.
+ */
+function ak_brand_without_call( string $source ): string {
+	$blocks = array_values( array_filter( parse_blocks( $source ), static fn( $b ) => null !== $b['blockName'] ) );
+	foreach ( $blocks as $i => $block ) {
+		if ( 'core/heading' !== $block['blockName'] || ! preg_match( '/<a\s[^>]*href="([^"]+)"/', $block['innerHTML'], $m ) ) {
+			continue;
+		}
+		$target = url_to_postid( str_starts_with( $m[1], '/' ) ? home_url( $m[1] ) : html_entity_decode( $m[1] ) );
+		if ( ! $target || ! has_block( 'ak/brief', $target ) ) {
+			continue;
+		}
+		unset( $blocks[ $i ] );
+		if ( str_contains( $blocks[ $i - 1 ]['attrs']['className'] ?? '', 'is-style-eyebrow' ) ) {
+			unset( $blocks[ $i - 1 ] );
+		}
+	}
+	return serialize_blocks( $blocks );
 }
 
 /* On views built from a shared text, the admin bar leads straight to it. */

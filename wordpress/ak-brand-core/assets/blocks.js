@@ -365,7 +365,21 @@
 						el( 'p', { className: 'ak-help' }, 'Computer: a screenshot of the first screen in a wide browser window. Phone: an ordinary screenshot from the phone. The browser and phone frames are drawn by the site — upload plain screenshots.' ),
 						text( props, 'domain', 'Address shown in the browser bar', 'e.g. lenieboya.com' ),
 						el( c.ToggleControl, { label: 'Keep up to date', checked: a.auto !== false, onChange: setter( props, 'auto' ),
-							help: a.auto !== false ? 'The website is checked every day; when it changes, new screenshots appear here by themselves. Choosing a picture by hand switches this off.' : 'Your own pictures are shown and nothing replaces them.' } ),
+							help: a.auto !== false ? 'The website is checked every day; when it changes, new screenshots and a new film appear here by themselves. Choosing a picture or a film by hand switches this off.' : 'Your own pictures are shown and nothing replaces them.' } ),
+						el( c.ToggleControl, { label: 'Scroll the website on its card', checked: a.film !== false, onChange: setter( props, 'film' ),
+							help: a.filmUrl ? 'While the pointer rests on the project’s card, a short film shows the website being scrolled from top to bottom.' : 'There is no film yet. The robot makes one for every website that is longer than one screen; you can also choose your own MP4.' } ),
+						a.film !== false ? el( MediaUploadCheck, null, el( MediaUpload, {
+							allowedTypes: [ 'video' ],
+							value: a.filmId,
+							onSelect ( m ) { props.setAttributes( { auto: false, filmId: m.id, filmUrl: m.url } ); },
+							render ( r ) {
+								return el( 'div', { className: 'ak-film' },
+									a.filmUrl ? el( 'video', { key: a.filmUrl, src: a.filmUrl, muted: true, controls: true, playsInline: true, preload: 'metadata' } ) : null,
+									el( 'div', { className: 'ak-repeater__actions' },
+										el( c.Button, { variant: 'secondary', onClick: r.open }, a.filmUrl ? 'Choose another film' : 'Choose a film' ),
+										a.filmUrl ? el( c.Button, { variant: 'link', isDestructive: true, onClick () { props.setAttributes( { auto: false, filmId: 0, filmUrl: '' } ); } }, 'Remove' ) : null ) );
+							},
+						} ) ) : null,
 						a.auto !== false ? el( c.TextareaControl, { label: 'Pages to show below (optional)', value: a.paths, onChange: setter( props, 'paths' ), rows: 2, placeholder: '/shop/\n/about/', help: 'Up to two, one per line. Left empty, the robot takes two from the website’s menu.' } ) : null,
 						el( c.BaseControl, { label: 'Glow behind the screens' },
 							el( c.ColorPalette, { value: a.accent, onChange: setter( props, 'accent' ), colors: [ { name: 'AK orange', color: '#f37021' }, { name: 'Burgundy', color: '#8c1c2b' }, { name: 'Blue', color: '#2f5bd3' }, { name: 'Gold', color: '#b8892d' }, { name: 'Stone', color: '#6f665c' } ] } ) )
