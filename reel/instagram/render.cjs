@@ -1,0 +1,4 @@
+// render.cjs OUT FILM FROM TO [STEP]  — frames as JPEG; TO 0 means to the end
+const pw=require('playwright');const [out,id,a,b,step='1']=process.argv.slice(2);require('fs').mkdirSync(out,{recursive:true});
+(async()=>{const br=await pw.chromium.launch();const p=await br.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>console.log('ERR',e.message));p.on('requestfailed',r=>console.log('MISSING',r.url()));p.on('response',r=>r.status()>399&&!/favicon/.test(r.url())&&console.log(r.status(),r.url()));await p.goto('http://127.0.0.1:8096/ig/ig.html');await p.evaluate(()=>window.ready);
+for(const f of id.split(',')){const{len}=await p.evaluate(i=>window.load(i),f);for(let n=+a;n<(+b||len);n+=+step){await p.evaluate(n=>window.seek(n),n);await p.screenshot({path:`${out}/${f.slice(0,2)}-${String(n).padStart(4,'0')}.jpg`,type:'jpeg',quality:96})}}await br.close()})().catch(e=>{console.log('FAIL',e.message);process.exit(1)})

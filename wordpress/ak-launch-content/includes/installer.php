@@ -398,6 +398,7 @@ function ak_brand_install_settings(): array {
 		update_option( 'show_on_front', 'page' );
 		update_option( 'page_on_front', $home->ID );
 		update_option( 'akbrand_statement_photo', 1, false ); // Home has come with it: an update will not add it again.
+		update_option( 'akbrand_reel_added', 1, false ); // The same for the reel on the Studio page.
 		update_option( 'page_for_posts', $journal->ID );
 		$log[] = 'Front page set to “Home”, journal set as the posts page.';
 	}

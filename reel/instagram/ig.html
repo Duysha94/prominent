@@ -1,0 +1,84 @@
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><title>AK Instagram films</title>
+<style>
+@font-face{font-family:Archivo;src:url(../fonts/archivo-latin-wdth-normal.woff2);font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:Instrument;src:url(../fonts/instrument-serif-latin-400-italic.woff2);font-style:italic}
+@font-face{font-family:Mono;src:url(../fonts/jetbrains-mono-latin-wght-normal.woff2);font-weight:100 800}
+*{margin:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden;background:#0d0c0b}
+canvas{position:absolute;inset:0}#text{position:absolute;inset:0}
+.cue{position:absolute;left:72px;width:880px;display:none;color:#f1ece2;--em:#f37021;transform-origin:0 100%}
+.cue.low{bottom:430px}.cue.mid{top:300px;height:1190px;flex-direction:column;justify-content:center}.cue.under{top:1040px;transform-origin:0 0}
+.cue.paper{color:#14110e;--em:#cf4f0c}.cue.orange{color:#14110e;--em:#14110e}
+.l{overflow:hidden;padding:.05em .1em .15em 0;margin-bottom:-.15em;white-space:nowrap}.l>span{display:inline-block}
+.h{font:820 176px/.93 Archivo;font-stretch:70%;text-transform:uppercase;letter-spacing:-.012em}.h em{font:italic 400 1.07em/.82 Instrument;text-transform:none;letter-spacing:-.01em;color:var(--em)}
+.g{font:820 330px/.88 Archivo;font-stretch:70%;text-transform:uppercase;letter-spacing:-.02em}.g i{font-style:normal;color:var(--em)}
+.b{font:540 56px/1.28 Archivo;letter-spacing:-.008em}.s{font:580 39px/1.35 Mono;letter-spacing:-.02em}
+.h+.b,.g+.b{margin-top:30px}.h+.s,.g+.s{margin-top:20px}.g+.h{margin-top:14px}
+.gap{margin-top:34px}
+.box{position:absolute;display:none}
+#cost .r{position:absolute;left:72px;width:936px;height:372px;padding:44px 48px;color:#14110e;display:flex;flex-direction:column;justify-content:space-between;clip-path:inset(0)}
+#cost .r b{font:820 118px/.92 Archivo;font-stretch:70%;text-transform:uppercase;letter-spacing:-.01em}#cost .r span{font:560 42px/1.25 Archivo}
+#split .p{position:absolute;left:0;width:1080px;height:960px;padding:0 72px;display:flex;flex-direction:column;justify-content:flex-end}
+#split .p b{font:820 168px/.93 Archivo;font-stretch:70%;text-transform:uppercase;letter-spacing:-.012em}#split .p em{font:italic 400 180px/.86 Instrument}#split .p span{font:520 48px/1.3 Archivo;margin-top:26px;max-width:860px}
+#letter{font:820 1500px/1 Archivo;font-stretch:78%;color:#14110e;left:0;width:1080px;text-align:center;top:180px}
+#end{left:0;width:1080px;text-align:center}#end img{position:absolute;left:220px;top:560px;width:640px}#end .l{position:absolute;left:0;width:1080px;padding-right:0}
+#say{top:1010px;font:italic 400 104px/1.1 Instrument;color:#f37021}#url{top:1140px;font:760 82px/1.15 Archivo;font-stretch:84%;letter-spacing:-.01em;color:#f1ece2}#place{top:1262px;font:560 33px/1.4 Mono;color:#b9b2a6}
+</style><canvas id="c" width="1080" height="1920"></canvas>
+<div class="box" id="cost"><div class="r" style="top:300px;background:#f37021"><b>The runway slot</b><span>The price everyone talks about.</span></div><div class="r" style="top:686px;background:#f1ece2"><b>The show around it</b><span>The same again: fittings, casting, hair, crew.</span></div><div class="r" style="top:1072px;background:#b9b2a6"><b>The campaign</b><span>The same again: so the show travels.</span></div></div>
+<div class="box" id="split"><div class="p" style="top:0;background:#f4efe6;color:#14110e;padding-bottom:90px"><b>The company</b><em style="color:#cf4f0c">sells.</em><span>Campaigns, drops, stockists, proof.</span></div><div class="p" style="top:960px;background:#f37021;color:#14110e;padding-bottom:430px"><b>The founder</b><em>builds trust.</em><span>Opinions, process and everything<br>a logo cannot say.</span></div></div>
+<div class="box" id="letter"></div>
+<div id="text"></div>
+<div class="box" id="end"><img src="../still/ak-logo-light.svg" alt=""><div class="l" id="say"><span></span></div><div class="l" id="url"><span></span></div><div class="l" id="place"><span>London, UK, Europe and Ukraine</span></div></div>
+<script src="films.js"></script><script>
+const W=1080,H=1920,$=i=>document.getElementById(i),x=$('c').getContext('2d',{alpha:false});x.imageSmoothingQuality='high';
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,oe=t=>t>=1?1:1-2**(-10*cl(t)),ic=t=>cl(t)**3,io=t=>(t=cl(t),t<.5?4*t*t*t:1-(-2*t+2)**3/2);
+const G={ink:'#0d0c0b',paper:'#f4efe6',orange:'#f37021'};
+const cache=new Map();async function img(u){if(!cache.has(u)){if(cache.size>60)cache.delete(cache.keys().next().value);cache.set(u,(async()=>{const i=new Image();i.src=u;await i.decode();return i})())}return cache.get(u)}
+const p4=n=>String(n).padStart(4,'0'),fill=c=>{x.fillStyle=c;x.fillRect(0,0,W,H)};
+const cover=(i,X,Y,w,h,z=1,cx=.5,cy=.5)=>{const s=Math.max(w/i.width,h/i.height)*z,sw=w/s,sh=h/s;x.drawImage(i,cl(i.width*cx-sw/2,0,i.width-sw),cl(i.height*cy-sh/2,0,i.height-sh),sw,sh,X,Y,w,h)};
+const scrim=(a,from=.34,c='13,12,11')=>{const g=x.createLinearGradient(0,H*from,0,H);for(let k=0;k<=12;k++){const t=k/12;g.addColorStop(t,`rgba(${c},${a*(1-Math.cos(Math.PI*Math.min(1,t*1.75)))/2})`)}x.fillStyle=g;x.fillRect(0,H*from,W,H*(1-from))};
+const parse=s=>{if(s.startsWith('photo:')){const[,n,l,o]=s.split(':');return{photo:n,n:+l,o}}const[a,l]=s.split(':'),[q,t]=a.split('@');return{dir:`${q}_${t}`,n:+l}};
+const pick=(L,f)=>{let a=0;for(let k=0;k<L.length;k++){const s=parse(L[k]);if(f<a+s.n||k==L.length-1)return[s,cl(f-a,0,s.n-1),k];a+=s.n}};
+async function shot(L,f,X=0,Y=0,w=W,h=H,z=1){const[s,i,k]=pick(L,f);
+ if(s.photo){const m=await img(`still/${s.photo}.jpg`),t=i/s.n,b=s.o?1.88:1.02;cover(m,X,Y,w,h,mix(b,b+.05,t),s.o=='L'?.3:s.o=='R'?.672:.5,s.o?.405:.45)}
+ else cover(await img(`../igf/${s.dir}/${p4(i)}.jpg`),X,Y,w,h,mix(z,z+.03,i/s.n))}
+const rr=(X,Y,w,h,r)=>{x.beginPath();x.roundRect(X,Y,w,h,r)};
+async function phone(name,i,X,Y,w){const m=await img(i<0?`still/${name}.jpg`:`../webm/${name}/${p4(Math.round(cl(i,0,99)))}.jpg`),h=w*844/390,e=w*.022;x.fillStyle='#3b362f';rr(X-e,Y-e,w+2*e,h+2*e,w*.115+e);x.fill();x.save();rr(X,Y,w,h,w*.115);x.clip();x.drawImage(m,X,Y,w,h);x.restore()}
+const MARK=[new Path2D('M976.64,386.53l-102.19,346.84,124.65,170.76L1269.98,0,0,900.71l831.69-272.64c-18.98-14.46-177.94.31-179.42-8.56-3.28-19.71,294-197.47,324.34-232.99h.03Z'),new Path2D('M1984.4,127.69h-384.8c-.86,0-16.57,3.24-15.5,6.83l68.92,29.4-441.78,275.95-47.32,155.54,514.25,302.66,321.82,2.62-629.8-384.8L1984.44,127.66l-.03.03h0Z')];
+const mark=(cx,cy,w,c)=>{x.save();x.translate(cx-w/2,cy-w*.2263);x.scale(w/2000,w/2000);x.fillStyle=c;MARK.forEach(p=>x.fill(p));x.restore()};
+const WALL=[['web-lenieboya-phone','web-prominent-phone-3','web-wolax-phone','web-coolbaba-phone-2'],['web-frontier-phone','web-smyn-salon-phone','web-keka-phone','web-lfd-phone-2'],['web-utrend-phone','web-lfd-phone','web-coolbaba-phone','web-ofd-phone-2']];
+async function draw(S,f,F0){await paint(S,f,F0);const k=S[1],a=F0+f,c=CUES.find(q=>q.theme=='dark'&&a>=q.f-14&&a<q.t+4&&q.f>=F0-20&&q.f<F0+S[0]);
+ if(c&&(k=='film'||k=='tri'))scrim((k=='tri'?.95:.87)*Math.max(cl((a-c.f+14)/10),F0||c.f>5?0:1)*cl((c.t+4-a)/8));
+ if(!['end','mark','letter','poster','split','wall','cost'].includes(k))mark(138,300,132,S[2]=='orange'?'#14110e':'#f37021')}
+async function paint(S,f,F0){const[n,k,a,o]=S,t=f/n;
+ if(k=='film'){await shot(a,f)}
+ else if(k=='type')fill(G[a]);
+ else if(k=='mark'){fill(G[a]);mark(o>2?W*.56:W/2,o>2?700:o<.2?800:760,700*o*mix(1,1.045,t),a=='orange'?'#14110e':'#f37021')}
+ else if(k=='tri'){fill(G.ink);for(let j=0;j<3;j++){const p=j?oe((f-j*12)/14):1;if(f<j*12)continue;x.save();x.beginPath();x.rect(0,j*640,W,640*p);x.clip();await shot([a[j]].flat(),f-j*12,0,j*640+(1-p)*-90,W,640);x.restore()}x.fillStyle=G.ink;x.fillRect(0,637,W,6);x.fillRect(0,1277,W,6)}
+ else if(k=='mid'){fill(G.ink);await shot(a,f,0,380,W,608)}
+ else if(k=='phone'){fill(G.ink);const w=520;await phone(a,8+f*1.7,(W-w)/2,mix(300,240,oe(f/20)),w);scrim(1,.46,'13,12,11')}
+ else if(k=='phones'){fill(G.ink);for(let j=0;j<3;j++){const p=oe((f-j*3)/16);await phone(`web-${a[j]}-phone`,-1,[-150,300,750][j],mix(900,[330,270,330][j],p),480)}scrim(1,.4)}
+ else if(k=='wall'){fill(G.ink);x.save();x.translate(W/2,H/2);x.rotate(-.14);const z=mix(1.1,1,oe(t*1.2));x.scale(z,z);for(let c=0;c<3;c++)for(let r=0;r<4;r++)await phone(WALL[c][r],-1,-740+c*510,-1480+r*1010+(c%2?-1:1)*mix(90,-150,t)+(c%2?180:0)-200,440);x.restore();scrim(.97,.22)}
+ else if(k=='poster')cover(await img(`still/${a}.jpg`),0,0,W,H,mix(1,1.04,t));
+ else if(k=='letter')fill(G.orange);
+ else fill(G.ink)}
+const boxes=(S,f)=>{const k=S&&S[1];for(const i of['cost','split','letter','end'])$(i).style.display=k==i?'block':'none';
+ if(k=='cost')[...$('cost').children].forEach((e,j)=>{e.style.clipPath=`inset(0 ${(1-oe((f-4-j*44)/18))*100}% 0 0)`});
+ if(k=='split')[...$('split').children].forEach((e,j)=>{const p=oe((f-j*48)/18);e.style.clipPath=`inset(${(1-p)*100}% 0 0 0)`});
+ if(k=='letter'){$('letter').textContent=S[2];$('letter').style.transform=`translateY(${(1-oe(f/16))*420}px)`;}
+ if(k=='end'){const L=$('end').querySelectorAll('.l>span');L[0].textContent=S[2];L[1].textContent=(S[3]||{}).url||'akbrand.studio';L[2].textContent=(S[3]||{}).small||'London, UK, Europe and Ukraine';const p=oe((f-2)/20),m=$('end').querySelector('img');m.style.clipPath=`inset(${(1-p)*100}% 0 0 0)`;m.style.transform=`translateY(${(1-p)*80}px)`;L.forEach((e,j)=>e.style.transform=`translateY(${(1-oe((f-10-j*4)/16))*125}%)`)}};
+const box=$('text');let FILM,CUES;
+window.load=async id=>{FILM=FILMS.find(q=>q.id==id);let a=0;FILM.at=FILM.scenes.map(s=>{const b=a;a+=s[0];return b});FILM.len=a;box.innerHTML='';
+ CUES=(FILM.text||[]).map(([f,t,place,theme,...ls])=>{const d=document.createElement('div');d.className=`cue ${place} ${theme}`;let last=0;
+  const D=ls.map(l=>{const m=l.match(/^(\w)(?:@(\d+))?:(.*)$/s),dl=+(m[2]||0),e=document.createElement('div');e.className='l '+m[1]+(dl!=last?' gap':'');last=dl;e.innerHTML=`<span>${m[3]}</span>`;d.append(e);return[e.firstChild,dl,m[1]]});box.append(d);
+  d.style.display=place=='mid'?'flex':'block';for(const kind of['h','g','b','s']){const E=D.filter(q=>q[2]==kind),w=Math.max(0,...E.map(q=>q[0].getBoundingClientRect().width));if(w>880)E.forEach(q=>{const c=getComputedStyle(q[0].parentNode).fontSize;q[0].parentNode.style.fontSize=parseFloat(c)*880/w+'px'})}
+  d.style.display='none';return{f,t,d,D,theme}});return{len:a,at:FILM.at}};
+window.seek=async f=>{let i=FILM.at.length-1;while(FILM.at[i]>f)i--;const S=FILM.scenes[i],P=FILM.scenes[i-1],g=f-FILM.at[i];
+ const soft=P&&!(P[1]=='film'&&S[1]=='film')&&!(P[1]=='type'&&S[1]=='type'&&P[2]==S[2])&&!(P[1]=='mark'&&S[1]=='mark')&&!(P[1]=='mid'&&S[1]=='mid');
+ const Z=FILM.at[i-1];if(soft&&g<13){const p=oe(g/13);await draw(P,P[0]-1,Z);x.save();x.beginPath();if(S[1]=='phone'&&P[1]=='phone')x.rect(W*(1-p),0,W,H);else{x.rect(0,H*(1-p),W,H*p+1);x.clip();x.translate(0,(1-p)*160)}x.clip();await draw(S,g,FILM.at[i]);x.restore()}else await draw(S,g,FILM.at[i]);
+ const stay=soft&&g<13&&['cost','split','letter'].includes(P[1])&&!['cost','split','letter','end'].includes(S[1]);boxes(stay?P:S,stay?P[0]-1:g);
+ for(const i of['cost','split','letter'])$(i).style.clipPath='';
+ if(stay){const e=$(P[1]),r=e.getBoundingClientRect();e.style.clipPath=`inset(-2000px -2000px ${r.bottom-H*(1-oe(g/13))}px -2000px)`}
+ for(const c of CUES){const on=f>=c.f&&f<=c.t;c.d.style.display=on?(c.d.classList.contains('mid')?'flex':'block'):'none';if(on)c.D.forEach(([e,dl],j)=>{const k=dl?0:j,p=oe((f-c.f-dl-k*2.5)/15),q=ic((f-c.t+7)/8);e.style.transform=`translateY(${(1-p)*122-q*122}%)`})}
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return true};
+window.ready=Promise.all(['820 90px Archivo','520 50px Archivo','italic 90px Instrument','560 30px Mono'].map(f=>document.fonts.load(f)));
+</script></html>

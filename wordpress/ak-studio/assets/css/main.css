@@ -1127,4 +1127,5 @@ body:not(.has-consent) .site-foot li:has(> [data-consent-open]) { display: none;
 	.skip, .site-head, .grain, .consent, .site-foot__word, .hero__media, .page-head__media, .page-head__scrim, .film__play, .motion-btn { display: none !important; }
 	:root[data-theme], :root[data-theme] :is(.hero, .hero__intro, .page-head--media, .page-head--media .page-head__foot, .next-project a, .card__tag) { --bg-c: 255 255 255; --raise-c: 255 255 255; --ink-c: 0 0 0; --ink-soft: #222; --ink-dim: #333; --ink-faint: #555; --accent-text: #ad400a; --accent-big: #cf4f0c; } /* Paper is white, whatever the screen shows. */
 	body, html { background: #fff; color: #000; }
+	* { text-shadow: none !important; }
 }

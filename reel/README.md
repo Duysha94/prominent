@@ -17,3 +17,5 @@ To build it again:
 2. Link the theme's fonts to `fonts/`, and put the logo, the runway photographs and the website pictures named in `comp.html` into `still/`.
 3. Run `cap.mjs` for keka, lenieboya, frontier, wolax and ofd, then `extract.py` and `music.py music.wav` (Python with numpy, scipy and pillow).
 4. Serve this folder on port 8096 (`python3 -m http.server 8096`), run `render.js`, and join `fr/%05d.jpg` with the sound in ffmpeg.
+
+The vertical films for Instagram are in [`instagram/`](instagram/README.md).

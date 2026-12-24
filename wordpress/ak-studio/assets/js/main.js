@@ -440,6 +440,8 @@
 	   Where films must not start by themselves it keeps the browser's controls. */
 	d.querySelectorAll('.wp-block-video.is-style-silent video').forEach((v) => {
 		v.muted = true;
+		const picture = () => { if (v.dataset.poster) v.poster = v.dataset.poster; };
+		if (d.readyState === 'complete') picture(); else addEventListener('load', picture, { once: true });
 		if (reduced || saveData || !('IntersectionObserver' in window)) return;
 		v.controls = false;
 		v.loop = true;

@@ -76,3 +76,9 @@ add_action(
 	},
 	99
 );
+
+/* The still of a silent film waits until the page has loaded, so it never holds up the first screen. main.js puts it in place. */
+add_filter(
+	'render_block_core/video',
+	static fn( string $html ): string => str_contains( $html, 'is-style-silent' ) ? str_replace( ' poster="', ' data-poster="', $html ) : $html
+);
