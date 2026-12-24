@@ -7,6 +7,7 @@ Fifteen vertical films that advertise the studio: 1080 × 1920, 25 frames a seco
 | `films.js` | The films: scenes, shots, texts and the frame used for the cover. Change a text here |
 | `ig.html` | Draws any frame of a film: `load(id)`, then `seek(frame)` |
 | `captions.txt` | The text for every post, with credits and hashtags |
+| `profile.txt` | The name, bio and link for the account itself |
 | `extract.cjs`, `jumps.py` | Takes the frames of every shot into `igf/`; finds shots that run into the next cut |
 | `look.cjs` | One frame from every text of every film, to check them quickly |
 | `render.cjs`, `films.sh` | Renders frames; `films.sh ID…` renders whole films and saves the MP4 and the cover in `igout/` |
