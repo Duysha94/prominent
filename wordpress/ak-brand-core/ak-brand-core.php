@@ -3,7 +3,7 @@
  * Plugin Name:       AK Brand Core
  * Plugin URI:        https://akbrand.studio
  * Description:       Everything the AK Brand Development Studio site knows and edits, independent of the theme: the page blocks, the shared texts (footer, 404, search, cookie banner), the project model, the brief form and its inbox, search and sharing data, the photo sizes kept in the media library, and the work with Yoast SEO, W3 Total Cache and Cloudflare.
- * Version:           3.8.0
+ * Version:           3.8.1
  * Requires at least: 7.2
  * Requires PHP:      8.4
  * Author:            AK Brand Development Studio
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AK_BRAND_CORE_VERSION', '3.8.0' );
+define( 'AK_BRAND_CORE_VERSION', '3.8.1' );
 define( 'AK_BRAND_CORE_FILE', __FILE__ );
 define( 'AK_BRAND_CORE_DIR', plugin_dir_path( __FILE__ ) );
 

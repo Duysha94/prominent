@@ -40,7 +40,7 @@ function ak_brand_seed_patterns(): array {
 		),
 		'footer' => array(
 			'title'   => 'Site footer',
-			'where'   => 'the footer of every page; the heading that leads to the form is left out where the form is on the page',
+			'where'   => 'the footer of every page; the heading that leads to the form is left out where the page itself ends with the form or a call to action',
 			'content' =>
 				ak_b_eyebrow( 'Start a project' ) .
 				ak_b_display( '<a href="/contact/">Have a brand <em>in mind?</em></a>', 2, 'display-xl' ) .
@@ -238,7 +238,7 @@ function ak_brand_render_pattern( string $key ): string {
 	if ( '' === $source ) {
 		return '';
 	}
-	if ( 'footer' === $key && is_singular() && has_block( 'ak/brief', get_queried_object() ) ) {
+	if ( 'footer' === $key && ak_brand_page_calls() ) {
 		$source = ak_brand_without_call( $source );
 	}
 	$html = do_shortcode( do_blocks( $source ) );
@@ -255,17 +255,67 @@ function ak_brand_render_pattern( string $key ): string {
 }
 
 /**
- * The footer for a page that has the form on it: a heading that leads to the
- * form, and the small line above it, would ask for the same thing twice.
+ * Whether the page on screen already asks for a project right above the
+ * footer: it has the form, or it ends with a call to action. A project does
+ * not count, the next project stands between its call and the footer.
+ */
+function ak_brand_page_calls(): bool {
+	$call = is_tax() ? ak_brand_pattern_id( 'cta' ) : 0; // A list of projects ends with the shared call.
+	$page = $call ? get_post( $call ) : ( is_singular() ? get_queried_object() : null );
+	if ( ! $page instanceof WP_Post ) {
+		return false;
+	}
+	if ( has_block( 'ak/brief', $page ) ) {
+		return true;
+	}
+	if ( 'ak_project' === $page->post_type ) {
+		return false;
+	}
+	$end = 'post' === $page->post_type ? ak_brand_pattern_id( 'post-end' ) : 0;
+	return ak_brand_ends_with_call( $end ? get_post( $end ) : $page );
+}
+
+/** Whether the last block a visitor sees is a call to action that leads to the form. */
+function ak_brand_ends_with_call( WP_Post $post, int $depth = 0 ): bool {
+	if ( 'publish' !== $post->post_status || $depth > 3 ) {
+		return false;
+	}
+	$shown = array_filter( parse_blocks( $post->post_content ), static fn( $b ) => null !== $b['blockName'] && false !== ( $b['attrs']['metadata']['blockVisibility'] ?? true ) );
+	$last  = end( $shown );
+	if ( ! $last ) {
+		return false;
+	}
+	if ( 'core/block' === $last['blockName'] ) {
+		$shared = get_post( (int) ( $last['attrs']['ref'] ?? 0 ) );
+		return $shared instanceof WP_Post && ak_brand_ends_with_call( $shared, $depth + 1 );
+	}
+	return str_contains( $last['attrs']['className'] ?? '', 'is-style-cta' ) && ak_brand_leads_to_form( serialize_block( $last ) );
+}
+
+/** Whether a piece of a page has a link to a page with the form. */
+function ak_brand_leads_to_form( string $html ): bool {
+	static $known = array(); // The call and the footer usually have the same link.
+	preg_match_all( '/<a\s[^>]*href="([^"]+)"/', $html, $links );
+	foreach ( $links[1] as $link ) {
+		if ( ! isset( $known[ $link ] ) ) {
+			$target         = url_to_postid( str_starts_with( $link, '/' ) ? home_url( $link ) : html_entity_decode( $link ) );
+			$known[ $link ] = $target && has_block( 'ak/brief', $target );
+		}
+		if ( $known[ $link ] ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * The footer for a page that already asks for a project: a heading that leads
+ * to the form, and the small line above it, would ask for the same thing twice.
  */
 function ak_brand_without_call( string $source ): string {
 	$blocks = array_values( array_filter( parse_blocks( $source ), static fn( $b ) => null !== $b['blockName'] ) );
 	foreach ( $blocks as $i => $block ) {
-		if ( 'core/heading' !== $block['blockName'] || ! preg_match( '/<a\s[^>]*href="([^"]+)"/', $block['innerHTML'], $m ) ) {
-			continue;
-		}
-		$target = url_to_postid( str_starts_with( $m[1], '/' ) ? home_url( $m[1] ) : html_entity_decode( $m[1] ) );
-		if ( ! $target || ! has_block( 'ak/brief', $target ) ) {
+		if ( 'core/heading' !== $block['blockName'] || ! ak_brand_leads_to_form( $block['innerHTML'] ) ) {
 			continue;
 		}
 		unset( $blocks[ $i ] );

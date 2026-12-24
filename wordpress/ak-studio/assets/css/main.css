@@ -879,7 +879,7 @@ a.page-numbers:hover { border-color: var(--ink); }
 .site-foot__body .is-style-display-xl a::after { content: ''; display: inline-block; width: 0.42em; height: 0.42em; margin-left: 0.3em; vertical-align: 0.05em; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 12 12 4M5.5 4H12v6.5' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 12 12 4M5.5 4H12v6.5' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") center / contain no-repeat; transition: transform 0.45s var(--ease); }
 .site-foot__body .is-style-display-xl a:hover::after { transform: translate(8px, -8px); }
 .site-foot__body > .wp-block-columns { margin-top: clamp(56px, 7vw, 110px); padding-block: 40px; border-top: 1px solid var(--line); gap: 32px !important; }
-.site-foot__body > .wp-block-columns:first-child { margin-top: 0; padding-top: 0; border-top: 0; } /* The page has the form: no second call. */
+.site-foot__body > .wp-block-columns:first-child { margin-top: 0; padding-top: 0; border-top: 0; } /* The page itself asks for a project: no second call. */
 .site-foot__body .wp-block-column { display: grid; gap: 10px; align-content: start; font-size: 15px; color: var(--ink-dim); }
 .site-foot__body .wp-block-column > * + * { margin-top: 0; }
 .site-foot__body .wp-block-column > p:not([class*="is-style-"]) { font-size: 15px; line-height: 1.55; }
