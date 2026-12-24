@@ -1,7 +1,8 @@
 /**
  * Photographs the websites in the studio's portfolio: the first screen on a
- * computer and on a phone, plus two inner pages of each site. A picture is
- * replaced only when the site has really changed.
+ * computer and on a phone, plus two inner pages of each site, and films the
+ * home page being scrolled from top to bottom. A picture is replaced only when
+ * the site has really changed, the film together with its first screen.
  *
  *   node shots.mjs <folder> [domain …]
  *
@@ -34,6 +35,7 @@ const VIEWS = {
 };
 const GRID = [36, 24]; // The picture is compared as a grid of this many cells.
 const CHANGED = 0.05; // The share of cells that must differ for a site to count as changed.
+const FILM = { width: 960, height: 600, fps: 25, speed: 680, reach: 5400, days: 30 }; // Pixels of the page a second; how far down; filmed again after this many days.
 const now = new Date().toISOString();
 
 const json = async (file, fallback) => {
@@ -232,6 +234,84 @@ const filmed = (page, [columns, rows]) => page.evaluate(([columns, rows]) => {
 	return { cells, words: [...films, ...[...new Set(text)].filter(Boolean).sort()].join('|') };
 }, [columns, rows]).catch(() => ({ cells: null, words: '' }));
 
+/**
+ * A clock the page can be slowed down with: a picture of one moment takes
+ * longer than the moment lasts, so while the camera runs everything that moves
+ * by itself has to wait for it.
+ */
+const slowable = () => {
+	const real = { now: performance.now.bind(performance), raf: window.requestAnimationFrame.bind(window), timeout: window.setTimeout.bind(window), interval: window.setInterval.bind(window) };
+	const zero = Date.now() - real.now();
+	let rate = 1;
+	let since = real.now();
+	let from = since;
+	const clock = (t = real.now()) => from + (t - since) * rate;
+	window.__slow = (r) => { from = clock(); since = real.now(); rate = r; };
+	performance.now = () => clock();
+	Date.now = () => Math.round(zero + clock());
+	window.requestAnimationFrame = (f) => real.raf((t) => f(clock(Math.max(t, since))));
+	window.setTimeout = (f, ms, ...rest) => real.timeout(f, (ms || 0) / rate, ...rest);
+	window.setInterval = (f, ms, ...rest) => real.interval(f, (ms || 0) / rate, ...rest);
+};
+
+/**
+ * The home page scrolled from top to bottom, the way a visitor sees it: one
+ * tall picture would show holes where a site holds a screen still or moves its
+ * parts while scrolling. Returns an MP4, or null for a site of a single screen.
+ */
+async function film(page) {
+	const far = await page.evaluate((reach) => {
+		const tall = (el) => el.scrollHeight - el.clientHeight;
+		const root = document.scrollingElement;
+		const boxes = tall(root) > 300 ? [root] : [...document.querySelectorAll('body *')].filter((el) => tall(el) > 300 && el.clientHeight > innerHeight * 0.6 && el.clientWidth > innerWidth * 0.3 && /auto|scroll/.test(getComputedStyle(el).overflowY));
+		window.__box = boxes.sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0];
+		return window.__box ? Math.min(reach, tall(window.__box)) : 0;
+	}, FILM.reach);
+	if (far < 300) return null;
+
+	const folder = await mkdtemp(join(tmpdir(), 'scroll-'));
+	const file = join(folder, 'film.mp4');
+	const { width, height, fps, speed } = FILM;
+	const quick = 1.2; // Seconds to get going, and to stop.
+	const run = far / speed + quick;
+	const at = (t) => { // Even speed with a soft start and a soft stop.
+		const x = Math.min(Math.max(t, 0), run);
+		if (x < quick) return (speed * x * x) / (2 * quick);
+		if (x > run - quick) return far - (speed * (run - x) ** 2) / (2 * quick);
+		return speed * (x - quick / 2);
+	};
+	const frames = Math.round((0.5 + run + 0.8) * fps);
+	const rate = 0.2;
+	const camera = await page.context().newCDPSession(page);
+	await camera.send('Animation.enable');
+	await camera.send('Animation.setPlaybackRate', { playbackRate: rate });
+	await page.evaluate((r) => {
+		document.querySelectorAll('video').forEach((v) => { if (v.ended) v.play().catch(() => {}); }); // From the beginning again.
+		window.__slow?.(r);
+		window.__from = performance.now();
+	}, rate);
+	for (let i = 0; i < frames; i++) {
+		await page.evaluate(async ([y, ms, r]) => {
+			document.querySelectorAll('video').forEach((v) => { if (v.playbackRate !== r) v.playbackRate = r; });
+			window.__box.scrollTo({ top: y, behavior: 'instant' });
+			do await new Promise(requestAnimationFrame); while (performance.now() - window.__from < ms);
+		}, [Math.round(at(i / fps - 0.5)), (i * 1000) / fps, rate]);
+		const { data } = await camera.send('Page.captureScreenshot', { format: 'jpeg', quality: 92, optimizeForSpeed: true });
+		await writeFile(join(folder, `${String(i).padStart(4, '0')}.jpg`), Buffer.from(data, 'base64'));
+	}
+	let made = null;
+	for (const crf of [26, 30, 34]) { // Lighter, if it came out heavy.
+		const done = await new Promise((resolve) => {
+			execFile('ffmpeg', ['-v', 'error', '-y', '-framerate', String(fps), '-i', join(folder, '%04d.jpg'), '-an', '-vf', `scale=${width}:${height}:flags=lanczos,format=yuv420p`, '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-g', String(fps * 4), '-movflags', '+faststart', file], { timeout: 180000 }, (e) => resolve(!e));
+		});
+		made = done ? await readFile(file) : null;
+		if (!made || made.length < 1.6e6) break;
+	}
+	await rm(folder, { recursive: true, force: true });
+	if (!made) throw new Error('ffmpeg did not make it');
+	return made;
+}
+
 /** Why a page must not go into the portfolio, or '' when it is fine. */
 async function trouble(page, response, signature) {
 	if (!response) return 'The site did not answer.';
@@ -253,6 +333,35 @@ const inner = (page) => page.evaluate(() => {
 	return [...new Set(paths)].filter((p) => [...sections.values()].includes(p)).slice(0, 2);
 }).catch(() => []);
 
+/** A visitor's window. */
+async function visitor(browser, options) {
+	const context = await browser.newContext({ ...options, locale: 'en-GB', timezoneId: 'Europe/London', colorScheme: 'light' });
+	await context.route(/google-analytics|googletagmanager|doubleclick|facebook\.(net|com)\/tr|hotjar|clarity\.ms/, (r) => r.abort()); // A check is not a visit.
+	return context;
+}
+
+/** Open a page and get it ready for its picture. */
+async function open(page, url, first) {
+	const response = await page.goto(url, { waitUntil: 'load', timeout: 45000 }).catch(() => null);
+	const admittedIn = await admitted(page);
+	await clear(page);
+	await settle(page);
+	const dark = first ? await darkFilms(page) : [];
+	if (dark.length) {
+		const films = await Promise.all([...new Set(dark)].slice(0, 2).map(async (src) => [src, await translate(src)]));
+		for (const [src, body] of films) if (body) await page.context().route(src, (r) => r.fulfill({ body, contentType: 'video/webm' }));
+		if (films.some(([, body]) => body)) {
+			await page.reload({ waitUntil: 'load', timeout: 45000 }).catch(() => {});
+			await clear(page);
+			await settle(page);
+		}
+	}
+	await page.waitForTimeout(3500); // Pop-ups like to wait.
+	await clear(page);
+	await page.waitForTimeout(800);
+	return { response, admittedIn, dark: dark.length > 0 };
+}
+
 async function photograph(browser, tool, site, before) {
 	const domain = site.domain;
 	const folder = join(out, domain);
@@ -261,8 +370,7 @@ async function photograph(browser, tool, site, before) {
 	let paths = null;
 
 	for (const [view, options] of Object.entries(VIEWS)) {
-		const context = await browser.newContext({ ...options, locale: 'en-GB', timezoneId: 'Europe/London', colorScheme: 'light' });
-		await context.route(/google-analytics|googletagmanager|doubleclick|facebook\.(net|com)\/tr|hotjar|clarity\.ms/, (r) => r.abort()); // A check is not a visit.
+		const context = await visitor(browser, options);
 		const page = await context.newPage();
 		page.setDefaultTimeout(15000);
 		try {
@@ -270,24 +378,8 @@ async function photograph(browser, tool, site, before) {
 			const list = ['/', ...(paths || [])];
 			for (let i = 0; i < list.length && i < 3; i++) {
 				const name = view + (i ? `-${i + 1}` : '');
-				const response = await page.goto(`https://${domain}${list[i]}`, { waitUntil: 'load', timeout: 45000 }).catch(() => null);
-				const admittedIn = await admitted(page);
-				await clear(page);
-				await settle(page);
-				const dark = i ? [] : await darkFilms(page);
-				if (dark.length) {
-					result.hint = 'The film on the first screen is saved as H.265 (HEVC). Many browsers cannot show it and stay black: save it as H.264.';
-					const films = await Promise.all([...new Set(dark)].slice(0, 2).map(async (url) => [url, await translate(url)]));
-					for (const [url, body] of films) if (body) await context.route(url, (r) => r.fulfill({ body, contentType: 'video/webm' }));
-					if (films.some(([, body]) => body)) {
-						await page.reload({ waitUntil: 'load', timeout: 45000 }).catch(() => {});
-						await clear(page);
-						await settle(page);
-					}
-				}
-				await page.waitForTimeout(3500); // Pop-ups like to wait.
-				await clear(page);
-				await page.waitForTimeout(800);
+				const { response, admittedIn, dark } = await open(page, `https://${domain}${list[i]}`, !i);
+				if (dark) result.hint = 'The film on the first screen is saved as H.265 (HEVC). Many browsers cannot show it and stay black: save it as H.264.';
 				if (!paths) {
 					paths = Array.isArray(site.pages) && site.pages.length ? site.pages : await inner(page);
 					list.push(...paths);
@@ -339,6 +431,39 @@ async function photograph(browser, tool, site, before) {
 			await context.close();
 		}
 	}
+
+	// The film goes with the first screen: a new one needs a new film.
+	const same = before?.shots?.desktop && before.shots.desktop.file === result.shots.desktop?.file;
+	result.filmed = before?.filmed;
+	result.shots.film = before?.shots?.film;
+	if (!same || !result.filmed || Date.parse(now) - Date.parse(result.filmed) > FILM.days * 864e5) {
+		const context = await visitor(browser, { ...VIEWS.desktop, deviceScaleFactor: 1 });
+		try {
+			await context.addInitScript(slowable);
+			const page = await context.newPage();
+			page.setDefaultTimeout(15000);
+			const { response, admittedIn, dark } = await open(page, `https://${domain}/`, true);
+			if (!admittedIn || !response?.ok()) throw new Error(response ? `answer ${response.status()}` : 'the page did not load in time');
+			await toTop(page);
+			if (dark && (await darkFilms(page)).length) throw new Error('the first screen stays black');
+			const body = await film(page);
+			result.filmed = now;
+			result.shots.film = undefined;
+			if (body) {
+				const sha = createHash('sha256').update(body).digest('hex');
+				const file = `${domain}/film-${sha.slice(0, 8)}.mp4`;
+				await writeFile(join(out, file), body);
+				result.shots.film = { file, path: '/', sha256: sha, width: FILM.width, height: FILM.height, taken: now };
+				result.changed = now;
+			}
+		} catch (e) {
+			result.filmed = null; // The pictures are what matters; the film is tried again tomorrow.
+			console.log(`${domain}: no film this time (${String(e.message).split('\n')[0]})`);
+		} finally {
+			await context.close();
+		}
+	}
+	if (!result.shots.film) delete result.shots.film;
 	const used = new Set(Object.values(result.shots).map((x) => x.file.split('/')[1]));
 	for (const f of await readdir(folder)) if (!used.has(f)) await rm(join(folder, f));
 	return result;
