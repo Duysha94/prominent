@@ -37,7 +37,7 @@ function ak_brand_upgrade(): array {
 	kses_remove_filters(); // The blocks written here are the plugin's own.
 	$log = array();
 	try {
-		$log = array_merge( ak_brand_upgrade_founders_photo(), ak_brand_upgrade_patterns(), ak_brand_upgrade_films(), ak_brand_upgrade_journal(), ak_brand_upgrade_dates(), ak_brand_upgrade_season(), ak_brand_upgrade_founders(), ak_brand_upgrade_case(), ak_brand_upgrade_statement(), ak_brand_upgrade_reel(), ak_brand_upgrade_look(), ak_brand_upgrade_own(), ak_brand_upgrade_covers(), ak_brand_upgrade_reach(), ak_brand_upgrade_texts(), ak_brand_seo_run() );
+		$log = array_merge( ak_brand_upgrade_founders_photo(), ak_brand_upgrade_patterns(), ak_brand_upgrade_films(), ak_brand_upgrade_journal(), ak_brand_upgrade_dates(), ak_brand_upgrade_season(), ak_brand_upgrade_founders(), ak_brand_upgrade_case(), ak_brand_upgrade_statement(), ak_brand_upgrade_reel(), ak_brand_upgrade_look(), ak_brand_upgrade_instagram(), ak_brand_upgrade_own(), ak_brand_upgrade_covers(), ak_brand_upgrade_reach(), ak_brand_upgrade_texts(), ak_brand_seo_run() );
 		if ( '' !== (string) ak_brand_studio( 'shots_source' ) && ! wp_next_scheduled( 'ak_brand_shots_more' ) ) {
 			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'ak_brand_shots_more' ); // Fresh pictures of the websites at once, not tomorrow.
 		}
@@ -393,6 +393,27 @@ function ak_brand_upgrade_look(): array {
 	$text = (string) preg_replace( '#(<!-- wp:list-item -->\s*<li><code>ak_consent</code>.*?</li>\s*<!-- /wp:list-item -->\s*)#s', '$1' . "<!-- wp:list-item -->\n<li>" . AK_BRAND_LOOK_NOTE . "</li>\n<!-- /wp:list-item -->\n\n", $post->post_content, 1 );
 	$text = str_replace( 'Last updated 2 November 2026.', 'Last updated 24 December 2026.', $text );
 	return $text !== $post->post_content && str_contains( $text, 'ak-theme' ) && ak_brand_upgrade_save( $post, array( 'post_content' => $text ) ) ? array( 'The Cookie Policy says that the site remembers the light or dark look in the visitor’s browser.' ) : array();
+}
+
+/**
+ * The studio's Instagram: the footer and the search data read it from
+ * Settings → AK Studio, Yoast has a field of its own. Once, and an address
+ * written there by hand stays.
+ *
+ * @return string[]
+ */
+function ak_brand_upgrade_instagram(): array {
+	$url = ak_brand_studio( 'instagram' );
+	if ( '' === $url || get_option( 'akbrand_instagram' ) ) {
+		return array();
+	}
+	update_option( 'akbrand_instagram', 1, false );
+	$yoast = get_option( 'wpseo_social' );
+	if ( is_array( $yoast ) && empty( $yoast['instagram_url'] ) ) {
+		$yoast['instagram_url'] = $url;
+		update_option( 'wpseo_social', $yoast );
+	}
+	return array( sprintf( 'The studio’s Instagram, %s, is linked in the footer and passed to search engines. To change it, go to Settings → AK Studio.', $url ) );
 }
 
 /**

@@ -34,7 +34,7 @@ function ak_brand_studio_fields(): array {
 			'registered_addr' => array( 'Registered address', '', 'textarea', 'Hidden while empty.' ),
 		),
 		'social'  => array(
-			'instagram' => array( 'Studio Instagram URL', '', 'url', 'The “Instagram” line in the Site footer pattern becomes a link once this is filled; search engines also get the address.' ),
+			'instagram' => array( 'Studio Instagram URL', 'https://www.instagram.com/akbrand_studio/', 'url', 'The “Instagram” line in the Site footer pattern becomes a link once this is filled; search engines also get the address.' ),
 			'facebook'  => array( 'Studio Facebook URL', '', 'url', 'The “Facebook” line in the Site footer pattern becomes a link once this is filled; search engines also get the address.' ),
 			'linkedin'  => array( 'Studio LinkedIn URL', '', 'url', 'The “LinkedIn” line in the Site footer pattern becomes a link once this is filled; search engines also get the address.' ),
 			'tiktok'    => array( 'Studio TikTok URL', '', 'url', 'Add a “TikTok” line to the Site footer pattern and it links here.' ),
