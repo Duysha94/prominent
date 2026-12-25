@@ -177,7 +177,7 @@ const translate = (url) => {
 	if (!translated.has(url)) translated.set(url, (async () => {
 		const file = join(await mkdtemp(join(tmpdir(), 'film-')), 'film.webm');
 		const done = await new Promise((resolve) => {
-			execFile('ffmpeg', ['-v', 'error', '-ss', '2', '-t', '14', '-i', url, '-an', '-vf', 'scale=-2:720', '-c:v', 'libvpx', '-b:v', '4M', '-deadline', 'realtime', '-cpu-used', '8', file], { timeout: 90000 }, (e) => resolve(!e));
+			execFile('ffmpeg', ['-v', 'error', '-protocol_whitelist', 'https,tls,tcp,crypto,httpproxy', '-ss', '2', '-t', '14', '-i', url, '-an', '-vf', 'scale=-2:720', '-c:v', 'libvpx', '-b:v', '4M', '-deadline', 'realtime', '-cpu-used', '8', file], { timeout: 90000 }, (e) => resolve(!e));
 		});
 		return done ? readFile(file) : null;
 	})());
@@ -506,7 +506,9 @@ async function collage(browser, all) {
 const manifestFile = join(out, 'manifest.json');
 const previous = await json(manifestFile, { sites: [] });
 // Real Chrome where there is one: it plays every kind of film.
-const browser = await chromium.launch(process.env.SHOTS_CHANNEL ? { channel: process.env.SHOTS_CHANNEL } : {});
+// In its own sandbox where the machine allows it: these are other people's pages.
+const how = process.env.SHOTS_CHANNEL ? { channel: process.env.SHOTS_CHANNEL } : {};
+const browser = await chromium.launch({ ...how, chromiumSandbox: true }).then((b) => { console.log('The browser runs in its sandbox.'); return b; }, () => chromium.launch(how));
 const list = (await sites(browser)).filter((s) => /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(s?.domain || '')).filter((s) => !only.length || only.includes(s.domain));
 await mkdir(out, { recursive: true });
 const results = new Map(previous.sites.map((s) => [s.domain, s]));
