@@ -362,7 +362,8 @@ add_action(
 				if ( str_starts_with( $name, 'ak/' ) && 'ak/cookie-banner' !== $name ) {
 					$drawn[] = array( 'name' => substr( $name, 3 ), 'attrs' => $block['attrs'], 'html' => trim( render_block( $block ) ) );
 				} elseif ( 'core/block' === $name && ! empty( $block['attrs']['ref'] ) ) {
-					$walk( parse_blocks( (string) get_post_field( 'post_content', (int) $block['attrs']['ref'] ) ) );
+					$shared = get_post( (int) $block['attrs']['ref'] );
+					$walk( $shared && 'wp_block' === $shared->post_type && 'publish' === $shared->post_status ? parse_blocks( $shared->post_content ) : array() );
 				}
 				$walk( $block['innerBlocks'] );
 			}

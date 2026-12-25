@@ -109,7 +109,7 @@ function ak_brand_register_content_model(): void {
 			array(
 				'type'              => 'string',
 				'single'            => true,
-				'show_in_rest'      => true,
+				'show_in_rest'      => array( 'prepare_callback' => static fn( $value ) => current_user_can( 'edit_posts' ) ? (string) $value : '' ), // The studio's own list, not for visitors.
 				'sanitize_callback' => 'sanitize_textarea_field',
 				'auth_callback'     => static fn() => current_user_can( 'edit_posts' ),
 			)
@@ -204,6 +204,16 @@ function ak_brand_seed_capabilities(): void {
 		}
 	}
 }
+
+/* What has a password is not listed anywhere: whoever may see it has its address. */
+add_action(
+	'pre_get_posts',
+	static function ( $q ) {
+		if ( ! is_admin() && $q->is_main_query() && ! $q->is_singular() && ! is_user_logged_in() ) {
+			$q->set( 'has_password', false );
+		}
+	}
+);
 
 /* Pages get an excerpt box: it is the lead paragraph under the heading. */
 add_action( 'init', static fn() => add_post_type_support( 'page', 'excerpt' ) );

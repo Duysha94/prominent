@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       AK Brand Core
  * Plugin URI:        https://akbrand.studio
- * Description:       Everything the AK Brand Development Studio site knows and edits, independent of the theme: the page blocks, the shared texts (footer, 404, search, cookie banner), the project model, the brief form and its inbox, search and sharing data, the photo sizes kept in the media library, and the work with Yoast SEO, W3 Total Cache and Cloudflare.
- * Version:           3.9.1
+ * Description:       Everything the AK Brand Development Studio site knows and edits, independent of the theme: the page blocks, the shared texts (footer, 404, search, cookie banner), the project model, the brief form and its inbox, search and sharing data, the photo sizes kept in the media library, the work with Yoast SEO, W3 Total Cache and Cloudflare, and the protection of the sign-in and the files.
+ * Version:           3.10.0
  * Requires at least: 7.2
  * Requires PHP:      8.4
  * Author:            AK Brand Development Studio
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AK_BRAND_CORE_VERSION', '3.9.1' );
+define( 'AK_BRAND_CORE_VERSION', '3.10.0' );
 define( 'AK_BRAND_CORE_FILE', __FILE__ );
 define( 'AK_BRAND_CORE_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -41,6 +41,9 @@ require_once AK_BRAND_CORE_DIR . 'includes/shots.php';
 require_once AK_BRAND_CORE_DIR . 'includes/speed.php';
 require_once AK_BRAND_CORE_DIR . 'includes/cache.php';
 require_once AK_BRAND_CORE_DIR . 'includes/connections.php';
+require_once AK_BRAND_CORE_DIR . 'includes/security.php';
+require_once AK_BRAND_CORE_DIR . 'includes/security-files.php';
+require_once AK_BRAND_CORE_DIR . 'includes/security-watch.php';
 
 /**
  * Rewrite rules for /work/ exist only once the post type is registered,
@@ -88,7 +91,8 @@ add_filter(
 			$links,
 			'<a href="' . esc_url( admin_url( 'options-general.php?page=ak-studio' ) ) . '">' . esc_html__( 'Settings', 'ak-brand-core' ) . '</a>',
 			'<a href="' . esc_url( admin_url( 'upload.php?page=ak-photo-copies' ) ) . '">' . esc_html__( 'Photo copies', 'ak-brand-core' ) . '</a>',
-			'<a href="' . esc_url( admin_url( 'options-general.php?page=ak-connections' ) ) . '">' . esc_html__( 'Connections', 'ak-brand-core' ) . '</a>'
+			'<a href="' . esc_url( admin_url( 'options-general.php?page=ak-connections' ) ) . '">' . esc_html__( 'Connections', 'ak-brand-core' ) . '</a>',
+			'<a href="' . esc_url( admin_url( 'options-general.php?page=ak-security' ) ) . '">' . esc_html__( 'Security', 'ak-brand-core' ) . '</a>'
 		);
 		return $links;
 	}

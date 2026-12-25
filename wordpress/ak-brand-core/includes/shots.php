@@ -25,7 +25,7 @@ defined( 'ABSPATH' ) || exit;
  */
 function ak_brand_shot_projects(): array {
 	$out   = array();
-	$posts = get_posts( array( 'post_type' => 'ak_project', 'post_status' => 'publish', 'numberposts' => 200, 'orderby' => 'menu_order', 'order' => 'ASC', 's' => 'wp:ak/screens', 'search_columns' => array( 'post_content' ), 'suppress_filters' => false ) );
+	$posts = get_posts( array( 'post_type' => 'ak_project', 'post_status' => 'publish', 'has_password' => false, 'numberposts' => 200, 'orderby' => 'menu_order', 'order' => 'ASC', 's' => 'wp:ak/screens', 'search_columns' => array( 'post_content' ), 'suppress_filters' => false ) );
 	foreach ( $posts as $post ) {
 		$attrs  = ak_bk_first_block_attrs( $post->ID, 'ak/screens' );
 		$domain = ak_brand_shot_domain( (string) ( $attrs['domain'] ?? '' ) );
@@ -66,6 +66,11 @@ add_action(
 
 /* ── Bringing new pictures in ──────────────────────────────────────── */
 
+/** Pictures come only over a protected connection, so nobody can put in others on the way. */
+function ak_brand_shots_source_ok( string $source ): bool {
+	return (bool) apply_filters( 'ak_brand_shots_source_ok', str_starts_with( $source, 'https://' ), $source );
+}
+
 /**
  * The robot's report.
  *
@@ -73,8 +78,8 @@ add_action(
  */
 function ak_brand_shots_report() {
 	$source = (string) ak_brand_studio( 'shots_source' );
-	if ( '' === $source ) {
-		return new WP_Error( 'ak_shots_off', __( 'Automatic screenshots are switched off in Settings → AK Studio.', 'ak-brand-core' ) );
+	if ( ! ak_brand_shots_source_ok( $source ) ) {
+		return new WP_Error( 'ak_shots_off', __( 'Automatic screenshots are switched off in Settings → AK Studio, or their address there does not begin with https://.', 'ak-brand-core' ) );
 	}
 	$res  = wp_safe_remote_get( $source, array( 'timeout' => 15, 'limit_response_size' => MB_IN_BYTES ) );
 	$code = is_wp_error( $res ) ? 0 : (int) wp_remote_retrieve_response_code( $res );

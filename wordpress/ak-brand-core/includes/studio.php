@@ -55,6 +55,10 @@ function ak_brand_studio_fields(): array {
 		'look'    => array(
 			'look' => array( 'What a first visitor sees', 'dark', 'select', 'The sun or moon in the header changes the look, and the site remembers the choice on that device.', array( 'dark' => 'Dark', 'light' => 'Light', 'auto' => 'As set on their phone or computer', 'only-dark' => 'Always dark, no button' ) ),
 		),
+		'safety'  => array(
+			'alerts'    => array( 'Letters', 'on', 'select', 'A new administrator, a sign-in from a new device, a new plugin, changed files. Everything is also kept in Settings → Security.', array( 'on' => 'Send', 'off' => 'Do not send' ) ),
+			'alerts_to' => array( 'Send them to', '', 'email', 'Leave empty to use the administration email of WordPress (Settings → General).' ),
+		),
 		'media'   => array(
 			'sizes' => array( 'Sizes of a new photo', 'core', 'select', 'WordPress makes its own six sizes so phones do not download the large file. Themes and plugins can ask for more; those are extra copies and this site does not need them.', array( 'core' => 'Only WordPress’s own sizes', 'all' => 'Also sizes requested by plugins and themes' ) ),
 			'webp'  => array( 'Format of those sizes', 'on', 'select', 'WebP files look the same and weigh about half as much. The photo you upload stays as it is. Photos already here can be converted in Media → Photo copies.', array( 'on' => 'WebP (lighter)', 'off' => 'The same as the photo' ) ),
@@ -198,6 +202,7 @@ function ak_brand_render_settings(): void {
 		'brief'   => __( 'Project briefs', 'ak-brand-core' ),
 		'privacy' => __( 'Cookies & analytics', 'ak-brand-core' ),
 		'look'    => __( 'Light and dark', 'ak-brand-core' ),
+		'safety'  => __( 'Letters about security', 'ak-brand-core' ),
 		'media'   => __( 'Photos', 'ak-brand-core' ),
 		'words'   => __( 'Small words', 'ak-brand-core' ),
 	);

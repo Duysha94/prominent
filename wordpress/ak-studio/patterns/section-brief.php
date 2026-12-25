@@ -9,6 +9,7 @@
  * @package AK_Studio
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <!-- wp:group {"className":"is-style-section","layout":{"type":"constrained"}} -->
 <div class="wp-block-group is-style-section"><!-- wp:columns {"className":"is-style-split"} -->

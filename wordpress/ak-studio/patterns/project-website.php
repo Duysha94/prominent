@@ -11,6 +11,8 @@
  * @package AK_Studio
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $ak_cta = function_exists( 'ak_brand_pattern_id' ) ? ak_brand_pattern_id( 'cta' ) : 0;
 ?>
 <!-- wp:ak/page-header {"eyebrow":"<a href="/work/?type=website">Work</a> / Websites","heading":"Client name","lede":"What the site is, for whom, in one sentence."} /-->

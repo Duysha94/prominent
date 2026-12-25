@@ -220,31 +220,39 @@ add_action(
 	}
 );
 
+/** One form with one button. */
+function ak_brand_button( string $action, string $what, string $label, string $kind = 'secondary' ): void {
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline-block;margin:0 8px 8px 0"><input type="hidden" name="action" value="' . esc_attr( $action ) . '"><input type="hidden" name="do" value="' . esc_attr( $what ) . '">';
+	wp_nonce_field( $action, '_wpnonce', false );
+	echo '<button class="button button-' . esc_attr( $kind ) . '">' . esc_html( $label ) . '</button></form>';
+}
+
+/** @param array<int,array<string,string>> $lines */
+function ak_brand_lines_table( string $title, array $lines ): void {
+	$signs = array( 'ok' => array( 'yes-alt', '#007017', 'In order' ), 'todo' => array( 'warning', '#b32d2e', 'To do' ), 'info' => array( 'info', '#996800', 'Your choice' ) );
+	echo '<h2>' . esc_html( $title ) . '</h2><table class="widefat striped" style="max-width:980px"><tbody>';
+	foreach ( $lines as $line ) {
+		[ $icon, $colour, $word ] = $signs[ $line['state'] ];
+		echo '<tr><td style="width:24px"><span class="dashicons dashicons-' . esc_attr( $icon ) . '" style="color:' . esc_attr( $colour ) . '" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html( $word ) . '</span></td>';
+		echo '<th scope="row" style="width:220px;text-align:left">' . esc_html( $line['name'] ) . '</th><td>' . esc_html( $line['text'] );
+		echo $line['url'] ? ' <a href="' . esc_url( $line['url'] ) . '">' . esc_html( $line['link'] ) . '</a>' : '';
+		echo '</td></tr>';
+	}
+	echo '</tbody></table>';
+}
+
 function ak_brand_connections_page(): void {
 	$say = get_transient( 'ak_connections_' . get_current_user_id() );
 	delete_transient( 'ak_connections_' . get_current_user_id() );
-	$signs  = array( 'ok' => array( 'yes-alt', '#007017', 'In order' ), 'todo' => array( 'warning', '#b32d2e', 'To do' ), 'info' => array( 'info', '#996800', 'Your choice' ) );
 	$groups = array( 'This site' => ak_brand_lines_base(), 'Yoast SEO' => ak_brand_lines_yoast(), 'W3 Total Cache' => ak_brand_lines_w3tc(), 'Cloudflare' => ak_brand_lines_cloudflare() );
-	$button = static function ( string $what, string $label, string $kind = 'secondary' ): void {
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline-block;margin:0 8px 8px 0"><input type="hidden" name="action" value="ak_connections"><input type="hidden" name="do" value="' . esc_attr( $what ) . '">';
-		wp_nonce_field( 'ak_connections', '_wpnonce', false );
-		echo '<button class="button button-' . esc_attr( $kind ) . '">' . esc_html( $label ) . '</button></form>';
-	};
+	$button = static fn( string $what, string $label, string $kind = 'secondary' ) => ak_brand_button( 'ak_connections', $what, $label, $kind );
 	echo '<div class="wrap"><h1>' . esc_html__( 'Connections', 'ak-brand-core' ) . '</h1>';
 	if ( is_array( $say ) && $say ) {
 		echo '<div class="notice notice-info"><p>' . implode( '<br>', array_map( esc_html( ... ), $say ) ) . '</p></div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 	echo '<p>' . esc_html__( 'How Yoast SEO, W3 Total Cache and Cloudflare work with this site. A change to any page, project, shared text, menu or setting clears the stored pages by itself.', 'ak-brand-core' ) . '</p>';
 	foreach ( $groups as $title => $lines ) {
-		echo '<h2>' . esc_html( $title ) . '</h2><table class="widefat striped" style="max-width:980px"><tbody>';
-		foreach ( $lines as $line ) {
-			[ $icon, $colour, $word ] = $signs[ $line['state'] ];
-			echo '<tr><td style="width:24px"><span class="dashicons dashicons-' . esc_attr( $icon ) . '" style="color:' . esc_attr( $colour ) . '" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html( $word ) . '</span></td>';
-			echo '<th scope="row" style="width:220px;text-align:left">' . esc_html( $line['name'] ) . '</th><td>' . esc_html( $line['text'] );
-			echo $line['url'] ? ' <a href="' . esc_url( $line['url'] ) . '">' . esc_html( $line['link'] ) . '</a>' : '';
-			echo '</td></tr>';
-		}
-		echo '</tbody></table>';
+		ak_brand_lines_table( $title, $lines );
 		if ( 'W3 Total Cache' === $title && defined( 'W3TC_VERSION' ) ) {
 			echo '<div style="margin-top:12px">';
 			$button( 'w3tc', __( 'Set up W3 Total Cache for this site', 'ak-brand-core' ), 'primary' );

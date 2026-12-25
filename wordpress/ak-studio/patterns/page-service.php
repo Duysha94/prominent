@@ -11,6 +11,7 @@
  * @package AK_Studio
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <!-- wp:ak/page-header {"eyebrow":"Service 07 — Name","heading":"What the client gets, <em>in one line.</em>","lede":"Who this service is for and what it changes for them, in two sentences.","question":"Who does this?"} /-->
 

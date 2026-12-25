@@ -334,6 +334,13 @@ function ak_brand_visitor_ip(): string {
 	return $ip;
 }
 
+/** The visitor's connection: their address, or, with IPv6, the network it is in, as one line has billions of addresses. */
+function ak_brand_visitor_line(): string {
+	$ip  = ak_brand_visitor_ip();
+	$bin = str_contains( $ip, ':' ) && filter_var( $ip, FILTER_VALIDATE_IP ) ? (string) inet_pton( $ip ) : '';
+	return '' === $bin ? $ip : inet_ntop( substr( $bin, 0, 8 ) . str_repeat( "\0", 8 ) ) . '/64';
+}
+
 /**
  * Whether an address belongs to Cloudflare (cloudflare.com/ips).
  */
@@ -376,12 +383,12 @@ function ak_brand_brief_count( string $what, int $max, int $seconds ): bool {
  */
 function ak_brand_brief_within_limit( string $email ): bool {
 	return ak_brand_brief_count( 'mail|' . strtolower( $email ), 3, HOUR_IN_SECONDS )
-		&& ak_brand_brief_count( 'ip|' . ak_brand_visitor_ip(), 15, HOUR_IN_SECONDS );
+		&& ak_brand_brief_count( 'ip|' . ak_brand_visitor_line(), 15, HOUR_IN_SECONDS );
 }
 
-/** One automatic reply a day per email address. */
+/** One automatic reply a day per email address, and never a flood of them to many: 40 an hour in all. */
 function ak_brand_brief_may_reply( string $email ): bool {
-	return ak_brand_brief_count( 'reply|' . strtolower( $email ), 1, DAY_IN_SECONDS );
+	return ak_brand_brief_count( 'reply|' . strtolower( $email ), 1, DAY_IN_SECONDS ) && ak_brand_brief_count( 'replies', 40, HOUR_IN_SECONDS );
 }
 
 /** A name safe to repeat in an email: no addresses, no links, a sensible length. */
@@ -444,7 +451,7 @@ function ak_brand_handle_brief(): void {
 	}
 
 	$name     = $get( 'ak_name', 120 );
-	$email    = isset( $_POST['ak_email'] ) ? sanitize_email( wp_unslash( $_POST['ak_email'] ) ) : '';
+	$email    = isset( $_POST['ak_email'] ) && is_string( $_POST['ak_email'] ) ? sanitize_email( wp_unslash( $_POST['ak_email'] ) ) : '';
 	$brand    = $get( 'ak_brand', 160 );
 	$link     = $get( 'ak_link', 300 );
 	$phone    = $get( 'ak_phone', 40 );
@@ -532,7 +539,7 @@ function ak_brand_handle_brief(): void {
 		}
 	}
 	$body .= "\n" . $message . "\n\n— " . admin_url( 'post.php?post=' . $id . '&action=edit' ) . "\n";
-	$sent  = wp_mail( $to, $subject, $body, array( 'Reply-To: ' . str_replace( array( "\r", "\n", '"' ), '', $name ) . ' <' . $email . '>' ) );
+	$sent  = wp_mail( $to, $subject, $body, array( 'Reply-To: ' . trim( (string) preg_replace( '/[^\p{L}\p{M}\p{N} .\'’-]+/u', ' ', ak_brand_plain_name( $name ) ) ) . ' <' . $email . '>' ) );
 	update_post_meta( $id, '_ak_mailed', $sent ? 1 : 0 );
 
 	// Automatic reply to the client, from the studio.

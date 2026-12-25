@@ -11,6 +11,8 @@
  * @package AK_Studio
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $ak_cta = function_exists( 'ak_brand_pattern_id' ) ? ak_brand_pattern_id( 'cta' ) : 0;
 ?>
 <!-- wp:ak/page-header {"eyebrow":"<a href="/work/">Work</a> / Photo & film","heading":"Project name","size":"cover"} /-->

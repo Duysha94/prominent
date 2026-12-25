@@ -33,7 +33,7 @@ function ak_brand_seo_description(): string {
 		$text = __( 'Websites, shoots, shows and brands by AK Brand Development Studio.', 'ak-brand-core' );
 	} elseif ( is_singular() ) {
 		$post = get_queried_object();
-		$text = has_excerpt( $post ) ? get_the_excerpt( $post ) : wp_trim_words( wp_strip_all_tags( strip_shortcodes( (string) $post->post_content ) ), 30, '…' );
+		$text = post_password_required( $post ) ? '' : ( has_excerpt( $post ) ? get_the_excerpt( $post ) : wp_trim_words( wp_strip_all_tags( strip_shortcodes( (string) $post->post_content ) ), 30, '…' ) );
 	} elseif ( is_category() || is_tag() || is_tax() ) {
 		$text = term_description();
 	}
@@ -295,7 +295,7 @@ function ak_brand_schema_graph(): array {
  * @return array<string,mixed>
  */
 function ak_brand_next_event( int $post_id ): array {
-	$blocks = parse_blocks( (string) get_post_field( 'post_content', $post_id ) );
+	$blocks = post_password_required( $post_id ) ? array() : parse_blocks( (string) get_post_field( 'post_content', $post_id ) );
 	foreach ( $blocks as $block ) {
 		if ( 'core/block' === $block['blockName'] && (int) ( $block['attrs']['ref'] ?? 0 ) === ak_brand_pattern_id( 'event' ) ) {
 			$block = parse_blocks( (string) get_post_field( 'post_content', ak_brand_pattern_id( 'event' ) ) )[0] ?? $block;
@@ -377,7 +377,7 @@ add_action(
 
 add_filter(
 	'wpseo_schema_graph',
-	static function ( $graph ) {
+	static function ( $graph, $context = null ) {
 		if ( ! is_array( $graph ) || is_404() ) {
 			return $graph;
 		}
@@ -386,8 +386,10 @@ add_filter(
 				$graph[] = array_filter( $piece );
 			}
 		}
-		// An entry signed with a sign-in name is signed by the studio instead.
-		if ( is_singular( 'post' ) && ak_brand_signs_itself( (int) get_queried_object()->post_author ) ) {
+		// An entry signed with a sign-in name is signed by the studio instead, on its page and in the API.
+		$about  = $context->indexable ?? null;
+		$author = is_singular( 'post' ) ? (int) get_queried_object()->post_author : ( 'post' === ( $about->object_type ?? '' ) ? (int) get_post_field( 'post_author', (int) $about->object_id ) : 0 );
+		if ( $author && ak_brand_signs_itself( $author ) ) {
 			$org   = array( '@id' => home_url( '/' ) . '#organization' );
 			$graph = array_values( array_filter( $graph, static fn( $piece ) => ! in_array( 'Person', (array) ( $piece['@type'] ?? '' ), true ) ) );
 			foreach ( $graph as $i => $piece ) {
@@ -396,8 +398,21 @@ add_filter(
 				}
 			}
 		}
+		// A person who signs with their own name: without the address made of their sign-in name and the picture made of their e-mail.
+		foreach ( $graph as $i => $piece ) {
+			if ( in_array( 'Person', (array) ( $piece['@type'] ?? '' ), true ) ) {
+				if ( str_contains( (string) ( $piece['url'] ?? '' ), '/author/' ) ) {
+					unset( $graph[ $i ]['url'] );
+				}
+				if ( str_contains( (string) wp_json_encode( $piece['image'] ?? '' ), 'gravatar.com' ) ) {
+					unset( $graph[ $i ]['image'] );
+				}
+			}
+		}
 		return $graph;
-	}
+	},
+	10,
+	2
 );
 
 /* Yoast's own card of the studio, completed: founders, own brands, services, city and where it works. */

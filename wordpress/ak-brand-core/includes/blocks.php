@@ -57,6 +57,10 @@ function ak_bk_first_block_attrs( int $post_id, string $name ): array {
 	}
 	// These blocks hold no other blocks, so their one line can be read without taking the whole page apart.
 	$found = array();
+	$post  = get_post( $post_id );
+	if ( $post && post_password_required( $post ) ) {
+		return $found; // Kept behind a password: its cards and headings are too, until the visitor has typed it.
+	}
 	if ( preg_match( '#<!-- wp:' . preg_quote( $name, '#' ) . ' (\{.*?\}) /-->#s', (string) get_post_field( 'post_content', $post_id ), $m ) ) {
 		$found = (array) json_decode( $m[1], true );
 	}
@@ -250,7 +254,7 @@ function ak_bk_render_page_header( array $a ): string {
 		$heading = esc_html( get_the_title() );
 	}
 	$heading = ak_bk_inline( $heading );
-	if ( str_contains( $heading, '{search}' ) ) {
+	if ( is_search() && str_contains( $heading, '{search}' ) ) {
 		$heading = str_replace( '{search}', esc_html( get_search_query( false ) ), $heading ); // The “Search results” pattern.
 	}
 	ob_start();
@@ -375,7 +379,7 @@ function ak_bk_render_hero( array $a ): string {
  * @param array<string,mixed> $a Attributes.
  */
 function ak_bk_render_marquee( array $a ): string {
-	$items = array_values( array_filter( array_map( strval(...), (array) ( $a['items'] ?? array() ) ), static fn( $i ) => '' !== trim( $i ) ) );
+	$items = array_values( array_filter( array_map( strval(...), array_filter( (array) ( $a['items'] ?? array() ), is_scalar(...) ) ), static fn( $i ) => '' !== trim( $i ) ) );
 	if ( ! $items ) {
 		return '';
 	}
@@ -448,6 +452,7 @@ function ak_bk_work_query( array $a ): array {
 		'posts_per_page' => max( 1, min( 60, (int) ( $a['count'] ?? 6 ) ) ),
 		'orderby'        => array( 'menu_order' => 'ASC', 'date' => 'DESC' ),
 		'no_found_rows'  => true,
+		'has_password'   => false,
 	);
 	$ids = array_values( array_filter( array_map( absint(...), (array) ( $a['ids'] ?? array() ) ) ) );
 	if ( $ids ) {
@@ -557,7 +562,7 @@ function ak_bk_render_work( array $a ): string {
 
 	// Grid, optionally with filter chips (?type=website preselects one).
 	$columns = 3 === (int) ( $a['columns'] ?? 2 ) ? ' card-grid--3' : '';
-	$chosen  = isset( $_GET['type'] ) ? sanitize_title( wp_unslash( $_GET['type'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display filter only.
+	$chosen  = isset( $_GET['type'] ) && is_string( $_GET['type'] ) ? sanitize_title( wp_unslash( $_GET['type'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display filter only.
 	$chips   = '';
 	if ( ! empty( $a['showFilters'] ) ) {
 		$present = array();
@@ -812,7 +817,7 @@ function ak_bk_render_brief( array $a ): string {
  * @param array<string,mixed> $a Attributes.
  */
 function ak_bk_render_journal( array $a ): string {
-	$args = array( 'posts_per_page' => max( 1, min( 12, (int) ( $a['count'] ?? 3 ) ) ), 'ignore_sticky_posts' => true );
+	$args = array( 'posts_per_page' => max( 1, min( 12, (int) ( $a['count'] ?? 3 ) ) ), 'ignore_sticky_posts' => true, 'has_password' => false );
 	if ( ! empty( $a['category'] ) ) {
 		$args['category_name'] = sanitize_title( (string) $a['category'] );
 	}
@@ -895,7 +900,7 @@ function ak_bk_render_next_project( array $a ): string {
 	if ( ! is_singular( 'ak_project' ) ) {
 		return '';
 	}
-	$ids = get_posts( array( 'post_type' => 'ak_project', 'posts_per_page' => 200, 'orderby' => array( 'menu_order' => 'ASC', 'date' => 'DESC' ), 'fields' => 'ids', 'no_found_rows' => true ) );
+	$ids = get_posts( array( 'post_type' => 'ak_project', 'posts_per_page' => 200, 'orderby' => array( 'menu_order' => 'ASC', 'date' => 'DESC' ), 'fields' => 'ids', 'no_found_rows' => true, 'has_password' => false ) );
 	$pos = array_search( get_queried_object_id(), $ids, true );
 	if ( false === $pos || count( $ids ) < 2 ) {
 		return '';

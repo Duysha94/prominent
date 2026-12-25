@@ -24,8 +24,26 @@ echo "Version $(sort -u <<<"$versions")"
 
 mkdir -p dist
 rm -f dist/*.zip
-pack() { zip -qr -X "dist/$1" "$2" -x '*/.DS_Store' '*/node_modules/*'; }
+out="$PWD/dist"
+stage=$(mktemp -d)
+trap 'rm -rf "$stage"' EXIT
+cp -R ak-brand-core ak-studio ak-launch-content "$stage/"
+cd "$stage"
+find . \( -name .DS_Store -o -name '*.bak' \) -delete
+
+# The list of every file with its sum: the site compares itself with it once a day (Settings → Security).
+sums() { (cd "$1" && find . -type f | LC_ALL=C sort | while read -r f; do printf "\t\t'%s' => '%s',\n" "${f#./}" "$(sha256sum "$f" | cut -d' ' -f1)"; done); }
+{
+	printf '<?php\n// Made by build-zips.sh.\ndefined( '"'ABSPATH'"' ) || exit;\nreturn array(\n'
+	printf "\t'version' => '%s',\n" "$(sort -u <<<"$versions")"
+	printf "\t'plugin' => array(\n"; sums ak-brand-core; printf '\t),\n'
+	printf "\t'theme' => array(\n"; sums ak-studio; printf '\t),\n'
+	printf ');\n'
+} > files.php
+mv files.php ak-brand-core/data/files.php
+
+pack() { zip -qr -X "$out/$1" "$2"; }
 pack 1-ak-brand-core.zip ak-brand-core
 pack 2-ak-studio.zip ak-studio
 pack 3-ak-launch-content-new-sites-only.zip ak-launch-content
-ls -lh dist/*.zip
+ls -lh "$out"/*.zip

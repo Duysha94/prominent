@@ -11,6 +11,7 @@
  * @package AK_Studio
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <!-- wp:ak/page-header {"eyebrow":"Section","heading":"Page title","lede":"One sentence about the page.","size":"compact"} /-->
 

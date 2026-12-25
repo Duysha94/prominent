@@ -9,6 +9,7 @@
  * @package AK_Studio
  */
 
+defined( 'ABSPATH' ) || exit;
 ?>
 <!-- wp:group {"className":"is-style-section","layout":{"type":"constrained"}} -->
 <div class="wp-block-group is-style-section"><!-- wp:gallery {"linkTo":"media","imageCrop":false,"className":"is-style-masonry"} -->
