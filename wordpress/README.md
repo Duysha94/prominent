@@ -21,6 +21,7 @@ The three pieces are released together and always carry **one version number**. 
 4. **Media → Photo copies**: look for extra copies and delete them; tick the launch pictures no page uses; then **Convert to WebP** (about two seconds per photo, keep the page open).
 
 5. **Settings → Connections**: everything should be green. See *Yoast SEO, W3 Total Cache and Cloudflare* below.
+6. **Settings → Security**: press **Send a test letter**, **Check the files now** and **Close the server’s doors**, then do what the red lines say. See *Security* below.
 
 ## A new installation, step by step
 
@@ -36,7 +37,7 @@ The three pieces are released together and always carry **one version number**. 
 7. **Spam protection (Cloudflare Turnstile).** The brief form only accepts a brief after Cloudflare's check. If the *Simple Cloudflare Turnstile* plugin is set up (site key and secret key in its settings), the form uses it automatically — nothing to paste: the `[cf7_simple_turnstile]` code is only for Contact Form 7 forms, which this site does not use. Set its **Theme** to *Dark* to match the site. Without that plugin, put the two keys from Cloudflare (Turnstile → your site) in **Settings → AK Studio → Project briefs**.
 8. **Search engines (Yoast SEO).** The AK Brand Core plugin fills in Yoast by itself, on an update and on a new site: SEO title, meta description, focus keyphrase, four related keyphrases and their synonyms for every page, project, journal entry and section. Fields you have filled in by hand are kept. See and copy everything under **Settings → SEO core**; the same sheet is in [`SEO.md`](SEO.md). In the editor the plugin also shows Yoast the text of the studio's blocks, so its scores are real. Then add the site to Google Search Console and submit `sitemap_index.xml`.
 9. **Analytics.** If Google Site Kit stays active, the cookie banner appears automatically and Google Analytics only stores cookies after a visitor accepts (Google Consent Mode).
-10. **Speed.** Install *W3 Total Cache* and the *Cloudflare* plugin, then follow **Settings → Connections** (see below).
+10. **Speed.** Install *W3 Total Cache* and the *Cloudflare* plugin, then follow **Settings → Connections** (see below). Then go through **Settings → Security**.
 11. When everything looks right, the old theme and Elementor can be deactivated.
 
 ## Editing the site
@@ -84,7 +85,7 @@ The project then appears by itself on **Work** (with its filter, e.g. `/work/?ty
 
 Each website project shows the site in a browser window and on a phone, and these pictures keep themselves up to date:
 
-1. Once a day a robot in this repository (`.github/workflows/site-shots.yml`, code in `site-shots/`) opens every portfolio website, on a computer and on a phone, compares it with its last picture and photographs it again if it has changed. With a new first screen comes a new film: about ten seconds of the home page scrolled from top to bottom, without sound. The pictures and films go to the branch `site-shots`. GitHub runs the schedule only when the workflow file is in the default branch. To check at once: **Actions → Website screenshots → Run workflow**.
+1. Once a day a robot in this repository (`.github/workflows/site-shots.yml`, code in `site-shots/`) opens every portfolio website, on a computer and on a phone, compares it with its last picture and photographs it again if it has changed. With a new first screen comes a new film: about ten seconds of the home page scrolled from top to bottom, without sound. The pictures and films go to the branch `site-shots`: the job that opens the websites can only read this repository, a second one saves what it has made. GitHub runs the schedule only when the workflow file is in the default branch. To check at once: **Actions → Website screenshots → Run workflow**.
 2. Once a day WordPress collects new pictures, puts them on the projects and on the wall of websites behind the headings of *Work* and *Websites*, and deletes the robot's previous ones. To collect at once: **Work → Website screenshots → Get the latest pictures**. The same screen shows when each site was last checked and changed, and whether something is wrong with it (does not open, first film cannot be played in many browsers).
 
 If the host of a website does not let the robot in, the website keeps its last pictures and the screen says so. The first pictures and films of keka.design and utrendstore.co.uk come with the plugin (`ak-brand-core/assets/shots/`) for this reason. Allow the robot in the security settings of that website's Cloudflare account, and it takes over.
@@ -122,6 +123,20 @@ Briefs arrive under **Briefs** with a status (New, Replied, Won, Closed). The cl
 Any change visitors can see — a page, a project, a shared text, a menu, a setting, a photograph's description — clears the stored pages once: the server's copies first, Cloudflare's after them. So does a date that passes (a season becomes the latest one, the year in the footer). Drafts, new briefs and uploads clear nothing. The page that confirms a brief is never stored, and the form still works from a page stored weeks ago.
 
 Stored pages do not start WordPress, so its scheduled tasks can run late. Ask the hosting to open `https://akbrand.studio/wp-cron.php` every 15 minutes.
+
+### Security
+
+**Settings → Security** shows what protects the site, what is still open and what has happened, and has the buttons.
+
+- **Signing in.** Eight wrong passwords stop a connection for 15 minutes, 40 for a day, 60 an hour an account. A browser that has signed in before is counted apart, so strangers cannot lock the owner out; a new password by *Lost your password?* ends a pause. The answers never say whether an account exists. The second step (a code from the phone) comes from the free plugin *Two-Factor*: install it and switch it on for every administrator.
+- **Letters** go to the administration email, or to the address in **Settings → AK Studio → Letters about security**: a new administrator, a sign-in from a new device, a password for an app, a new plugin, registration opened, changed files. They need working mail, as the briefs do.
+- **Files.** Once a day WordPress and the plugins from its directory are compared with the lists of WordPress.org, this plugin and theme with the list packed into the ZIP by `build-zips.sh`, and everything else with the day before; programs among the uploads and administrators nobody added are looked for. After a change of your own press **I made these changes myself**.
+- **The server.** **Close the server’s doors** writes rules into `.htaccess`, tries them and takes them out again if the site answers differently or the server does not follow them. For nginx the screen has the same rules as a text for the hosting.
+- **For browsers** every page says that no other site may show it inside itself and that it needs no camera, microphone or location. XML-RPC and the code editor of the dashboard are closed.
+
+For developers: `ak_brand_headers` filters the headers, `ak_brand_shots_source_ok` the address of the robot's report (https only). Never edit the files of the plugin or the theme on the server: the daily check reports it.
+
+No code replaces copies of the site kept elsewhere, updates and strong passwords.
 
 ## Agreed with the founders
 

@@ -185,6 +185,9 @@ function ak_brand_files_look(): array {
 	// 5. Programs WordPress runs by itself, and the settings file.
 	$loose = array( ...(array) glob( $content . '/*.php' ), ...(array) glob( WPMU_PLUGIN_DIR . '/*.php' ) );
 	foreach ( $loose as $file ) {
+		if ( 'index.php' === basename( $file ) && filesize( $file ) < 40 ) {
+			continue; // “Silence is golden.”
+		}
 		$path     = str_replace( trailingslashit( dirname( $content ) ), '', wp_normalize_path( $file ) );
 		$original = dirname( $file ) === $content ? (array) glob( WP_PLUGIN_DIR . '/*/wp-content/' . basename( $file ) ) : array();
 		if ( array_filter( $original, static fn( $twin ) => is_file( $twin ) && md5_file( $twin ) === md5_file( $file ) ) ) {
@@ -192,6 +195,23 @@ function ak_brand_files_look(): array {
 		}
 		$unsure[] = $path;
 		$same( 'loose:' . $path, sprintf( 'The program %s, which WordPress runs by itself, is new or has been changed.', $path ), (string) hash_file( 'sha256', $file ), false );
+	}
+	// Folders where no program is expected. Those left out here write files of their own all the time.
+	foreach ( (array) glob( $content . '/*', GLOB_ONLYDIR ) as $dir ) {
+		if ( in_array( basename( $dir ), array( 'plugins', 'themes', 'uploads', 'cache', 'upgrade', 'upgrade-temp-backup', 'w3tc-config', 'wflogs' ), true ) ) {
+			continue;
+		}
+		foreach ( ak_brand_files_in( $dir, AK_BRAND_PROGRAMS ) as $path => $file ) {
+			if ( ( 'mu-plugins' !== basename( $dir ) || str_contains( $path, '/' ) ) && ! str_ends_with( $path, '.l10n.php' ) ) {
+				$path = 'wp-content/' . basename( $dir ) . '/' . $path;
+				$same( 'loose:' . $path, sprintf( 'There is a new program in a folder that should have none: %s', $path ), '1', false );
+			}
+		}
+	}
+	foreach ( (array) glob( ABSPATH . '*', GLOB_ONLYDIR ) as $dir ) {
+		if ( ! in_array( basename( $dir ), array( 'wp-admin', 'wp-includes', basename( $content ) ), true ) ) {
+			$same( 'folder:' . basename( $dir ), sprintf( 'There is a new folder beside WordPress: %s', basename( $dir ) ), '1', false );
+		}
 	}
 	$config = is_file( ABSPATH . 'wp-config.php' ) ? ABSPATH . 'wp-config.php' : dirname( ABSPATH ) . '/wp-config.php';
 	if ( is_readable( $config ) ) {

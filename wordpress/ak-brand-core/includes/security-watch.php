@@ -40,22 +40,30 @@ function ak_brand_security_note( string $what, bool $letter = false, string $mor
 	wp_mail( ak_brand_alerts_to(), sprintf( '[%s] Security: %s', wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), wp_html_excerpt( $what, 90, '…' ) ), implode( "\n\n", $text ) );
 }
 
-/* A sign-in. The first one from a browser gets a letter when the account runs the site. */
+/** A sign-in. The first one from a browser gets a letter when the account runs the site. */
+function ak_brand_signed_in( WP_User $user ): void {
+	if ( ! user_can( $user, 'edit_posts' ) ) {
+		return;
+	}
+	if ( ! ak_brand_known_device( $user ) ) {
+		$agent = sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) );
+		ak_brand_security_note( sprintf( 'The account %s signed in from a new device.', $user->user_login ), user_can( $user, 'manage_options' ), $agent ? 'Browser: ' . mb_substr( $agent, 0, 200 ) : '', $user );
+	}
+	ak_brand_remember_device( $user );
+}
 add_action(
 	'wp_login',
 	static function ( $login, $user = null ) {
-		if ( ! $user instanceof WP_User || ! user_can( $user, 'edit_posts' ) ) {
-			return;
+		$second = $user instanceof WP_User && is_callable( array( 'Two_Factor_Core', 'is_user_using_two_factor' ) ) && Two_Factor_Core::is_user_using_two_factor( $user->ID );
+		if ( $user instanceof WP_User && ! $second ) {
+			ak_brand_signed_in( $user );
 		}
-		if ( ! ak_brand_known_device( $user ) ) {
-			$agent = sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) );
-			ak_brand_security_note( sprintf( 'The account %s signed in from a new device.', $user->user_login ), user_can( $user, 'manage_options' ), $agent ? 'Browser: ' . mb_substr( $agent, 0, 200 ) : '', $user );
-		}
-		ak_brand_remember_device( $user );
 	},
 	10,
 	2
 );
+/* With the plugin Two-Factor the password is only half of it: the code from the phone comes after. */
+add_action( 'two_factor_user_authenticated', static fn( $user ) => $user instanceof WP_User && ak_brand_signed_in( $user ) );
 /* Whoever is signed in already, on the day this version arrives or after changing the password here. */
 add_action(
 	'admin_init',

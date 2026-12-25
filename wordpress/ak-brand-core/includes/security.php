@@ -232,15 +232,6 @@ add_action(
 	0
 );
 
-/* The part a page can carry in itself, so that a stored copy of it has it too, whoever hands it out. */
-add_action(
-	'wp_head',
-	static function () {
-		echo '<meta http-equiv="Content-Security-Policy" content="base-uri \'self\'; object-src \'none\'">' . "\n";
-	},
-	0
-);
-
 /* ── Rules for the server ──────────────────────────────────────────── */
 
 /**
@@ -328,9 +319,14 @@ function ak_brand_door_test(): string {
 	return $state;
 }
 
-/** What the home page answers: the number alone. */
-function ak_brand_home_answer(): int {
-	return (int) wp_remote_retrieve_response_code( wp_remote_get( add_query_arg( 'ak-check', wp_rand(), home_url( '/' ) ), array( 'timeout' => 15 ) ) );
+/** What the home page answers, built anew and as a stored copy: the numbers, and whether a whole page has come. */
+function ak_brand_home_answer(): string {
+	$out = array();
+	foreach ( array( add_query_arg( 'ak-check', wp_rand(), home_url( '/' ) ), home_url( '/' ) ) as $url ) {
+		$answer = wp_remote_get( $url, array( 'timeout' => 15 ) );
+		$out[]  = (int) wp_remote_retrieve_response_code( $answer ) . ( str_contains( wp_remote_retrieve_body( $answer ), '</html>' ) ? ' page' : '' );
+	}
+	return implode( ', ', $out );
 }
 
 /**
@@ -343,7 +339,7 @@ function ak_brand_doors_close(): string {
 	$file   = ak_brand_door_file();
 	$before = file_exists( $file ) ? (string) file_get_contents( $file ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions -- a local file.
 	$answer = ak_brand_home_answer();
-	if ( 0 === $answer ) {
+	if ( '0, 0' === $answer ) {
 		return __( 'The site cannot open itself from the server, so the rules cannot be tried and were not written. Send the rules below to the hosting.', 'ak-brand-core' );
 	}
 	if ( ! insert_with_markers( $file, 'AK Brand Core', ak_brand_door_rules() ) ) {
@@ -354,9 +350,12 @@ function ak_brand_doors_close(): string {
 		ak_brand_door_restore( $file, $before );
 		return __( 'With the rules the site answered differently, so they were taken out again and nothing has changed. Send the rules below to the hosting.', 'ak-brand-core' );
 	}
-	if ( 'closed' !== ak_brand_door_test() ) {
+	$state = ak_brand_door_test();
+	if ( 'closed' !== $state ) {
 		ak_brand_door_restore( $file, $before );
-		return __( 'This server does not follow rules written by WordPress, so they were taken out again. Send the rules below to the hosting: it can switch them on in a minute.', 'ak-brand-core' );
+		return 'open' === $state
+			? __( 'This server does not follow rules written by WordPress, so they were taken out again. Send the rules below to the hosting: it can switch them on in a minute.', 'ak-brand-core' )
+			: __( 'Something in front of the site answered in its place (a check of the hosting or of Cloudflare), so the rules could not be tried and were taken out again. Send the rules below to the hosting.', 'ak-brand-core' );
 	}
 	update_option( 'akbrand_security_rules', '1', false );
 	return __( 'Closed: uploads cannot run as programs, and copies, logs and the inner files of WordPress are not given out.', 'ak-brand-core' );
