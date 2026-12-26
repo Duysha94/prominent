@@ -1,0 +1,614 @@
+{
+	"version": 1,
+	"checked": "2026-12-26T10:33:55.956Z",
+	"wall": {
+		"file": "wall/wall-9f9335cc.jpg",
+		"sha256": "9f9335ccd9f430c385c579a7005a6c73c0a8aea841158c75598c2f8ddfc83a38",
+		"width": 2400,
+		"height": 1350
+	},
+	"sites": [
+		{
+			"domain": "coolbaba.in.ua",
+			"checked": "2026-12-26T10:33:55.956Z",
+			"changed": "2026-12-25T11:02:01.938Z",
+			"ok": true,
+			"note": "",
+			"hint": "",
+			"shots": {
+				"desktop": {
+					"file": "coolbaba.in.ua/desktop-a1a83f7d.jpg",
+					"path": "/",
+					"sha256": "a1a83f7dc773ab8f43a53d40e1e2b059063b251926d8e352a9488f29c0b9aa38",
+					"width": 2160,
+					"height": 1350,
+					"signature": "233211000000010110ffffffffffffffffef231211112210121010feeeeeeeeeeeeeeeef441509045130a44130fffeffffffffffffff241523157424241270fe3dcddddddfffffef121111268841013200ffafffffffffffffff111110158781154320fecddddcccccdcddef111111157960345521ffafffffffffffffff111111047950244221ff8fffffffffffffff111110015860133211fddeeeeeeeeeeeeeef111110004640012101ffffeeefeeeffeffff111111102660121001ffffeeddedcdddffff122222312870131112feffcdeeffffffffff134323421851221102ffefeddeffffffffff122101323730221111ffffffffffffffffef143443432510211111fdabcc9998ad9999af111111131201211111fbaaaa6338594335af112222221001111001fb333333398633334f100000022002110001fb333333253233334f011000012012110000fb4aa235697533355f000000012011110000fb479228898872589f000001100001110000fb333227899772346e000001100000000000fb232227798562224d000000000000000000fd98888abbbab8889c000000001220000000fedeeeeeeeeeffdcbc",
+					"words": "",
+					"taken": "2026-12-25T11:02:01.938Z"
+				},
+				"desktop-2": {
+					"file": "coolbaba.in.ua/desktop-2-7c87a6f0.jpg",
+					"path": "/coolturnyj-feshn/",
+					"sha256": "7c87a6f002d696432de1f222341d0baaa06ced04d60f3ac824901c3e6b194744",
+					"width": 2160,
+					"height": 1350,
+					"signature": "344323322124322221ffffffffffffffffff456445433437822234feeeeeffffffffeeef322222223648322266feeeeddfffffffffff322222223543222222fdcdcfecddddefffff222222222631222222feeedfeffeddefffff28a822366975322354fbdbbcffffffffffff267822677877822689ffffffffffffffffff234322678887722345feeffeeeeeeefeeeff222222768886722222feddddddddddefefff222222757875722222ffffffffffffffffffa82222768876922264fefeefefefffffeeff342222767787822224ffffffffffffffffff222221776777822223fcbdde64345b53336f323221777776821223fb554433386933369f767661667766721135fb333333275333334f344431167665311123fb354333376333334f111111155345011111fb49e228898843699f122112266454111133fb386228999672567f136532144353111132fb232227898672234f122211033233111011fb222226798572224f111111133133111111fd832227788792276e221111122222111111fb222228787892224d111111122221111111fd88888bbbbbc8888c121111112111111111fedeeeeeeeeeffecbc",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"desktop-3": {
+					"file": "coolbaba.in.ua/desktop-3-16a6c801.jpg",
+					"path": "/coolt-krasy/",
+					"sha256": "16a6c801435f5212ab746a43b4c685510a67cd974a2e31a958f9cae650a77dfb",
+					"width": 2160,
+					"height": 1350,
+					"signature": "455444443222222222ffffffffffffffffff454445544332222222feeeefffffffffeeef444444443232332222feeeeeffffffffffff444444442111333223fdcdcfeeededefffff445445541672333333feeeefefededefffff455555553654443333fefffffffffffeffff455555555885443333fdeeeeeedeeeeeefff455555554563443334ffffffffffffffffff555555554553444344fefffffffffffffeff555553324862334444ffffffffffffffffff455552224862224444fedddeeed64afffeff455551123853224345fedddda72112dffeff455541122632213335fecdc92314786ffeff444441112422212333fecdc7321489cffeff344431211211111333feccb4313376effeff334421211111211333febca3233489fffeff333321111121111233fdab9211147aeefeff333331113453111222fc3310000353bdedef244433322332111122fb10011126311369bf233333323211111112fb100111192111135f222222211110111111fb100111141011123e122222100001011011fb000011111111113d111211100000001121fd777777777777788c121111100000001121feeeeeeeeeeeffedcd",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"phone": {
+					"file": "coolbaba.in.ua/phone-60e5bc54.jpg",
+					"path": "/",
+					"sha256": "60e5bc54cf9a3cee0a0926bc183d2f5b0ed060eb44dd0dce6a301ef7c50fa476",
+					"width": 780,
+					"height": 1688,
+					"signature": "23211100000001000000000000000000000023222222010100000000223311432101320017200371167400873222437155092531730000110000000001243432110000110000001011001.000002357889988732211000000000111111000012124686435888315554433200111111111000367479aa87710144565443101111111100000133478888621000111222101111111000000000145555510000012222111111101112121000034456750001121222111111100123322100039999851101222321111111000111333221038987441012223211111000000001123322247752110012222111110011101111123443123321000112211111110031433323332565622000001222111111110054443663376439931000012221111111110132112221112243321000122211111111110032233233333332343323211111111111110023222322300000000000100100.111000000111111112120110000000000000000000000.0000000000001444433434200000000008fffffffffffffffeeeefffffffffffffff9ffeeeeefffedfffffeefffffeeffffffffeefeccbccefdcccffeddddefdddcddffcccdcd",
+					"words": "",
+					"taken": "2026-12-25T11:02:01.938Z"
+				},
+				"phone-2": {
+					"file": "coolbaba.in.ua/phone-2-2872a6e3.jpg",
+					"path": "/coolturnyj-feshn/",
+					"sha256": "2872a6e30bb4d05b68340fd7ae5b0d23f7e3bc0a1f328fc5d32ec0150189da5a",
+					"width": 780,
+					"height": 1688,
+					"signature": "343542222222211111112565521122222211332222222222222213554366322222222665222233441222222212553112222222222222227888d5222257776788777775322266988922222323222258678879988677422232344422222222222267556898865586322222222289a822222222785688788877895222234655222222222222787667787776884222222222676777763412555777776665774111113665112323223111236666535565221111111111111143542332112553144543111111124555111113233211003332123332100011.111111111111111111.22231222211111111111114effffffffffffffffffffffffffffffffe5ffffffffffffffffffffffffffffffffffffffdcdcccfddccebcddbfbccdffffffffffffffcddbddcdcffedcbeaeaefeebdeaffffffffffdfbcdeeefdffffffffffffffffffffffffffefeeeddefffffffffffffffffffffffffffeddeeedeededeeeddeeeeedeeeddeeefffffffffffffffffffffffffefffffffffffffffdcdccccddccccddcccdddccdefffffffffffffffffffedfffeeddeefffeeffffffffeefeddddeffdcccffdccccdfdddcddffcccdcd",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"phone-3": {
+					"file": "coolbaba.in.ua/phone-3-c41e4a28.jpg",
+					"path": "/coolt-krasy/",
+					"sha256": "c41e4a28a170e2e94250c08c18f80b883a9080e9a9fc3155a6794661ad45fcf8",
+					"width": 780,
+					"height": 1688,
+					"signature": "4544443333333333322233222222222222224444444444444443333233223333223222324433444523445444013665213433333333334455555555555555456765644444333333344555555555555555445765334444433333445555555555533221278884122333444444444455555554211222258873332221344444444445544443111112224642222211233333343344444442111211112111111111123333333355565554223622334344323411112333333233333333321111112233311121111122222221111121232111111111111111111111111112221111111100000000000000000001114effffffffffffffffffffffffffffffffe5ffffffffffffffffffffffffffffffffffffffdcdcccfddccecdbcddffffffffffffffffffcddbddcdcffedcfccbcdaddceeafffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffeeffffffffffffffffffcbccccccccccecccdcccecdcceffffffffffefffffffffffffffffffffffffffffffffffdddddeedddeddceeffffffffffefffffffffffffffffedffffeddeffffeeffffffffeefeddddeffdcccffdccccdfdddcddffcccdcd",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"film": {
+					"file": "coolbaba.in.ua/film-097f8f90.mp4",
+					"path": "/",
+					"sha256": "097f8f909d93638786170aec0c0a5865cd70545dab7c0fddd2e2f7ab7a6bcc3c",
+					"width": 960,
+					"height": 600,
+					"taken": "2026-12-25T11:02:01.938Z"
+				}
+			},
+			"filmed": "2026-12-25T11:02:01.938Z"
+		},
+		{
+			"domain": "fashionfrontier.uk",
+			"checked": "2026-12-26T10:33:55.956Z",
+			"changed": "2026-12-24T11:20:10.705Z",
+			"ok": true,
+			"note": "",
+			"hint": "",
+			"shots": {
+				"desktop": {
+					"file": "fashionfrontier.uk/desktop-e467f21c.jpg",
+					"path": "/",
+					"sha256": "e467f21c5ca38c4f38fe834cc46ef063e9e0892c384ba296b2dcc51f61a5fd44",
+					"width": 2160,
+					"height": 1350,
+					"signature": "2233232211121222212222222222222299733333322222222222111222222222223378733333345633224453345245354353333333324444446448252376398354c5b453444443334444446545638988498865966954444444334444447542a3159959a875c64874454444334555567661636599686a784844545554444355555577866142a7868b659aa4896b654443555555756653713c669b767ba3596b6555435665558557735129669c763aa5498a655653577655745664a255778b873ba3697b6557635777777432121322778987332335788777645666555321111122789877321235766556635566554432231222488887323345666557635665555543333456578777765556666555545785977875423347477667654566555554445556555544322236466657764465555444435677676655532237465545553455444444434555445433332237545532543454444444334444444443333235346522433344344433334bcccc7433333234334523433343333333333abbbb733333333432222334333333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"desktop-2": {
+					"file": "fashionfrontier.uk/desktop-2-370dd8d7.jpg",
+					"path": "/category/news/",
+					"sha256": "370dd8d7ff42063d1471520583a3b94f4ca4756697e15e5c9d496a3155c79e62",
+					"width": 2160,
+					"height": 1350,
+					"signature": "fedddffffffefefeefeefefeefffffff779effeeeffffffeffffffffffffffffffff999effffffffffffffffffffffffffffffffffffe7fbedeebbbdeedeffffffffffffffffffffeaaadbcebcaaed9effffffffffffffffffffebe8dbceaabbccbdfffffffffffffeeedddefffeeeefffffffffffffffffffffffdeffffdcbbbcccdffffffffffffffffffffe39ffffffedfffffffffffffffffffffffffffffffffe76edfdeedfeeffeeeeeeefffffffffffffffffffffffffffffffffffffffffffffffffeccffdfeffffffffffffffffffffffff22efeeeefffbcccbbcecbccbefffffffffff83fffffffffbccccccecccccecccffffffff22ffffffffffffffffffffffffffffffffff77fffffffffffffffffffffffffffffffffffffffffffeffffffffffffffffffffffffffedffeeeffeedddeccddcbbdfffffffffffff76fffefffffbbecdbccbcbdfffffffffffff88fffffffffddfeddddddedfffffffffffff99fffffffffffffffffffffffffffffffffffffffffffcfefffffffffffffffffffff71454effffffffccdccccdcdcdcdbcccffff98544fffffffffcccccbdcccdcceccccccdf76523ff",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"desktop-3": {
+					"file": "fashionfrontier.uk/desktop-3-74cb3699.jpg",
+					"path": "/about/",
+					"sha256": "74cb369910dab0115464c779e2bd7a8aeb57d99f6c5c90f8aebc349730d57602",
+					"width": 2160,
+					"height": 1350,
+					"signature": "fedddffffffefefeefeefefeefffffff779effeeefffffffffffffffffffffffffff999efffffffffffffffffffffffffffffffffffffffeefeffeeffdfefffffdffdffeffffffffffeaabecedeba9ccdcabb9acd9abffffffffffffffefffffbfffdcffeceefedfffffffffffffffffffffffffffffffffffffffffffffffeeeedeacdcdcddcccdccccccdcccccffffffeeffffcddddeddedddddddeddddddddfffffeeefffedddddedddddddeedddddfffffffffeeffffeeeeeeeeefeeeeeeeeeeeeeeefffffffffffcddddddddcccddcccccdccddcfffffffffffdccdcddcddcdcccddcdffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffebddbffffffffffffffffffffffffffffffffeeefffffefffffffffffffffffffffffffffdddcdddededdeeeeeeeeeeeeeffffffffffffffffffffffffffffffffffffffffffffffecccccdddcdcdbccddcdcdcccefffffffffffeffffefeffeefffefeeeffffffffffffffffffffffffffffffffffffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeefffffffffffeeeeeeeeeeeeeeefffffffffffff",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"phone": {
+					"file": "fashionfrontier.uk/phone-83f58957.jpg",
+					"path": "/",
+					"sha256": "83f589574fba44a4b9a5cbf1af222e96b9c3d219f6adfce2f04965a4bea8ea7b",
+					"width": 780,
+					"height": 1688,
+					"signature": "1111111223333332222233333322222223222211122223333322222222233322222222232222222223332222222222222222222333332222222233333222222222222232233333332574336837a86b55a5a29236b56a34333333234232446777764665517875776534454344158424b97ab886d75a7277878b87547a954411111122467764355568aba86655334433441100002338ed54656678cbc8876654cc522211122222224336766778bcc8766663332222111111111111487678879cb98867732222221162442348566a879ca9a9877977732222113355264573594848b8a99a8aaaab6637733322355555678876667887658864775676544422837774a6675335666665776247667765442357776788a98769998988896779a8aa6433333444344578666457775676544465664333333322333345433225654554223234443333333333333344433222223222233333344333555555555666655555565665555556666666fddbcabefffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffffff94448fffffffffffffffffffffffffffffffedccffffeddeffedddefffeedefffddddef",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"phone-2": {
+					"file": "fashionfrontier.uk/phone-2-5d4f47f3.jpg",
+					"path": "/category/news/",
+					"sha256": "5d4f47f30754f414802144f563669c2deee9e590ee02dca50235dab15643238e",
+					"width": 780,
+					"height": 1688,
+					"signature": "ffffbdcecdccbdcefffffffffffffffffefffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdbe99eaffffa8ec5feee7fffffffffffffffdacdcccadbdccccccdfffffffffffffffffffefffffeffffffffffffffffffffffffffffecdddccddccceddcccddedddffffffffffffc222215ffeeeefffeeeeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffb111119ffffffffffffffffffffffffffffffedddeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffbdecddeeddcdecdddcdfdcdddddcdfffffffffffffffffffffffffffffffffffffffffecdeddfffffffffffffffffffffffffffffffeffffffffffffffffffffffffffffffffffeeeedeedeedeefffffffffffff71222227ffdabcccbaabbdabbaefffffffff72652217ffedeccedeeeeeedeeeeefffffff71111117ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdeedddeefffffffffffffffffffffffffffffffffffc4447effffffffffffffffffffffffeddffffddceffedddefffeeddeeeddddef",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"phone-3": {
+					"file": "fashionfrontier.uk/phone-3-87979ac7.jpg",
+					"path": "/about/",
+					"sha256": "87979ac76b437370ddcb0cc9ea9ccd32100e9aedbfa984cbd68212c76f4ad541",
+					"width": 780,
+					"height": 1688,
+					"signature": "ffffbdcecdccbdcefffffffffffffffffeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffcbe9acbaaecfcc6cfdedacddedddecdffffddaedfddaddeedbeccec9dfffffffcdfffffffffffffddfffffffeefffffffffffffffffffffffffffffffffffffffffffffffffffffe6ededddddedddeddedddddedddfffffffffe6ffffffffffffffffffffffffffffffffffeeedeeedeeeedeeddefeeedeeefeeeefffffc9aa9aa9aaac9aa9aa9a9d9c999a9affffffdcbaaccabbbbabbccbbcbccabbbcbcbbefffeeedddedeeeeeeddeeedddedeeeddddeffffffffffffffffffffffffffffffffffffffffdccccdcdccccdcccccecbbcccccccccceffffffffffffffffffeefefffffffffffffffffeffffffeefffffffffffeffffeefffffffffdcddddddccdecdcddecddcdddecdddddffffcbbbbbbbbbacabbbbcbabbacbabbbcacffffeddccddcdddecdddddccccddcdccdddceffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeddffffeddeffedddefffeddefffddddef",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"film": {
+					"file": "fashionfrontier.uk/film-b836e686.mp4",
+					"path": "/",
+					"sha256": "b836e686cb186c66cf6b7c229f4198fce2bd5d725eaf357ec57135650312799c",
+					"width": 960,
+					"height": 600,
+					"taken": "2026-12-24T11:20:10.705Z"
+				}
+			},
+			"filmed": "2026-12-24T11:20:10.705Z"
+		},
+		{
+			"domain": "keka.design",
+			"checked": "2026-12-26T10:33:55.956Z",
+			"changed": null,
+			"ok": false,
+			"note": "The host kept checking the visitor and did not show the site.",
+			"hint": "",
+			"shots": {}
+		},
+		{
+			"domain": "lenieboya.com",
+			"checked": "2026-12-26T10:33:55.956Z",
+			"changed": "2026-12-25T09:23:32.200Z",
+			"ok": true,
+			"note": "",
+			"hint": "",
+			"shots": {
+				"desktop": {
+					"file": "lenieboya.com/desktop-4e55ac41.jpg",
+					"path": "/",
+					"sha256": "4e55ac41f8322d190911c0f4634f2fb6a274e127d81920f5ed9f17d11bab6110",
+					"width": 2160,
+					"height": 1350,
+					"signature": "fffffefeefffffffbdbcfffffffffffffeefeeeeeeeeeeeeffffa9acffffffffffffeeee.................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................feffefffeffffffffffffffffffffffe....ffffffffeffffffffffffffffffffffeeee.e....e.edcddcbdcdcccfffffffffff",
+					"words": "1bdef1e5b1a865cc",
+					"taken": "2026-12-25T09:23:32.200Z"
+				},
+				"desktop-2": {
+					"file": "lenieboya.com/desktop-2-aca632d8.jpg",
+					"path": "/shop/",
+					"sha256": "aca632d8f529d6f8bf28f43d950eed2179ea8ae4a87926ae49364a23b7954a58",
+					"width": 2160,
+					"height": 1350,
+					"signature": "effffefeefffffffbdbcfffffffffffffeefffffffffffffffffaabcffffffffffffeefefffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff9afffffffffffffffffffffffffffffffeeeeeeeeffffffffffffffffffffffffffffeeeeeeeefffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffedcdbeffffffffffffffffffffffffffffffffefeffffcbbaabbdccacccebbbbbbfbccbccdbb766bdcaa8aaadb998bbeaa65aaeaa54bac99424acca8849ada642abea944aaeaa43aac99323acb94328ad95227bea933aaeaa32aac993339cb842369c8622aaea933aaeaa32aac992328cb752369c8522abea922aaeaa329ac982228c",
+					"words": "",
+					"taken": "2026-12-25T09:23:32.200Z"
+				},
+				"desktop-3": {
+					"file": "lenieboya.com/desktop-3-2f0ae4e0.jpg",
+					"path": "/product-category/new-in/",
+					"sha256": "2f0ae4e0ce9e12f3e6bdde578c78dda7a8d2ce388b9f8094db406645c18aa46e",
+					"width": 2160,
+					"height": 1350,
+					"signature": "fffffefeefffffffbdbcfffffffffffffeefffffffffffffffffaabcffffffffffffeefeffffffffffffffffffffffffffffffffffffddeffffffffffffffffffffffffffffffeefffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeeedffffffffffffffffffffffffffffffffffffffffdbbabbbdccbcccebccccbfccccccdbb877bdcaa8aaadb998bbeaa65aaeaa55bac99424acca8849ada642abea954aaeaa43aac99323acb95428ad94227bea933aaeaa32aac993339cb842369c8622aaea933aaeaa31aac993329cb752369c8522aaea932aaeaa329ac982228cb822269d93227bea922aaeaa228ac972127cdcaaabdedaaabdfddaaddfddaacdedbaaaceffffffffffffffffffffffffffffffffffffdcbcdcfdcccbcffbbdbccfcccbccfcdcbbcfffffffffffffffffffffffffffffffffffffedaaaddeddddddfddddddfddddddeddddddec9212aac9966a9ea977aaeaa439bcaa44abcc91229ac73343aea5324aea4224bcaa229bcc91219ac9925aaeaa536aea6336bcaa219bcc91118ac9824aaeaa41aaeaa329acaa218bc",
+					"words": "",
+					"taken": "2026-12-25T09:23:32.200Z"
+				},
+				"phone": {
+					"file": "lenieboya.com/phone-3d6c2eb2.jpg",
+					"path": "/",
+					"sha256": "3d6c2eb26621250a36acdcc608cb5f2857b4ae471100a6bfa1513a10770b4b41",
+					"width": 780,
+					"height": 1688,
+					"signature": "ffffffffffbb89eecab999aeffffffffffffffffffffff7aa8796bcd6aadfffffffeedef........................................................................................................................................................................................................................ffffffffffffffffffffffffffffffffffffffffffffecefcefcefcffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffecbfffffffffffffffffffffffffdcecbdebccfbcbcdbbfffffffffffffffca999abaaadaabaa99daa9adfffffffffffffffffdefffffffffffffffffdeffffffffffedfddfeeededdeeeeecceedeffffffffffcbbacbeccbbbebcabdabbbecbbbcffffffffffffffffffeffffffffffffffffefffffffffffffffcdccbbddcbbbbeffffffffffffffdccb9bbccdcebbebcccddbbcccdbccfffffffffffffffedededdeedddffffffffffffffffffffffffffffffffffffffffffffffffffedfffecefefeffffefffffffffffedeffffeddeffdeeffedeffdedeffeddeffeddddef",
+					"words": "1bdef1e5b1a865cc",
+					"taken": "2026-12-25T09:23:32.200Z"
+				},
+				"phone-2": {
+					"file": "lenieboya.com/phone-2-243baa6f.jpg",
+					"path": "/shop/",
+					"sha256": "243baa6f907e8338878796e2b6a734435652256f657905172876855edecbd1fc",
+					"width": 780,
+					"height": 1688,
+					"signature": "ffffffffffbb89eecab999aeffffffffffffffffffffff7aa8796bcd6aadfffffffeedefffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffebbcccbeffffffffffffffffffffffffffffffffffffffefffeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeddeedddddeeeeeeffeeeeeedddeeeeeefffd999999899aaaaaaffbbbb847a938bbbbdffd9999522951489aaffaa9842222137abbdffd99755331234769affa96a7212216b7abdffd998632212216999ffaa9842221238abbdffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeccccccbccccffffffbcccccbccdceffffffeddeeeedeeeddeffffdddeeeeeeeddeffffffffffffffffffffffffffffffffffffffffffedfffecefefeffffefffffffffffedeffffeddeffdeeffedeffdedeffeddeffeddddef",
+					"words": "",
+					"taken": "2026-12-25T09:23:32.200Z"
+				},
+				"phone-3": {
+					"file": "lenieboya.com/phone-3-cefd6afc.jpg",
+					"path": "/product-category/new-in/",
+					"sha256": "cefd6afc6783649dcd2732559cdf91188f7d154aa190fc7d1d89060353d2be2c",
+					"width": 780,
+					"height": 1688,
+					"signature": "ffffffffffbb89eecab999aeffffffffffffffffffffff7aa8796bcd6aadfffffffeedeffffffffffffffffffffffffffffffffffffffffffffffffffe8dbddecbeffffffffffffffffffffffffffeeeefeeeeeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeccddcbbbbddddddffddddddcccddddddeffd977889789aaaaaaffbbbb837a937bbbbdffd9999622852489aaffaa9842122237abbdffd99755331234769affa96a7112216b7abdffd998632211216999ffaa9732221238abbdffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffedcddcccdddcffffffbcdddccdcdceffffffeddddeedddddceffffcdddedddddcddfffffffffffffffffffffffffffffffffffffffffeaaaaaba9abbaaaaffaaabbbb9bbbbaaadffebaa9a73337aaaaaffaaaaa92227bbaaadfffedfffecefefeffffefffffffffffedeffffeddeffdeeffedeffdedeffeddeffeddddef",
+					"words": "",
+					"taken": "2026-12-25T09:23:32.200Z"
+				},
+				"film": {
+					"file": "lenieboya.com/film-66b87195.mp4",
+					"path": "/",
+					"sha256": "66b871952c8b26dbfed363e7a51c6b7768fadcda65a0bdc2bc9372a985df55cd",
+					"width": 960,
+					"height": 600,
+					"taken": "2026-12-25T09:23:32.200Z"
+				}
+			},
+			"filmed": "2026-12-25T09:23:32.200Z"
+		},
+		{
+			"domain": "londonfashionday.co.uk",
+			"checked": "2026-12-26T10:33:55.956Z",
+			"changed": "2026-12-26T10:33:55.956Z",
+			"ok": true,
+			"note": "",
+			"hint": "The film on the first screen is saved as H.265 (HEVC). Many browsers cannot show it and stay black: save it as H.264.",
+			"shots": {
+				"desktop": {
+					"file": "londonfashionday.co.uk/desktop-54363a88.jpg",
+					"path": "/",
+					"sha256": "54363a88d3328a95240e0d6be14a46548559b34abd1dd7820f670e2eb2254f31",
+					"width": 2160,
+					"height": 1350,
+					"signature": "................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................",
+					"words": "576656f16e0a62ee",
+					"taken": "2026-12-26T10:33:55.956Z"
+				},
+				"desktop-2": {
+					"file": "londonfashionday.co.uk/desktop-2-478c5433.jpg",
+					"path": "/schedule/",
+					"sha256": "478c5433695bee1788f221fc5c7a185a04bdca47c04738538af3acac1fb8e329",
+					"width": 2160,
+					"height": 1350,
+					"signature": "f9eeeeeffeeffeefeeffeffefffffeeeeeeff9effffffeeffffffffffffffffffeeeeeeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeedfffffffffffffffffffffffffffffffffad9ccddbefffffffffffffffffffffffffff9a8abb88efffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffffffffffffffffffffffffffffffffba8addddffffffffffaeeedeeefffffffffff8b6deeeefffffffff9eeeefffffffffffffb9abdddddddfffffffceeefffffffffffffeeeeeeeeeeeeeeeeeefffffffffffffffffffffffffffffffffffffffffffffffffffffffeeefffffffffffffffffffffffffeeeeeeffacdcccdccdcccdcefffffffffffb112111efeeaceecddebfeeeffffffffffffeccccccffcddddcddcdcddffffffffffffffddededeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeeeeeeeeeeeeeeeeeeffbbbbbdbaefffffffeeeeeeeeeeeeeeeeeef",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"desktop-3": {
+					"file": "londonfashionday.co.uk/desktop-3-5cdac677.jpg",
+					"path": "/news/",
+					"sha256": "5cdac6774711d37c2913a76a92cdde881bad29b5c3da84c2ff7863a532321b87",
+					"width": 2160,
+					"height": 1350,
+					"signature": "f9eeeeeffeeffeefeeffeffefffffeeeeeeff9efffffffffeffffffffffffffffeeeeeeffffffffffffffffffffffffffffffffffffffeefffffffffffffffffffffeeeeeeeeeefffabbaaffffffffffffffffffeeeeeffffffffcbddceffffffffffffffffffefffffffffffffffffffffffffffffffffffffffffffffffddeddeedeeedffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeeeeeffffdeefffedefeeeffffdefff933effffffffffffffffffffffffffffffffdbbfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff64444444444effffffffffffffffffffffff52333232334effffffffffffffffffffffff52454334334effffffffffffffffffffffff42565446444effffffffffffffffffffffff42595445454efbaaacabbcbabcacffffffff41585676499efbedcbcccccbbfffffffffff416967774baefcddddbcddedbdffffffffff423558864caefabaacbbabcbbacfffffffff433467873c9efaaababaaacfffffffffffff4111998a1b7effffffffffffffffffffffff52336784386efeeeeeeeeeeeeeffffffffff56787787887e",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"phone": {
+					"file": "londonfashionday.co.uk/phone-be748c68.jpg",
+					"path": "/",
+					"sha256": "be748c6862357ddbb5454a41e9e8031b419f09b8587adf1a66d558ddb36f2fcc",
+					"width": 780,
+					"height": 1688,
+					"signature": "................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................",
+					"words": "e62f93a4ee7eef51",
+					"taken": "2026-12-26T10:33:55.956Z"
+				},
+				"phone-2": {
+					"file": "londonfashionday.co.uk/phone-2-71e439f2.jpg",
+					"path": "/schedule/",
+					"sha256": "71e439f2af81338e6bbc29bc006c94b8e23f6378f8a1a4df4664c929e251496d",
+					"width": 780,
+					"height": 1688,
+					"signature": "ffb9effffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffec7bd8a79c6b87a9ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeeffeeefffffffffdeeddefdeeeeeefffffffa8eef8bfffffffffaddbffffffffffffffffffffffffffffffffbcbcfffffffffffffffffffffffffffffffc9a9bbbacaffffffffedccddffffffffffffeeeeeeeeeeffffffffeddeddeddddeffffffeeeeeeffffffffffffd988888888888889ffffffffffffffffffffeeededeeeddeffffffffffffffffffffffffeabcefeeeeeedeeeeeecdeefffffffffffffdbdcfabccbdddecedc97dfffffffffffffffdc8cbbcbcbb9ba9ad989baeffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeefffffffffffb112333233231223123211114ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"phone-3": {
+					"file": "londonfashionday.co.uk/phone-3-d36ebddc.jpg",
+					"path": "/news/",
+					"sha256": "d36ebddc812f3ed2e768f074db89637774fc5e69266393e4f68847b9ff7f7bc5",
+					"width": 780,
+					"height": 1688,
+					"signature": "ffb9effffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeadb9cd9c9fffffffffffffffffffffffffffeeeeeefeeeeefeeeefeeeeeeeeeeeeeeffffeeeeeedeeeeeeefedeeeeeeeeeeeeedefffffffffffffffffffffffffffffffffffffffeddddddddddddddddddddddddddddddddeffdbdcbbbefdbdcbdcddbdffddeccddddefffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeffffffffffffffffffffffffffffffffffffffffeddddddddddddddeedddddddddddddddefffffffffffffffffffffffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeffb112323114fffffffffffffffffffffffffffeeeeeeeeeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffb32223333333232221222112223233334bffb32223334444344343344543433343444bffb32123346666365348863675634443445bffb21113358998453446654454635555335cffb211123478876645788875655356aaaa9cf",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"film": {
+					"file": "londonfashionday.co.uk/film-2d7baf9d.mp4",
+					"path": "/",
+					"sha256": "2d7baf9dd03d4f34f4205b53d5ae3db545b554a1070a81a98a3299564d7de66b",
+					"width": 960,
+					"height": 600,
+					"taken": "2026-12-25T11:02:01.938Z"
+				}
+			},
+			"filmed": "2026-12-25T11:02:01.938Z"
+		},
+		{
+			"domain": "ofd.org.ua",
+			"checked": "2026-12-26T10:33:55.956Z",
+			"changed": "2026-12-25T11:02:01.938Z",
+			"ok": true,
+			"note": "",
+			"hint": "",
+			"shots": {
+				"desktop": {
+					"file": "ofd.org.ua/desktop-47218365.jpg",
+					"path": "/",
+					"sha256": "47218365b4bef55c2c4677dc17ff9a5c5a217c7a12e7b28ee8063a867ba17562",
+					"width": 2160,
+					"height": 1350,
+					"signature": "................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................",
+					"words": "fa6af094a0d457ac",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"desktop-2": {
+					"file": "ofd.org.ua/desktop-2-e395fade.jpg",
+					"path": "/news/",
+					"sha256": "e395fade384a85a72f364eb7574a0c29fa692b79806ef94d7a996383751e9a1b",
+					"width": 2160,
+					"height": 1350,
+					"signature": "fccefeefeffefeeffeffeefffffffeeeeeeffbbffeeffffffffffffffffffffffeeeeeeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffffffffffffffffffffffffffff664423846732ffffffffffffeeeeeeeeefff794545588937fffffffffffffeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeefffffeffffffffffffffffffffffffffffeffffffddfffeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe45566665448ffffffffffff8556ffffffffe22233332217ffffffffffff6564ffffffffe22232422127ffffffffffff6793fffffffff42244652227ffffffffffff69b5ffffffffe55437b52227ffffffffffff8897fffffffff667aacb4237ffffffffffff8887ffffffffe576cbbc6225ffffffffffffffffffffffffe634accb4115ffffffffffffdabbbbbbcabfe3519dd92216ffffffffffffeddedcdddddfe2237dd82216fffffffffffffeeeeeeeefffe1246cc93125ffffffffffffffffffffffff",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"desktop-3": {
+					"file": "ofd.org.ua/desktop-3-c1d33cc4.jpg",
+					"path": "/projects/",
+					"sha256": "c1d33cc4a1818a5e52a63ecc9afb3bebe7182099c2c780cc86de7bd705362fb5",
+					"width": 2160,
+					"height": 1350,
+					"signature": "fccefeefeffefeeffeffeefffffffeeeeeeffbbfffffeffffffffffffffffffffeeeeeefffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeeffffffeefffffffffffffffffffffffff5512553757322fffffffffffddedddeeeeff893d66696b625ffffffffffffeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffbbcbbbb98755666ef769978e997b997fffffaba669ca6413444ef98ba9cdbc9dccafffffbb57639c6332554ef54affffffffffffffffbb9b746c5233555efeefffffffffffffffffbbcba85ca29bac5efeeeeeeeeeeeeeefffffba98759d938b9b5efeeeeeeeeeeeefffffff8666678c2268985effffffffffffffffffff598a65788585765efeeeeeeeeeedeeeeffff6a7b6755a687654effffefeeefffeefffffe8abca9475455544efeeeeeeeeeffffffffffddddddbbabbbbbbffffffffffffffffeffffffffffeeeffffffffffffffffffffffffffffeddfdcfeefbcceffcdfffffffffffffffffeeddfeefeefddefffdeffffffffffffffff",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"phone": {
+					"file": "ofd.org.ua/phone-f050b408.jpg",
+					"path": "/",
+					"sha256": "f050b408095987eb677aa62ec52c3df34811f23051f39b16f18c4e9e526b453f",
+					"width": 780,
+					"height": 1688,
+					"signature": "................................................................................................................................................................................................................................................................................................11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111444444342414335323442414343411111111111111111111111111111111111111111111111211111112111211111111111111111111111111111111111111111111111111111115effffffddddeddedfcdeededdfffffff51126666666666666666666666666666666621111111111151346645534545451111111111111111111111111111111111111111111111",
+					"words": "fd02f30369cf477d",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"phone-2": {
+					"file": "ofd.org.ua/phone-2-e6cc6d29.jpg",
+					"path": "/news/",
+					"sha256": "e6cc6d29cfa2b560ef3e855b444001c6036cab325edf775017cc040f314b0ca2",
+					"width": 780,
+					"height": 1688,
+					"signature": "ffedfedfffffffffffffffffffffffffffffff857d5beefffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe3853a86457543684493bffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefeeeeeeefffffffffffedeeefffffffffffffffffffffffffffffffffffffffffffffffffeccccccccccccccceeccccccccccccccceffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffb32222223332223332333222222211134bffb21121222233223334222232221211123bffc54332223343434455444431211222233bffc744544354222587ccd93121312222244bffd756867768aaccbbccbbca42622322454bffc555763656bdccbbcbbccda6812211211affea55636a634bbcdccbccba63212100111affc65435341139acdddddb7641210321133bf11111111112aaaaaaaaaaaaaaaaaaaaaaa4111122222212eeeeeeeeeeeeeeeeeeeeeee51",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"phone-3": {
+					"file": "ofd.org.ua/phone-3-a94d9b17.jpg",
+					"path": "/projects/",
+					"sha256": "a94d9b172027d464f9757c393bcf2579d6c222d171fd2a482d6cc3710fb99e59",
+					"width": 780,
+					"height": 1688,
+					"signature": "ffedfedfffffffffffffffffffffffffffffff857d5beefffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe3d65643b655bb53e5f542dfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffffffffffffffffffffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefffffffffffffffffffffffffffffffffffffeaabbbbbbbbbbaa987665521224444444bffebbbb9686683458ada765323424555545bffebbbbcabba9b8445da88214ab85bcb655bffebbab888666655aaddc441896de8ccb55cffd65786987555656985633555656666655bffc59bb8abbb89954485ba5556655555545bffeddddddddddddcaaaa99abbaaaaaaaaaadfffffffffffffffffffffedffffffffffffffffefffffffeeffffffffffffffffffffffffffeeeddefb66bfedeffeeeffefefffffffffffefffffffffdccccccbcccdffffffffffffffeefffffffe65cdddedddedffffffffeeff11111111112aaaaaaaaaaaaaaaaaaaaaaa4111122222212eeeeeeeeeeeeeeeeeeeeeee51",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"film": {
+					"file": "ofd.org.ua/film-bc4b9cc5.mp4",
+					"path": "/",
+					"sha256": "bc4b9cc58f5f08c4ebdc620436d25e7de00cf8332426a047ebda431d36a1ca97",
+					"width": 960,
+					"height": 600,
+					"taken": "2026-12-25T11:02:01.938Z"
+				}
+			},
+			"filmed": "2026-12-25T11:02:01.938Z"
+		},
+		{
+			"domain": "prominentmagazine.co.uk",
+			"checked": "2026-12-26T10:33:55.956Z",
+			"changed": "2026-12-24T11:20:10.705Z",
+			"ok": true,
+			"note": "",
+			"hint": "",
+			"shots": {
+				"desktop": {
+					"file": "prominentmagazine.co.uk/desktop-7b7206c2.jpg",
+					"path": "/",
+					"sha256": "7b7206c231053c21da2a9965b40c21c13c4467b7900be37ba12a4c2f0ef9b9eb",
+					"width": 2160,
+					"height": 1350,
+					"signature": "111412521122100000ffffffefffeeffec8f146953262153100011fffffffffffffffecf135954333222000001ffffffffffffffffff012441111211110001ffdebeccdeffffffff113261112100010101fffeeddddfffffedef124174114211110111ffeeeeeffffffffeff134142128611110111ffffffffffffffffff125451127511110111fffeffffffffffffff11124469ab21120101fdddeddeddefffffff113543bdde62221201fdddedcddeddffffff1244439ade82121001fddddceccdffffffff23266666cd92111001ffffffffffffffffff400469559b73210110fddcffffffffffffff563125345885202011feeeeedcbcffffffff653014365875111111fccbbb9979ffffffff431454566665411120fbcb599a9bebbbbbcf330155567656511210f89964589bb223435f100063566666631210f76653468bb126424f100253556666662100f76421347ab424314f011224455556551000f754223449c632215f023546756755561000fb83323448b322214f001122333433442000fba6223438b342213f012211223332331000fba7123448c211623f000111222222221000fa98123338c544746f",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"desktop-2": {
+					"file": "prominentmagazine.co.uk/desktop-2-950af6be.jpg",
+					"path": "/category/prominent-fashion-and-beauty/",
+					"sha256": "950af6be03ce9e7f09757d225c4279e0d2df5fe48f852d2cbd573b1ff48da7ca",
+					"width": 2160,
+					"height": 1350,
+					"signature": "011000011111111111feeeffefffeeffec8f045642253252111222fffffffffffffffecf134424233222122222ffffffffffffffffff111000011222222233ffffffffffffffffff111000011112222333fdbefffefeffffffff025100119715422334fdffdceccedebdffff0aa40015ca33322984fdfead9dbece9fefff5b96000aca72211cc6ffffeeefefeeefffff8988005dbb93376c88fddffdcddceee9dfefdaad407b99a4395746febefcbbddacc9bbffddad625846933b3443feddfdbcdcababfcffceca40574693393442ffffffffffffffbfffaa8340664493324433feeeeeeeeeeeeeeeff842370443382223426fdddeeeeeefeeeefff732260455853211558ffffffffffffffffff532250228722225899feeeefffffffffffff321150015523248787ffffffffffffffffff211141125667578776fddddca8afffffffff111113456676576654fcbbbba9afffffffff111125565552565200fabc279abcaaaaaabf334245554442341000f7794459b72334435f444244443544220000f7543247b71233224f335344432444500000f6532245a72136224f222222221222200000f8622344884223314f",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"desktop-3": {
+					"file": "prominentmagazine.co.uk/desktop-3-c4806f2d.jpg",
+					"path": "/news/",
+					"sha256": "c4806f2d25edbc379f8f2825fcfd760d9b865a547d11eb8e973fa57ac0538fae",
+					"width": 2160,
+					"height": 1350,
+					"signature": "111412521122100000ffffffefffeeffec8f146953262153100011fffffffffffffffecf135964333222000001ffffffffffffffffff012441111211110001ffffffffffffffffff113261112100010101feefffffffffffffff124174114211110111f96abfcfffffffffff134142128611110111ff9afaecffffffffff125451127511110111ff9afd8cffffffffff11124469ab21120101feffff9fffffffffff113543bdde62221201fcebeb8abacfffffff1244439ade82121001fdceddcab9efffffff23266666cd92111001ffffffffffffffffff400469559b73210110fdddededdeffffffff563125345885202011ffffffffffffffffff653014365875111111feeeeeeeffffffffff431454566665411120f21111116fffffffff330155567656511210f21122216fffffffff100063566666631210f2112221783354667f100253556666662100f2115921760144557f011224455556551000f212cd4166234465af023546756755561000f2114821677654459f001122333433442000f21111116b6553535f012211223332331000f21111217c8687534f000111222222221000f21111116b9445454f",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"phone": {
+					"file": "prominentmagazine.co.uk/phone-43003b2e.jpg",
+					"path": "/",
+					"sha256": "43003b2e51c69500700a15e64a9a85b6088aab3a5d94bba9e710fd6668662602",
+					"width": 780,
+					"height": 1688,
+					"signature": "013552011466421110001122225a93000000126667201112333220000000117cc50111011566666201010011111110001111111001003542566621111111221110000000011101102751157465211134acb1100111111111011128755552101111347aa1100111111111011112422265433bdddbbceed31111223312001124144244336dbbcdedeeea112222422110001336a86238c46758dddddd212221110110000032355389545335679a6774344211111002632110046233584537779887410000211100312831554354857587587755555311110111000014566546766777756665666562110112000123532455566666666666666666222221002212134334445555555555555555521000111112232324433444444444444444431000125545555544423333333332333333321000001111111211122222222222222222111000ffffffffefffffffffffffffffffffffffffffdedcdcdddbeceddcebfffffdddddddedfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffedcccdccccfffffffffffffffffeeeeddfffecbccdcccebdccdccbcdcccccdddfffffff",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"phone-2": {
+					"file": "prominentmagazine.co.uk/phone-2-f88c6ddd.jpg",
+					"path": "/category/prominent-fashion-and-beauty/",
+					"sha256": "f88c6ddd5196928f316eaf84c17923dc0e53b599a685ea8829cd94ff8cf1885a",
+					"width": 780,
+					"height": 1688,
+					"signature": "000000000000001111111111114a94111111111012000011222221111111117dc6111112111100000011111111111111112222222222111100000001111111111111232222222333ba9400000001113bbbbb4145553422222247a8972100000006dddc9bc7443223321126dc789930000003ddcbbb98db633332b702aed8cbeeed601103ea997652ec6333437a114444dc4adb322002ea535235db44333329a1445562219a400002b44354335b6334322156754422227a6000027383125878a4323211530143221128510101511787984134222112445798211115511111111167753445732115888878110112102233455676647777766677777577000111355555555555456652055566655321344221444444444243444442322444200000333222333333321011333333333321000000222212222222222111222222222210000000ffffffffffffffffffffffffffffffffffffffaeeebcfcbd9aedfdaeebbeffffffffffffffcffeaadaaecfdcfc9ddeecffffffffffffffdadffacc9ebbccbccfdd6bdfdfffffffffffeefefeeeefeefeeefeeffeccffffffffffffeeeeeeefeeeeeeefefeefffeeeffffffff",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"phone-3": {
+					"file": "prominentmagazine.co.uk/phone-3-44fadb6a.jpg",
+					"path": "/news/",
+					"sha256": "44fadb6ab74ca4a0befdb4611c54a2ed8984a223ef44c66a50ee69d7178cdd06",
+					"width": 780,
+					"height": 1688,
+					"signature": "013552011466421110001122225a93000000126667201112333220000000117cc50111011566666201010011111110001111111001003542566621111111221110000000011101102751157465211134acb1100111111111011128755552101111347aa1100111111111011112422265433bdddbbceed31111223312001124144244336dbbcdedeeea112222422110001336a86238c46758dddddd212221110110000032355389545335679a6774344211111002632110046233584537779887410000211100312831554354857587587755555311110111000014566546766777756665666562110112000123532455566666666666666666222221002212134334445555555555555555521000111112232324433444444444444444431000125545555544423333333332333333321000001111111211122222222222222222111000fffffffffffffffffffffffffffffffffffffebaaabdfffffffffffffffffffffffffffffffcbfcbfe8bbecafffffffffffffffffffffffeffffffeffddfffffffffffffffffffffffd8b8ed5abec5caebbd69ffffffffffffffffcfdffdffcbdffdbedffcffffffffffffff",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"film": {
+					"file": "prominentmagazine.co.uk/film-f87cf9f8.mp4",
+					"path": "/",
+					"sha256": "f87cf9f8b1b76af9dc8cc1ed42626c237d544226936cb752ff1a6004c89d93e3",
+					"width": 960,
+					"height": 600,
+					"taken": "2026-12-24T11:20:10.705Z"
+				}
+			},
+			"filmed": "2026-12-24T11:20:10.705Z"
+		},
+		{
+			"domain": "showmeyournails.co.uk",
+			"checked": "2026-12-26T10:33:55.956Z",
+			"changed": "2026-12-23T14:08:17.707Z",
+			"ok": true,
+			"note": "",
+			"hint": "",
+			"shots": {
+				"desktop": {
+					"file": "showmeyournails.co.uk/desktop-1b11f6e8.jpg",
+					"path": "/",
+					"sha256": "1b11f6e8abdafb8772174a243a36babb709cb2459bfec0a6b8c952ead6728b46",
+					"width": 2160,
+					"height": 1350,
+					"signature": "44444444444444444444444444444444444444988544444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444554455444444444444444444444444444444444444544444444444444444444444444444565546756555455444444444444444444444567a6677a759576544444444444444444444455645556645457744444444444444444444444445444444445444444444444444444444466656564444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444555545444555555444444444444444444444655555555554444444444444444444444444888854444444444444444444444444444444edde655444556444444444445444554444445555444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444445444444444455444444444554444444444446554444444455555444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"phone": {
+					"file": "showmeyournails.co.uk/phone-08f55f66.jpg",
+					"path": "/",
+					"sha256": "08f55f66236ee542dd035432054ecf08ee62f56d41b38aa7596e0bbaf589dd52",
+					"width": 780,
+					"height": 1688,
+					"signature": "4444444444444444444444444444444444444499898878944444444444444444444444444444444444444444444444444444444444444444444444445444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444448765554497555a55b556554554444444444444444444444444444444445974444444444456666566767744444444444444444444444444444444444444444444444444444444444555554557444554555454445554444444444444444444444444444444444444444444444444444444444444444444444444444444445effffffffffffffffffffffffffffffe5445effffffffffffffffffffffffffffffe54454444444444444444444444444444444454455555555555555555555555555555555554454444444444444444444444444444444454454444444444444444444444444444444454444444444444444444444444444444444444444444444444444444444444444444444444445555444444444444444444444444444444446666666676644444444444444444444444445555555555554444444444444444444444",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				}
+			},
+			"filmed": "2026-12-24T11:20:10.705Z"
+		},
+		{
+			"domain": "utrendstore.co.uk",
+			"checked": "2026-12-26T10:33:55.956Z",
+			"changed": null,
+			"ok": false,
+			"note": "The host kept checking the visitor and did not show the site.",
+			"hint": "",
+			"shots": {}
+		},
+		{
+			"domain": "wolax.co.uk",
+			"checked": "2026-12-26T10:33:55.956Z",
+			"changed": "2026-12-24T11:20:10.705Z",
+			"ok": true,
+			"note": "",
+			"hint": "",
+			"shots": {
+				"desktop": {
+					"file": "wolax.co.uk/desktop-f006e4f0.jpg",
+					"path": "/",
+					"sha256": "f006e4f07ae629f40c8244c8877be9d19be029604ac1219c34335930366c6966",
+					"width": 2160,
+					"height": 1350,
+					"signature": "000000000000000000000000000000000000001043300000000000200021110211110000000000000000000000000000000000000000000100111111111111011100000111111110123754798667958986599632335bba7887711226489ba999d48966589672345baa68877113345cacb8bbc6a77658977244599978637113464577967a698777699732454666333371134b6bb9a9ba997777688732454545453671145947a879a6a86667688732454666543671146986789889855447687763454433435981147c7bacbbd978a543225677774222225a81135687888777777544213566663222335981135b78897796788764226554342222225a81145c7acab8ab668777314555443555666a811466677676554477952223455459a9aa9a81146677447734349878311111113888999971146744886678769998311111111111111111157867889998988899311111111111111111146887777787788799311332332323333111156777677667788899311221222222222111156988988998889998311222323232232211156888655666667888311222222222222211156646655666666788311111111111111111",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"desktop-2": {
+					"file": "wolax.co.uk/desktop-2-4fb872a2.jpg",
+					"path": "/about-us/",
+					"sha256": "4fb872a2a187c8b079c34a709be786054cb006e080f8d8cef2ebedd13e1732ea",
+					"width": 2160,
+					"height": 1350,
+					"signature": "44444433333222222222222222333334444444443333222222222222222222223333443444433322222222222222222222444455543446643222222222222212111121eeeedff6334443322211111111111111111133444443334443322221222122222221112211221323445443422221211122112111111111222324665757532222212222233222221132222343342b5da8656a2223322222222212222223423269bcd9988a2223422212243322222213533254555323332324432112345321111113534463955222223334433223445222322123532272ca432344445333232233321123322354235a7b73233354643222222332111322235423232542222244434333322332111212235422233543222244345334323432111222335322211221111122133222212332111111122211111111111111111111111111111111111111111111111111111111111111111111111111222111111111222111111111122111111111111111111111111111111111111111111111222222222322232222232221222222323211222222222221122222221221222222221211233323333321222333233331233323233331",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"desktop-3": {
+					"file": "wolax.co.uk/desktop-3-3164e2dd.jpg",
+					"path": "/our-services/",
+					"sha256": "3164e2dd48938f53ed1df27bf66de57da7c458e7a147bdd2e3a3282d6b2fe206",
+					"width": 2160,
+					"height": 1350,
+					"signature": "23333222223222444434532453334433344433332222222222444334534543334444344333332222222222444335435534566555644335553333333334545545335444eeeedff64333333333323323433434254344556555644444333333333322433444343333343444444444333443333322443444433322432444444448433443343433444543343333223454554476a99a43333443443344444433323554455568add92223333444434455554433456566663534442233333444333445555554566566665b43343463334443323455344533466666667c687868b979ca44452344455555455544446a7a65b7aa7b9c54562335466556544433323434555444422254334455566566555523224435445555433354554565544566545533222222222222222222222222222222222211111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111166567666551111111111111111111111111187666667651111111111111111111111111165411111111111113a9111111111111111112221111111111115effe21111",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"phone": {
+					"file": "wolax.co.uk/phone-aaf10d98.jpg",
+					"path": "/",
+					"sha256": "aaf10d984a58cda4908539356ccd4f955cbf2f721eee241714cb1a9dbabd88f3",
+					"width": 780,
+					"height": 1688,
+					"signature": "13544331625111111111111111111111111111111111111111111111111111111112442132233244334777a876667796567899866666334332453354787967767965489a766567775454445534648868a65aa65799776777777766b69c8ca79abcb9e784878755565567864755445556667577557776566766656543355837878c9c79a8bac8c987775888888876688a45cb55689c86655a764556555889878887566666776311226754457888876878778898666ab9bcacdab9bda6556666678888679887666666666665566655766666666688888877776798789788888977889898978878998876664556544455545545555595555555444455441343544434445444454655344244444311111111124332111111123111111111131221111333343233322333332423123331233311111111111121111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111116657999aa8666667b7773222224444444444",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"phone-2": {
+					"file": "wolax.co.uk/phone-2-369289f7.jpg",
+					"path": "/about-us/",
+					"sha256": "369289f7f319468ce2304eb61d85616d41334c3b2f3cf399f3d8621c61fcfd4e",
+					"width": 780,
+					"height": 1688,
+					"signature": "1354433162511111111111111111111111111111111111111111111111111111111244213333333333333333333333333333333333332222222222222222222222222222222222222222222222222222222222222222222222221689a4b6b6a4511111111111111111111111162754111111111111111111111111111111221112211221111112211111111111111111121122422232222323332222223322321111223322224422222222222222224334522222442334655565322221212224444455533211333444444444434323344324334434333222111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111112221222322221222222222222221111111134444343445234444444524534443544421134344333334442343343444424643211111112222222222221122111111111111111111111111111111111111111111111111111111ffffffffffffffffffffffffffffffffffff",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"phone-3": {
+					"file": "wolax.co.uk/phone-3-f2be2614.jpg",
+					"path": "/our-services/",
+					"sha256": "f2be2614565b14db541c2dd617f27bacf7f0356299a4d60a799e2393a54a462f",
+					"width": 780,
+					"height": 1688,
+					"signature": "1354433162511111111111111111111111111111111111111111111111111111111244212222323444445533344334335533322345552222323444434553333345345433334555542322323444333555332355554322455543442758b6c84433335553245454223555434444376955576676566784454454455533333333333333344544444654455444444444444333444443355555422234444434434445444444343544455555545433665653544566666655333544455555543333344554543565556655333333333333333333222332332343233222111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111156775656767577786573637777541111111134546445455445555554511111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111122323322211111111111111111111111111123323333423333333313323111111111111122222222223222222222222222222211111111111111111211111111111111111111111",
+					"words": "",
+					"taken": "2026-12-23T14:08:17.707Z"
+				},
+				"film": {
+					"file": "wolax.co.uk/film-60788201.mp4",
+					"path": "/",
+					"sha256": "607882019ccf432d7c00dd386e76e57f9b663710d468789a8f5f80d8a097cd14",
+					"width": 960,
+					"height": 600,
+					"taken": "2026-12-24T11:20:10.705Z"
+				}
+			},
+			"filmed": "2026-12-24T11:20:10.705Z"
+		}
+	]
+}
