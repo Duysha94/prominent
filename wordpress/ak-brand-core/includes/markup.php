@@ -214,8 +214,8 @@ function ak_b_video( string $file, string $poster_file, string $caption = '' ): 
  * The studio's reel as a section: one minute, silent, playing while it is seen.
  */
 function ak_b_reel(): string {
-	$film  = ak_brand_import_file( AK_BRAND_CORE_DIR . 'assets/ak-studio-reel.mp4', 'ak-studio-reel.mp4' );
-	$still = ak_brand_import_file( AK_BRAND_CORE_DIR . 'assets/ak-studio-reel.webp', 'ak-studio-reel.webp', array( 'alt' => 'A frame of the studio’s reel.' ) );
+	$film  = ak_brand_import_file( AK_BRAND_CORE_DIR . 'assets/ak-studio-showreel.mp4', 'ak-studio-showreel.mp4' );
+	$still = ak_brand_import_file( AK_BRAND_CORE_DIR . 'assets/ak-studio-showreel.webp', 'ak-studio-showreel.webp', array( 'alt' => 'A frame of the studio’s reel.' ) );
 	if ( ! $film ) {
 		return '';
 	}

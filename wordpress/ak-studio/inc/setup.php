@@ -25,11 +25,11 @@ add_action(
 		add_theme_support(
 			'editor-color-palette',
 			array(
-				array( 'name' => __( 'Bone', 'ak-studio' ), 'slug' => 'ink', 'color' => '#f1ece2' ),
-				array( 'name' => __( 'Stone', 'ak-studio' ), 'slug' => 'ink-dim', 'color' => '#b0a99d' ),
+				array( 'name' => __( 'Text', 'ak-studio' ), 'slug' => 'ink', 'color' => '#f1ece2' ),
+				array( 'name' => __( 'Quiet text', 'ak-studio' ), 'slug' => 'ink-dim', 'color' => '#b0a99d' ),
 				array( 'name' => __( 'AK orange', 'ak-studio' ), 'slug' => 'accent', 'color' => '#f37021' ),
-				array( 'name' => __( 'Stage', 'ak-studio' ), 'slug' => 'stage', 'color' => '#0d0c0b' ),
-				array( 'name' => __( 'Stage raised', 'ak-studio' ), 'slug' => 'stage-raised', 'color' => '#161412' ),
+				array( 'name' => __( 'Page background', 'ak-studio' ), 'slug' => 'stage', 'color' => '#0d0c0b' ),
+				array( 'name' => __( 'Card background', 'ak-studio' ), 'slug' => 'stage-raised', 'color' => '#161412' ),
 			)
 		);
 		add_theme_support( 'disable-custom-gradients' );

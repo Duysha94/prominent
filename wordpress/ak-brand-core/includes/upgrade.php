@@ -37,7 +37,7 @@ function ak_brand_upgrade(): array {
 	kses_remove_filters(); // The blocks written here are the plugin's own.
 	$log = array();
 	try {
-		$log = array_merge( ak_brand_upgrade_founders_photo(), ak_brand_upgrade_patterns(), ak_brand_upgrade_films(), ak_brand_upgrade_journal(), ak_brand_upgrade_dates(), ak_brand_upgrade_season(), ak_brand_upgrade_founders(), ak_brand_upgrade_case(), ak_brand_upgrade_statement(), ak_brand_upgrade_reel(), ak_brand_upgrade_look(), ak_brand_upgrade_instagram(), ak_brand_upgrade_own(), ak_brand_upgrade_covers(), ak_brand_upgrade_reach(), ak_brand_upgrade_texts(), ak_brand_seo_run() );
+		$log = array_merge( ak_brand_upgrade_founders_photo(), ak_brand_upgrade_patterns(), ak_brand_upgrade_films(), ak_brand_upgrade_journal(), ak_brand_upgrade_dates(), ak_brand_upgrade_season(), ak_brand_upgrade_founders(), ak_brand_upgrade_case(), ak_brand_upgrade_statement(), ak_brand_upgrade_reel(), ak_brand_upgrade_showreel(), ak_brand_upgrade_look(), ak_brand_upgrade_instagram(), ak_brand_upgrade_own(), ak_brand_upgrade_covers(), ak_brand_upgrade_reach(), ak_brand_upgrade_texts(), ak_brand_seo_run() );
 		if ( '' !== (string) ak_brand_studio( 'shots_source' ) && ! wp_next_scheduled( 'ak_brand_shots_more' ) ) {
 			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'ak_brand_shots_more' ); // Fresh pictures of the websites at once, not tomorrow.
 		}
@@ -367,7 +367,7 @@ function ak_brand_upgrade_reel(): array {
 	if ( ! $post || get_option( 'akbrand_reel_added' ) ) {
 		return array();
 	}
-	if ( str_contains( $post->post_content, 'ak-studio-reel' ) ) {
+	if ( preg_match( '#ak-studio-(?:show)?reel#', $post->post_content ) ) {
 		update_option( 'akbrand_reel_added', 1, false ); // A new site has it from the start.
 		return array();
 	}
@@ -378,6 +378,33 @@ function ak_brand_upgrade_reel(): array {
 	update_option( 'akbrand_reel_added', 1, false );
 	$text = $m[0] . $reel . substr( $post->post_content, strlen( $m[0] ) );
 	return ak_brand_upgrade_save( $post, array( 'post_content' => $text ) ) ? array( 'The Studio page opens with the studio’s reel, one minute without sound. To change it, open the page, select the film and choose Replace.' ) : array();
+}
+
+/**
+ * The studio's reel with white letters takes the place of the first one, which had cream letters. A film chosen by hand stays.
+ *
+ * @return string[]
+ */
+function ak_brand_upgrade_showreel(): array {
+	$first = ak_brand_seed_attachment( 'ak-studio-reel.mp4' );
+	$posts = $first ? ak_brand_upgrade_find( 'ak-studio-reel' ) : array();
+	if ( ! $posts || ! preg_match( '#<!-- wp:video \{"id":(\d+).*?<video[^>]*? poster="([^"]+)"[^>]*? src="([^"]+)"#s', ak_b_reel(), $new ) ) {
+		return array();
+	}
+	$done = 0;
+	foreach ( $posts as $post ) {
+		$text = (string) preg_replace_callback(
+			'#<!-- wp:video (\{.*?\}) -->.*?<!-- /wp:video -->#s',
+			static fn( array $m ): string => preg_match( '#src="[^"]*/ak-studio-reel(?:-\d+)?\.mp4"#', $m[0] ) ? (string) preg_replace(
+				array( '#"id":' . $first . '\b#', '#(src=")[^"]*/ak-studio-reel(?:-\d+)?\.mp4#', '#(poster=")[^"]*/ak-studio-reel(?:-\d+)?\.webp#' ),
+				array( '"id":' . $new[1], '${1}' . $new[3], '${1}' . $new[2] ),
+				$m[0]
+			) : $m[0],
+			$post->post_content
+		);
+		$done += (int) ( $text !== $post->post_content && ak_brand_upgrade_save( $post, array( 'post_content' => $text ) ) );
+	}
+	return $done ? array( 'The studio’s reel now has white letters. The first version is still in the media library as “Ak studio reel”; you can delete it.' ) : array();
 }
 
 /**

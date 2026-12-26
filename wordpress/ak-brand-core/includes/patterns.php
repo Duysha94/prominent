@@ -243,13 +243,13 @@ function ak_brand_render_pattern( string $key ): string {
 	}
 	$html = do_shortcode( do_blocks( $source ) );
 	if ( 'footer' === $key ) {
-		// "Instagram", "Facebook", "LinkedIn" and "TikTok" lines link to the studio's profiles once they are set in Settings → AK Studio.
+		// "Instagram", "Facebook", "LinkedIn" and "TikTok" lines link to the studio's profiles set in Settings → AK Studio. Without an address the line is not shown.
 		foreach ( array( 'instagram' => 'Instagram', 'facebook' => 'Facebook', 'linkedin' => 'LinkedIn', 'tiktok' => 'TikTok' ) as $field => $label ) {
 			$url = ak_brand_studio( $field );
-			if ( $url ) {
-				$html = preg_replace( '#<li>\s*' . preg_quote( $label, '#' ) . '\s*</li>#i', '<li><a href="' . esc_url( $url ) . '" rel="me noopener" target="_blank">' . esc_html( $label ) . '</a></li>', $html );
-			}
+			$link = $url ? '<li><a href="' . esc_url( $url ) . '" rel="me noopener" target="_blank">' . esc_html( $label ) . '</a></li>' : '';
+			$html = (string) preg_replace( '#<li>\s*' . preg_quote( $label, '#' ) . '\s*</li>#i', $link, $html );
 		}
+		$html = (string) preg_replace( '#<ul class="wp-block-list">\s*</ul>#', '', $html );
 	}
 	return $html;
 }

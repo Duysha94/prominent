@@ -61,7 +61,7 @@ add_action(
 			$set = "h.dataset.theme='dark'";
 		} else {
 			$first = 'auto' === $look ? "matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'" : "'" . $look . "'";
-			$set   = "var t;try{t=localStorage.getItem('ak-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=" . $first . ";h.dataset.theme=t;if(t==='light'&&m)m.content='#f4efe6'";
+			$set   = "var t;try{t=localStorage.getItem('ak-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=" . $first . ";h.dataset.theme=t;if(t==='light'&&m)m.content='#ffffff'";
 		}
 		echo '<script data-cfasync="false">(function(h,m){h.classList.add("js");' . $set . "})(document.documentElement,document.querySelector('meta[name=theme-color]'))</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- fixed text.
 	},

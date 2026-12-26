@@ -907,8 +907,12 @@ function ak_bk_render_next_project( array $a ): string {
 	}
 	$next  = get_post( $ids[ ( $pos + 1 ) % count( $ids ) ] );
 	$label = wp_strip_all_tags( (string) ( $a['label'] ?? '' ) );
-	return '<nav class="next-project ak-full" aria-label="' . esc_attr( $label ?: ak_brand_word( 'next_work' ) ) . '"><a href="' . esc_url( get_permalink( $next ) ) . '">'
-		. '<div class="next-project__media" aria-hidden="true">' . ak_bk_image( (int) get_post_thumbnail_id( $next ), '', '100vw', array( 'alt' => '' ) ) . '</div>'
+	// A website stands beside its name in a browser window: a name on top of a page of text cannot be read.
+	$screens = ak_bk_first_block_attrs( $next->ID, 'ak/screens' );
+	$stage   = $screens ? ak_bk_screens_stage( array( 'film' => false ) + $screens, '(max-width: 900px) 78vw, 38vw' ) : '';
+	$glow    = $stage && preg_match( '/^#[0-9a-f]{3,8}$/i', (string) ( $screens['accent'] ?? '' ) ) ? ' style="--glow:' . esc_attr( $screens['accent'] ) . '"' : '';
+	return '<nav class="next-project' . ( $stage ? ' next-project--site' : '' ) . ' ak-full" aria-label="' . esc_attr( $label ?: ak_brand_word( 'next_work' ) ) . '"><a href="' . esc_url( get_permalink( $next ) ) . '">'
+		. '<div class="next-project__media' . ( $stage ? ' card__media--screens' : '' ) . '" aria-hidden="true"' . $glow . '>' . ( $stage ?: ak_bk_image( (int) get_post_thumbnail_id( $next ), '', '100vw', array( 'alt' => '' ) ) ) . '</div>'
 		. '<div class="wrap next-project__inner">' . ( $label ? '<p class="eyebrow">' . esc_html( $label ) . '</p>' : '' )
 		. '<p class="display next-project__title">' . esc_html( ak_brand_card_data( $next )['title'] ) . '</p></div></a></nav>';
 }
@@ -939,8 +943,11 @@ function ak_bk_render_site_end( array $a ): string {
 			'{promise}' => esc_html( ak_brand_studio( 'promise' ) ),
 		)
 	);
-	$word = $fill( 'word' );
-	return ( '' !== trim( $word ) ? '<div class="site-foot__word" aria-hidden="true"><span>' . $word . '</span></div>' : '' )
+	$word  = $fill( 'word' );
+	$plain = trim( html_entity_decode( wp_strip_all_tags( $word ), ENT_QUOTES ) );
+	// The stylesheet sets the name as wide as the page: on one line, or on a phone with its longest word on a line.
+	$size = sprintf( '--chars:%d;--longest:%d', mb_strlen( $plain ), max( array_map( mb_strlen( ... ), explode( ' ', $plain ) ) ) );
+	return ( '' !== $plain ? '<div class="site-foot__word" aria-hidden="true"><span style="' . $size . '">' . $word . '</span></div>' : '' )
 		. '<div class="wrap site-foot__base"><p>' . $fill( 'left' ) . '</p><p>' . $fill( 'right' ) . '</p></div>';
 }
 

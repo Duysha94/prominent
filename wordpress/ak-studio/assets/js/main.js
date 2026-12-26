@@ -40,7 +40,7 @@
 		const bar = d.querySelector('meta[name="theme-color"]');
 		const wear = (theme) => {
 			root.dataset.theme = theme;
-			if (bar) bar.content = theme === 'light' ? '#f4efe6' : '#0d0c0b';
+			if (bar) bar.content = theme === 'light' ? '#ffffff' : '#0d0c0b';
 			themeBtn.title = theme === 'light' ? themeBtn.dataset.dark : themeBtn.dataset.light;
 			themeBtn.setAttribute('aria-label', themeBtn.title);
 			d.querySelectorAll('.cf-turnstile').forEach((box) => { box.dataset.theme = theme; });
@@ -167,6 +167,16 @@
 		lastY = y;
 		askFollow();
 	};
+	/* In the light look the header is white on the film at the top and dark on the white page below it. */
+	const onFilm = head && d.querySelector('main > :is(.hero, .page-head--media):first-child');
+	if (onFilm) {
+		const below = onFilm.querySelector('.hero__intro, .page-head__foot');
+		let edge = 0;
+		followers.push({
+			place: () => { edge = (below ? topOf(below) : topOf(onFilm) + onFilm.offsetHeight) - head.offsetHeight / 2; },
+			draw: (y) => { head.classList.toggle('is-past', y > edge); },
+		});
+	}
 	addEventListener('scroll', onScroll, { passive: true });
 	onScroll();
 	if (menuBtn && head) {
@@ -534,7 +544,7 @@
 
 	/* ── One button stops everything that moves by itself ──────────── */
 	const film = d.querySelector('.page-head__media video');
-	const stage = d.querySelector('[data-hero] .hero__meta') || (film && film.closest('.page-head').querySelector('.page-head__inner'));
+	const stage = d.querySelector('[data-hero] .hero__meta') || (film && film.closest('.page-head'));
 	if (stage && !reduced) {
 		const b = motionButton();
 		const set = (stop) => {
