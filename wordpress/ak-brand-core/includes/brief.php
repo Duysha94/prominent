@@ -391,6 +391,45 @@ function ak_brand_brief_may_reply( string $email ): bool {
 	return ak_brand_brief_count( 'reply|' . strtolower( $email ), 1, DAY_IN_SECONDS ) && ak_brand_brief_count( 'replies', 40, HOUR_IN_SECONDS );
 }
 
+/**
+ * The automatic reply as a letter. Its text, heading and button are edited in
+ * Settings → AK Studio → Project briefs; what the visitor typed is only ever
+ * shown as text.
+ *
+ * @param array<string,string>               $vars Placeholder => value.
+ * @param array<int,array{0:string,1:string}> $rows What was asked for, for {summary}.
+ * @return array<string,mixed>
+ */
+function ak_brand_brief_reply_letter( array $vars, array $rows ): array {
+	$safe  = array_map( static fn( string $v ): string => ak_brand_letter_words( $v, false ), $vars );
+	$quote = array( '{message}' => array( array( 'quote', $vars['{message}'] ) ) );
+	$quote['{summary}'] = array_merge( $rows ? array( array( 'rows', $rows ) ) : array(), '' !== $vars['{message}'] ? $quote['{message}'] : array() );
+	$body  = ak_brand_brief_reply_body( ak_brand_studio( 'reply_body' ), array( '{summary}' => $vars['{summary}'] ? '{summary}' : '', '{message}' => $vars['{message}'] ? '{message}' : '' ) );
+	$parts = array();
+	foreach ( preg_split( '/\n[ \t]*\n\s*/', trim( $body ) ) ?: array() as $i => $chunk ) {
+		$chunk = trim( $chunk );
+		if ( isset( $quote[ $chunk ] ) ) {
+			array_push( $parts, ...$quote[ $chunk ] );
+		} elseif ( 0 === $i && mb_strlen( $chunk ) < 80 && ! str_contains( $chunk, "\n" ) ) {
+			$parts[] = array( 'lead', str_replace( ' ,', ',', strtr( $chunk, $vars ) ) ); // “Hello {name},”
+		} elseif ( ! str_starts_with( strtr( $chunk, $vars ), $vars['{studio}'] . "\n" ) ) { // The signature: the foot of every letter has it.
+			$parts[] = array( 'html', str_replace( ' ,', ',', strtr( ak_brand_letter_words( $chunk ), $safe ) ) );
+		}
+	}
+	$work  = get_page_by_path( 'work' );
+	$label = trim( ak_brand_studio( 'reply_button' ) );
+	if ( $work && preg_match( '/\p{L}/u', $label ) ) {
+		$parts[] = array( 'button', $label, (string) get_permalink( $work ) );
+	}
+	return array(
+		'kicker' => ak_brand_studio( 'reply_kicker' ),
+		'title'  => ak_brand_studio( 'reply_title' ),
+		'parts'  => $parts,
+		'why'    => ak_brand_studio( 'reply_why' ),
+		'plain'  => ak_brand_brief_reply_body( ak_brand_studio( 'reply_body' ), $vars ),
+	);
+}
+
 /** A name safe to repeat in an email: no addresses, no links, a sensible length. */
 function ak_brand_plain_name( string $name ): string {
 	return preg_match( '#[/@:]|www\.|\.\w{2,}#i', $name ) ? '' : mb_substr( $name, 0, 60 );
@@ -532,14 +571,37 @@ function ak_brand_handle_brief(): void {
 		__( 'Key date', 'ak-brand-core' )    => $timeline,
 		__( 'Sent from', 'ak-brand-core' )   => $source,
 	);
-	$body = '';
-	foreach ( $lines as $k => $v ) {
-		if ( '' !== $v ) {
-			$body .= $k . ': ' . $v . "\n";
-		}
+	$plain = '';
+	$rows  = array();
+	foreach ( array_filter( $lines, static fn( string $v ): bool => '' !== $v ) as $k => $v ) {
+		$plain .= $k . ': ' . $v . "\n";
+		$rows[] = array(
+			$k,
+			$v,
+			match ( $v ) { // Only what the form has checked is a link: the rest is somebody's typing.
+				$email  => 'mailto:' . $email,
+				$phone  => preg_match( '/\d{6}/', (string) preg_replace( '/\D/', '', $phone ) ) ? 'tel:' . preg_replace( '/[^\d+]/', '', $phone ) : '',
+				default => '',
+			},
+		);
 	}
-	$body .= "\n" . $message . "\n\n— " . admin_url( 'post.php?post=' . $id . '&action=edit' ) . "\n";
-	$sent  = wp_mail( $to, $subject, $body, array( 'Reply-To: ' . trim( (string) preg_replace( '/[^\p{L}\p{M}\p{N} .\'’-]+/u', ' ', ak_brand_plain_name( $name ) ) ) . ' <' . $email . '>' ) );
+	$edit = admin_url( 'post.php?post=' . $id . '&action=edit' );
+	$sent = ak_brand_letter_send(
+		$to,
+		$subject,
+		array(
+			'kicker' => __( 'New brief', 'ak-brand-core' ),
+			'title'  => str_replace( '*', '', $title ),
+			'parts'  => array(
+				array( 'quote', $message ),
+				array( 'rows', $rows ),
+				array( 'button', __( 'Open the brief', 'ak-brand-core' ), $edit ),
+				array( 'note', __( 'Reply to this letter and your answer goes straight to the client.', 'ak-brand-core' ) ),
+			),
+			'plain'  => $plain . "\n" . $message . "\n\n— " . $edit . "\n",
+		),
+		array( 'Reply-To: ' . trim( (string) preg_replace( '/[^\p{L}\p{M}\p{N} .\'’-]+/u', ' ', ak_brand_plain_name( $name ) ) ) . ' <' . $email . '>' )
+	);
 	update_post_meta( $id, '_ak_mailed', $sent ? 1 : 0 );
 
 	// Automatic reply to the client, from the studio.
@@ -572,7 +634,15 @@ function ak_brand_handle_brief(): void {
 		if ( $from && $host && str_ends_with( strtolower( $from ), '@' . preg_replace( '/^www\./', '', strtolower( $host ) ) ) ) {
 			$headers[] = 'From: ' . $studio . ' <' . $from . '>';
 		}
-		$replied = wp_mail( $email, strtr( ak_brand_studio( 'reply_subject' ), $vars ), ak_brand_brief_reply_body( ak_brand_studio( 'reply_body' ), $vars ), $headers );
+		$rows    = array_filter(
+			array(
+				array( __( 'Brand', 'ak-brand-core' ), $checked ? $brand : '' ),
+				array( __( 'Needs', 'ak-brand-core' ), implode( ', ', $labels ) ),
+				array( __( 'Key date', 'ak-brand-core' ), $checked ? $timeline : '' ),
+			),
+			static fn( array $row ): bool => '' !== $row[1]
+		);
+		$replied = ak_brand_letter_send( $email, strtr( ak_brand_studio( 'reply_subject' ), $vars ), ak_brand_brief_reply_letter( $vars, array_values( $rows ) ), $headers );
 		update_post_meta( $id, '_ak_replied', $replied ? 1 : 0 );
 	}
 

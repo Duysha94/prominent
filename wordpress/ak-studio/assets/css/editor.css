@@ -34,7 +34,7 @@
 
 /* The page's own name (menus, browser tab): shown as a quiet label above the blocks. */
 .editor-visual-editor__post-title-wrapper, .edit-post-visual-editor__post-title-wrapper { margin: 0 !important; padding: 28px var(--inset) 18px; border-bottom: 1px dashed var(--line-2); }
-.editor-post-title.wp-block-post-title, h1.editor-post-title { max-width: none; margin: 0; font: 500 13px/1.4 var(--mono) !important; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-dim); }
+.editor-post-title.wp-block-post-title, h1.editor-post-title { max-width: none; margin: 0; font: var(--label) !important; letter-spacing: 0; text-transform: none; color: var(--ink-dim); }
 
 /* Editing the "Site footer" pattern: lists and labels as the footer shows them. */
 .post-type-wp_block .is-root-container > .wp-block-columns { padding-top: 32px; border-top: 1px solid var(--line); }

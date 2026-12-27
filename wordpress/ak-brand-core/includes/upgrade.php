@@ -367,7 +367,7 @@ function ak_brand_upgrade_reel(): array {
 	if ( ! $post || get_option( 'akbrand_reel_added' ) ) {
 		return array();
 	}
-	if ( preg_match( '#ak-studio-(?:show)?reel#', $post->post_content ) ) {
+	if ( preg_match( '#ak-studio-(?:film|reel|showreel)#', $post->post_content ) ) {
 		update_option( 'akbrand_reel_added', 1, false ); // A new site has it from the start.
 		return array();
 	}
@@ -381,13 +381,13 @@ function ak_brand_upgrade_reel(): array {
 }
 
 /**
- * The studio's reel with white letters takes the place of the first one, which had cream letters. A film chosen by hand stays.
+ * The studio's reel in its present cut takes the place of the earlier ones (3.9 and 3.11). A film chosen by hand stays.
  *
- * @return string[]
+ * @return string[] What was done.
  */
 function ak_brand_upgrade_showreel(): array {
-	$first = ak_brand_seed_attachment( 'ak-studio-reel.mp4' );
-	$posts = $first ? ak_brand_upgrade_find( 'ak-studio-reel' ) : array();
+	$ours  = '#src="[^"]*/ak-studio-(?:show)?reel(?:-\d+)?\.mp4"#';
+	$posts = array_filter( ak_brand_upgrade_find( 'ak-studio-' ), static fn( WP_Post $post ): bool => 1 === preg_match( $ours, $post->post_content ) );
 	if ( ! $posts || ! preg_match( '#<!-- wp:video \{"id":(\d+).*?<video[^>]*? poster="([^"]+)"[^>]*? src="([^"]+)"#s', ak_b_reel(), $new ) ) {
 		return array();
 	}
@@ -395,31 +395,37 @@ function ak_brand_upgrade_showreel(): array {
 	foreach ( $posts as $post ) {
 		$text = (string) preg_replace_callback(
 			'#<!-- wp:video (\{.*?\}) -->.*?<!-- /wp:video -->#s',
-			static fn( array $m ): string => preg_match( '#src="[^"]*/ak-studio-reel(?:-\d+)?\.mp4"#', $m[0] ) ? (string) preg_replace(
-				array( '#"id":' . $first . '\b#', '#(src=")[^"]*/ak-studio-reel(?:-\d+)?\.mp4#', '#(poster=")[^"]*/ak-studio-reel(?:-\d+)?\.webp#' ),
-				array( '"id":' . $new[1], '${1}' . $new[3], '${1}' . $new[2] ),
+			static fn( array $m ): string => preg_match( $ours, $m[0] ) ? (string) preg_replace(
+				array( '#^(<!-- wp:video \{[^>]*?"id":)\d+#', '#(src=")[^"]*/ak-studio-(?:show)?reel(?:-\d+)?\.mp4#', '#(poster=")[^"]*/ak-studio-(?:show)?reel(?:-\d+)?\.webp#' ),
+				array( '${1}' . $new[1], '${1}' . $new[3], '${1}' . $new[2] ),
 				$m[0]
 			) : $m[0],
 			$post->post_content
 		);
 		$done += (int) ( $text !== $post->post_content && ak_brand_upgrade_save( $post, array( 'post_content' => $text ) ) );
 	}
-	return $done ? array( 'The studio’s reel now has white letters. The first version is still in the media library as “Ak studio reel”; you can delete it.' ) : array();
+	return $done ? array( 'The studio’s reel on the Studio page has white letters and the site’s own typeface. Its earlier cuts are still in the media library as “Ak studio reel” and “Ak studio showreel”; you can delete them.' ) : array();
 }
 
 /**
- * The cookie policy names what the browser keeps when a visitor chooses the light or the dark look.
+ * The site has one look again, the dark one: the cookie policy no longer names
+ * what the switch used to keep in the browser, and its settings go.
  *
  * @return string[]
  */
 function ak_brand_upgrade_look(): array {
+	$saved = get_option( 'akbrand_studio' );
+	$old   = array( 'look' => 1, 'w_to_light' => 1, 'w_to_dark' => 1 );
+	if ( is_array( $saved ) && array_intersect_key( $saved, $old ) ) {
+		update_option( 'akbrand_studio', array_diff_key( $saved, $old ) );
+	}
 	$post = get_page_by_path( 'cookie-policy' );
-	if ( ! $post || str_contains( $post->post_content, 'ak-theme' ) ) {
+	if ( ! $post || ! str_contains( $post->post_content, '<code>ak-theme</code>' ) ) {
 		return array();
 	}
-	$text = (string) preg_replace( '#(<!-- wp:list-item -->\s*<li><code>ak_consent</code>.*?</li>\s*<!-- /wp:list-item -->\s*)#s', '$1' . "<!-- wp:list-item -->\n<li>" . AK_BRAND_LOOK_NOTE . "</li>\n<!-- /wp:list-item -->\n\n", $post->post_content, 1 );
-	$text = str_replace( 'Last updated 2 November 2026.', 'Last updated 24 December 2026.', $text );
-	return $text !== $post->post_content && str_contains( $text, 'ak-theme' ) && ak_brand_upgrade_save( $post, array( 'post_content' => $text ) ) ? array( 'The Cookie Policy says that the site remembers the light or dark look in the visitor’s browser.' ) : array();
+	$text = (string) preg_replace( '#<!-- wp:list-item -->\s*<li><code>ak-theme</code>(?:(?!</li>).)*</li>\s*<!-- /wp:list-item -->\s*#s', '', $post->post_content, 1 );
+	$text = str_replace( 'Last updated 24 December 2026.', 'Last updated 27 December 2026.', $text );
+	return $text !== $post->post_content && ak_brand_upgrade_save( $post, array( 'post_content' => $text ) ) ? array( 'The site has one look, the dark one. The Cookie Policy no longer mentions the light and dark switch.' ) : array();
 }
 
 /**

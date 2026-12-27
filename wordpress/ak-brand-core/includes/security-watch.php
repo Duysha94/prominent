@@ -29,15 +29,19 @@ function ak_brand_security_note( string $what, bool $letter = false, string $mor
 	if ( ! $letter || 'off' === ak_brand_studio( 'alerts' ) || ! ak_brand_brief_count( 'alerts', 20, DAY_IN_SECONDS ) ) {
 		return;
 	}
-	$text = array_filter(
-		array(
-			$what,
-			$more,
-			trim( ( $who ? 'Account: ' . $who . "\n" : '' ) . ( $from ? 'Address: ' . $from . "\n" : '' ) . 'Time: ' . wp_date( 'j F Y, H:i T' ) ),
-			'If this was you or someone you asked, there is nothing to do. If not, change the passwords of all administrators, then look at the accounts and at the record:' . "\n" . admin_url( 'options-general.php?page=ak-security' ),
-		)
+	$rows  = array_filter(
+		array( array( 'Account', $who ), array( 'Address', $from ), array( 'Time', wp_date( 'j F Y, H:i T' ) ) ),
+		static fn( array $row ): bool => '' !== $row[1]
 	);
-	wp_mail( ak_brand_alerts_to(), sprintf( '[%s] Security: %s', wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), wp_html_excerpt( $what, 90, '…' ) ), implode( "\n\n", $text ) );
+	$parts = array( array( 'rows', array_values( $rows ) ) );
+	if ( preg_match( '/^Browser: (.+)$/s', $more, $m ) ) {
+		$parts[0][1][] = array( 'Browser', $m[1] );
+	} elseif ( '' !== $more ) {
+		array_unshift( $parts, array( 'text', $more ) );
+	}
+	$parts[] = array( 'text', 'If this was you or someone you asked, there is nothing to do. If not, change the passwords of all administrators, then look at the accounts and at the record.' );
+	$parts[] = array( 'button', 'Open the security screen', admin_url( 'options-general.php?page=ak-security' ) );
+	ak_brand_letter_send( ak_brand_alerts_to(), sprintf( '[%s] Security: %s', wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), wp_html_excerpt( $what, 90, '…' ) ), array( 'kicker' => 'Security of the site', 'title' => str_replace( '*', '', $what ), 'parts' => $parts ) );
 }
 
 /** A sign-in. The first one from a browser gets a letter when the account runs the site. */
@@ -308,7 +312,18 @@ add_action(
 			$say = ak_brand_doors_open();
 			ak_brand_security_note( $say, true );
 		} elseif ( 'letter' === $do ) {
-			$say = wp_mail( ak_brand_alerts_to(), sprintf( '[%s] Security: a test letter', wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ), "This is a test. Letters about the security of the site arrive at this address.\n\n" . admin_url( 'options-general.php?page=ak-security' ) )
+			$say = ak_brand_letter_send(
+				ak_brand_alerts_to(),
+				sprintf( '[%s] Security: a test letter', wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ),
+				array(
+					'kicker' => 'Security of the site',
+					'title'  => 'The letters *arrive.*',
+					'parts'  => array(
+						array( 'text', 'This is a test. Letters about the security of the site arrive at this address.' ),
+						array( 'button', 'Open the security screen', admin_url( 'options-general.php?page=ak-security' ) ),
+					),
+				)
+			)
 				? sprintf( 'A test letter has gone to %s. If it is not there in a few minutes, look in the spam folder; if it is not there either, the site needs a mail plugin (SMTP).', ak_brand_alerts_to() )
 				: 'The server could not send a letter. The site needs a mail plugin (SMTP), for the briefs as well.';
 		} elseif ( 'others' === $do ) {

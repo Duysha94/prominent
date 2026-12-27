@@ -2,15 +2,14 @@
 <style>
 @font-face{font-family:Archivo;src:url(fonts/archivo-latin-wdth-normal.woff2);font-weight:100 900;font-stretch:62% 125%}
 @font-face{font-family:Instrument;src:url(fonts/instrument-serif-latin-400-italic.woff2);font-style:italic}
-@font-face{font-family:Mono;src:url(fonts/jetbrains-mono-latin-wght-normal.woff2);font-weight:100 800}
 *{margin:0;box-sizing:border-box}html,body{width:1920px;height:1080px;overflow:hidden;background:#0d0c0b}
 canvas{position:absolute;inset:0}#text{position:absolute;inset:0;color:#ffffff}
 .cue{position:absolute;left:96px;bottom:84px;display:none}.l{overflow:hidden;padding:.06em .12em .16em 0;margin-bottom:-.16em}.l>span{display:inline-block;will-change:transform}
 .h{font:820 210px/.92 Archivo;font-stretch:70%;text-transform:uppercase;letter-spacing:-.015em}.h em,.t em{font:italic 400 1.06em/.8 Instrument;text-transform:none;letter-spacing:-.01em;color:#f37021}
 .t{font:820 104px/.95 Archivo;font-stretch:70%;text-transform:uppercase;letter-spacing:-.01em}
-.n>span{font-size:176px}.e{font:600 33px/1.3 Mono;letter-spacing:.01em;color:#ffffff;margin-bottom:12px}
+.n>span{font-size:176px}.e{font:560 38px/1.3 Archivo;letter-spacing:0;color:#ffffff;margin-bottom:12px}
 .site{left:340px;width:1240px;bottom:62px}.site .t{font-size:92px}.site .u{position:absolute;right:0;bottom:22px}
-.mid{left:0;width:1920px;text-align:center;bottom:auto;top:792px}.mid .e{font-size:32px;color:#c3c6cc;margin-bottom:14px}.mid .t{font-size:100px;text-transform:none;letter-spacing:-.005em}
+.mid{left:0;width:1920px;text-align:center;bottom:auto;top:792px}.mid .e{font-size:37px;color:#c3c6cc;margin-bottom:14px}.mid .t{font-size:100px;text-transform:none;letter-spacing:-.005em}
 #logo{position:absolute;left:610px;top:270px;width:700px;display:none}
 </style><canvas id="c" width="1920" height="1080"></canvas><div id="text"></div><img id="logo" src="still/ak-logo-light.svg" alt="">
 <script>
@@ -53,7 +52,7 @@ async function sites(f){x.fillStyle='#0d0c0b';x.fillRect(0,0,W,H);
   x.restore();scrim(.88,.35);side(.55)}}
 const OWN=[['lfd-s7-gorsset','lfd-s6-mogardi','lfd-s6-relique-london'],['ofd-s32-runway-blue','ofd-s31-londonska-hotel','ofd-s32-runway-poppies'],['lfd-s5-keka-by-novikov','lfd-s7-keka','lfd-s5-keka-by-novikov-2'],['pr1','pr2']];
 async function own(f){const b=Math.floor((f-1248)/48);if(b==0)await sites(1247);for(const k of [b-1,b]){if(k<0)continue;const S=OWN[k],w=W/S.length,s=1248+k*48;for(let i=0;i<S.length;i++){const p=oe((f-s-i*3)/17),m=await img(`still/${S[i]}.jpg`),q=k<b?oe((f-s-48)/20):0;if(p<=0)continue;x.save();x.beginPath();x.rect(Math.round(i*w),H*(1-p),Math.ceil(w)+1,H*p+1);x.clip();cover(m,Math.round(i*w),mix(220,0,p)-q*120,Math.ceil(w)+1,H,mix(1.02,1.07,cl((f-s)/60)),.5,S.length==2?0:.36);x.restore()}}scrim(.94,.3)}
-window.ready=(async()=>{EDL=await(await fetch('edl.json')).json();await Promise.all([document.fonts.load('820 90px Archivo'),document.fonts.load('italic 90px Instrument'),document.fonts.load('500 30px Mono')]);await document.getElementById('logo').decode()})();
+window.ready=(async()=>{EDL=await(await fetch('edl.json')).json();await Promise.all([document.fonts.load('820 90px Archivo'),document.fonts.load('italic 90px Instrument')]);await document.getElementById('logo').decode()})();
 window.seek=async f=>{const logo=document.getElementById('logo');logo.style.display='none';
  if(f<960||(f>=1440&&f<1488)){const k=EDL.shots.findIndex(s=>f>=s[0]&&f<s[0]+s[1]);
   if(f>=576&&f<594){const p=oe((f-576)/17);await shot(k-1,575,-p*160);x.save();x.beginPath();x.rect(0,H*(1-p),W,H*p+1);x.clip();await shot(k,f,mix(200,0,p));x.restore()}else await shot(k,f);

@@ -45,15 +45,16 @@ function ak_brand_studio_fields(): array {
 			'reply_on'      => array( 'Automatic reply to the client', 'on', 'select', 'Sent by email right after a brief arrives, from the studio email. Replies to it come to the address above.', array( 'on' => 'Send', 'off' => 'Do not send' ) ),
 			'reply_subject' => array( 'Automatic reply — subject', 'We have your brief — AK Brand Development Studio', 'text' ),
 			'reply_body'    => array( 'Automatic reply — text', "Hello {name},\n\nThank you for your brief — it has reached AK Brand Development Studio. We read every brief ourselves and will come back to you personally with questions, a time to talk, or a proposal.\n\nFor reference, this is what you sent us:\n\n{summary}\n\nIf you would like to add anything, simply reply to this email.\n\nAK Brand Development Studio\nLondon · {email}", 'textarea', 'You can use {name}, {brand}, {needs}, {date}, {message}, {summary} (everything the client sent), {studio} and {email} (the studio email).' ),
+			'reply_kicker' => array( 'Automatic reply — small line above the heading', 'Start a project', 'text' ),
+			'reply_title'  => array( 'Automatic reply — heading', 'We have *your brief.*', 'text', 'Words between *asterisks* are set in the orange italic, as on the site.' ),
+			'reply_button' => array( 'Automatic reply — button', 'See our work', 'text', 'Leads to the Work page. Write a dash to have no button.' ),
+			'reply_why'    => array( 'Automatic reply — small print', 'You are receiving this because this address was given in the brief form on our website.', 'text' ),
 			'turnstile_site'   => array( 'Cloudflare Turnstile site key', '', 'text', 'Spam protection for the brief form. Not needed when the Simple Cloudflare Turnstile plugin is set up: the form uses its keys and settings automatically.' ),
 			'turnstile_secret' => array( 'Cloudflare Turnstile secret key', '', 'text', 'Only together with the site key above.' ),
 		),
 		'privacy' => array(
 			'consent' => array( 'Cookie banner', 'auto', 'select', 'Auto shows the banner only when Google Site Kit or a tag ID is active. Its text is edited in the “Cookie banner” pattern.', array( 'auto' => 'Auto', 'on' => 'Always', 'off' => 'Never' ) ),
 			'ga_id'   => array( 'Google tag ID (optional)', '', 'text', 'Only if you are not using Site Kit. Loaded after consent.' ),
-		),
-		'look'    => array(
-			'look' => array( 'What a first visitor sees', 'dark', 'select', 'The sun or moon in the header changes the look, and the site remembers the choice on that device.', array( 'dark' => 'Dark', 'light' => 'Light', 'auto' => 'As set on their phone or computer', 'only-dark' => 'Always dark, no button' ) ),
 		),
 		'safety'  => array(
 			'alerts'    => array( 'Letters', 'on', 'select', 'A new administrator, a sign-in from a new device, a new plugin, changed files. Everything is also kept in Settings → Security.', array( 'on' => 'Send', 'off' => 'Do not send' ) ),
@@ -71,8 +72,6 @@ function ak_brand_studio_fields(): array {
 			'w_play'       => array( 'Play button on films', 'Play film', 'text' ),
 			'w_stop_motion'  => array( 'Button that stops the films and moving lines', 'Pause the motion', 'text' ),
 			'w_start_motion' => array( 'The same button once they are stopped', 'Play the motion', 'text' ),
-			'w_to_light'   => array( 'Button in the header while the site is dark', 'Switch to light mode', 'text' ),
-			'w_to_dark'    => array( 'The same button while it is light', 'Switch to dark mode', 'text' ),
 			'w_upcoming'   => array( 'Label on a project whose date is ahead', 'Upcoming', 'text' ),
 			'w_min_read'   => array( 'Reading time of an entry', '%d min read', 'text', '%d is the number of minutes.' ),
 			'w_all_work'   => array( 'Button under a project type', 'All work', 'text' ),
@@ -201,7 +200,6 @@ function ak_brand_render_settings(): void {
 		'social'  => __( 'Studio profiles', 'ak-brand-core' ),
 		'brief'   => __( 'Project briefs', 'ak-brand-core' ),
 		'privacy' => __( 'Cookies & analytics', 'ak-brand-core' ),
-		'look'    => __( 'Light and dark', 'ak-brand-core' ),
 		'safety'  => __( 'Letters about security', 'ak-brand-core' ),
 		'media'   => __( 'Photos', 'ak-brand-core' ),
 		'words'   => __( 'Small words', 'ak-brand-core' ),
@@ -225,6 +223,11 @@ function ak_brand_render_settings(): void {
 			<?php settings_fields( 'ak_studio' ); ?>
 			<?php foreach ( ak_brand_studio_fields() as $group => $fields ) : ?>
 				<h2 class="title"><?php echo esc_html( $titles[ $group ] ?? $group ); ?></h2>
+				<?php if ( 'brief' === $group ) : ?>
+					<p><?php esc_html_e( 'Every letter the site sends has the same design: these, the ones about security and those of WordPress itself.', 'ak-brand-core' ); ?>
+					<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=ak_letter&which=reply' ), 'ak_letter' ) ); ?>" target="_blank"><?php esc_html_e( 'See the reply to the client', 'ak-brand-core' ); ?></a> ·
+					<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=ak_letter&which=brief' ), 'ak_letter' ) ); ?>" target="_blank"><?php esc_html_e( 'See the letter to the studio', 'ak-brand-core' ); ?></a></p>
+				<?php endif; ?>
 				<?php if ( isset( $notes[ $group ] ) ) : ?><p><?php echo esc_html( $notes[ $group ] ); ?></p><?php endif; ?>
 				<table class="form-table" role="presentation">
 					<?php

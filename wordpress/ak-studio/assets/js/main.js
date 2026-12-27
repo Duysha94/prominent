@@ -33,30 +33,7 @@
 	setSbw();
 	addEventListener('resize', setSbw);
 
-	/* ── Dark and light ────────────────────────────────────────────── */
-	/* The head has already set the look (inc/assets.php); here it changes, in every open tab at once. */
-	const themeBtn = d.querySelector('[data-theme-btn]');
-	if (themeBtn) {
-		const bar = d.querySelector('meta[name="theme-color"]');
-		const wear = (theme) => {
-			root.dataset.theme = theme;
-			if (bar) bar.content = theme === 'light' ? '#ffffff' : '#0d0c0b';
-			themeBtn.title = theme === 'light' ? themeBtn.dataset.dark : themeBtn.dataset.light;
-			themeBtn.setAttribute('aria-label', themeBtn.title);
-			d.querySelectorAll('.cf-turnstile').forEach((box) => { box.dataset.theme = theme; });
-		};
-		const kept = () => { try { return localStorage.getItem('ak-theme'); } catch (e) { return null; } };
-		wear(root.dataset.theme);
-		themeBtn.addEventListener('click', () => {
-			const theme = root.dataset.theme === 'light' ? 'dark' : 'light';
-			try { localStorage.setItem('ak-theme', theme); } catch (e) { /* private window: for this page only */ }
-			if (!d.startViewTransition || reduced) { wear(theme); return; }
-			root.classList.add('is-changing');
-			d.startViewTransition(() => wear(theme)).finished.finally(() => root.classList.remove('is-changing'));
-		});
-		addEventListener('storage', (e) => { if (e.key === 'ak-theme' && e.newValue) wear(e.newValue); });
-		addEventListener('pageshow', (e) => { if (e.persisted && kept()) wear(kept()); }); // The Back button brings a page as it was left.
-	}
+	try { localStorage.removeItem('ak-theme'); } catch (e) { /* private window */ } // Left by the light look the site once had.
 
 	if (!('animate' in d.body) || !('IntersectionObserver' in window)) {
 		root.classList.remove('js'); // nothing would bring the hidden parts in
@@ -167,16 +144,6 @@
 		lastY = y;
 		askFollow();
 	};
-	/* In the light look the header is white on the film at the top and dark on the white page below it. */
-	const onFilm = head && d.querySelector('main > :is(.hero, .page-head--media):first-child');
-	if (onFilm) {
-		const below = onFilm.querySelector('.hero__intro, .page-head__foot');
-		let edge = 0;
-		followers.push({
-			place: () => { edge = (below ? topOf(below) : topOf(onFilm) + onFilm.offsetHeight) - head.offsetHeight / 2; },
-			draw: (y) => { head.classList.toggle('is-past', y > edge); },
-		});
-	}
 	addEventListener('scroll', onScroll, { passive: true });
 	onScroll();
 	if (menuBtn && head) {

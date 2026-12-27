@@ -48,22 +48,11 @@ add_action(
 	1
 );
 
-/**
- * Script is running: entrance styles may hide things until they animate in.
- * The look, dark or light, is set here too: before the first paint, and in the
- * visitor's browser, because every visitor gets the same stored page.
- */
+/* Script is running: entrance styles may hide things until they animate in. */
 add_action(
 	'wp_head',
 	static function () {
-		$look = ak_studio_look();
-		if ( 'only-dark' === $look ) {
-			$set = "h.dataset.theme='dark'";
-		} else {
-			$first = 'auto' === $look ? "matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'" : "'" . $look . "'";
-			$set   = "var t;try{t=localStorage.getItem('ak-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=" . $first . ";h.dataset.theme=t;if(t==='light'&&m)m.content='#ffffff'";
-		}
-		echo '<script data-cfasync="false">(function(h,m){h.classList.add("js");' . $set . "})(document.documentElement,document.querySelector('meta[name=theme-color]'))</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- fixed text.
+		echo "<script data-cfasync=\"false\">document.documentElement.classList.add('js')</script>\n";
 	},
 	0
 );

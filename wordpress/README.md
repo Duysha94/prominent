@@ -53,14 +53,8 @@ The three pieces are released together and always carry **one version number**. 
 - **The brief form**: click the *Project brief form* block and type over any label, example, choice, button or the thank-you text; error messages are in its sidebar. Clear the label of an optional field to remove that field.
 - **Small words** that belong to no page (Menu, Close, “min read”, labels for screen readers) are in **Settings → AK Studio → Small words**.
 - **Menus:** **Appearance → Menus** — *AK Primary* is the main menu, *AK Call to action* is the orange header button (its first item's label and link).
-- **Logo:** the header shows the full AK logo with the name in white (it is built into the theme and changes with the light and the dark look); the sign-in screen uses the dark-text version. Both versions, as SVG and transparent PNG, are in `wordpress/brand/` for print, social media and documents. The browser icon is set in **Appearance → Customize → Site Identity**.
+- **Logo:** the header shows the full AK logo with the name in white (it is built into the theme); the sign-in screen uses the dark-text version. Both versions, as SVG and transparent PNG, are in `wordpress/brand/` for print, social media and documents. The browser icon is set in **Appearance → Customize → Site Identity**.
 - **What stays in frame:** every photograph has a focus point (set at launch on the main face), used wherever the image is cropped — cards, headers, the event. Change it in **Media → (image) → Focus point**, or click the subject in the Page header block's sidebar.
-
-### Light and dark
-
-The sun or moon in the header switches the site between the dark and the light look. The visitor's choice is kept in their own browser (`ak-theme`, named in the Cookie Policy) and holds on every page. What a *first* visitor sees is set in **Settings → AK Studio → Light and dark**: dark (as delivered), light, the same as the visitor's device, or always dark without the button. The label of the button is under *Small words*. The light look is white with neutral greys and the AK orange, without cream or beige. Films and photographs with a heading on them look the same in both, and the header lies on them without a panel of its own.
-
-For developers: all colours are tokens at the top of `ak-studio/assets/css/main.css`, one set per look; the choice is applied by a few lines in the `<head>` before the page is drawn, so stored pages (W3 Total Cache, Cloudflare) work for both.
 
 ### The studio's reel
 
@@ -111,6 +105,12 @@ The **Event** block (home page, Show in London) shows the event as upcoming unti
 ### Briefs
 
 Briefs arrive under **Briefs** with a status (New, Replied, Won, Closed). The client gets an automatic reply at once: its subject and text are in **Settings → AK Studio → Project briefs** (with placeholders such as `{name}` and `{summary}`), and it can be switched off there. It comes from the studio email, and the client's answer to it goes to the studio. Briefs not marked “Won” are deleted automatically after the retention period in **Settings → AK Studio** (12 months by default, as the privacy policy says). Data export and erasure requests under **Tools → Export/Erase Personal Data** include briefs.
+
+### The letters the site sends
+
+All of them have one design, that of the site: dark, with the logo, the large heading and the orange button. It covers the letter with a brief, the automatic reply, the letters about security and the plain letters of WordPress and other plugins (a new password, a new account, updates); a letter that comes with a design of its own keeps it. Each also carries a plain-text version.
+
+The texts of the automatic reply (subject, heading, text, button, small print) are in **Settings → AK Studio → Project briefs**, with two links there that show the letters without sending them. The studio's name, email, city and Instagram at the foot come from the same screen. For developers: `ak-brand-core/includes/letters.php`; the filter `ak_brand_dress_letter` leaves a letter as it is.
 
 ### Yoast SEO, W3 Total Cache and Cloudflare
 

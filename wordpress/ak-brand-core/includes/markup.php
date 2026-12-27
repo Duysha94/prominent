@@ -8,9 +8,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-/** The cookie policy on what the light and dark switch leaves in the browser. */
-const AK_BRAND_LOOK_NOTE = '<code>ak-theme</code> — remembers whether you chose the light or the dark look. It is kept in your browser’s own storage, never sent to us, and stays until you clear it.';
-
 /** The photograph beside “You bring the idea” on the home page. */
 const AK_BRAND_STATEMENT_PHOTO = 'lfd-s7-campaign-sunrise.jpg';
 
@@ -214,8 +211,8 @@ function ak_b_video( string $file, string $poster_file, string $caption = '' ): 
  * The studio's reel as a section: one minute, silent, playing while it is seen.
  */
 function ak_b_reel(): string {
-	$film  = ak_brand_import_file( AK_BRAND_CORE_DIR . 'assets/ak-studio-showreel.mp4', 'ak-studio-showreel.mp4' );
-	$still = ak_brand_import_file( AK_BRAND_CORE_DIR . 'assets/ak-studio-showreel.webp', 'ak-studio-showreel.webp', array( 'alt' => 'A frame of the studio’s reel.' ) );
+	$film  = ak_brand_import_file( AK_BRAND_CORE_DIR . 'assets/ak-studio-film.mp4', 'ak-studio-film.mp4' );
+	$still = ak_brand_import_file( AK_BRAND_CORE_DIR . 'assets/ak-studio-film.webp', 'ak-studio-film.webp', array( 'alt' => 'A frame of the studio’s reel.' ) );
 	if ( ! $film ) {
 		return '';
 	}
