@@ -75,9 +75,9 @@ window.FILMS = [
   text: [ [3, 70, 'low', 'dark', 'h:What happens', 'h:<em>when you write</em>', 'h:<em>to us?</em>'], [76, 130, 'mid', 'ink', 'g:<i>1</i>', 'h:We read', 'h:your brief.', 'b:Every one, ourselves.'], [136, 190, 'mid', 'ink', 'g:<i>2</i>', 'h:You get', 'h:a proposal.', 'b:Scope, team, timeline and fee, in writing.'], [196, 250, 'mid', 'ink', 'g:<i>3</i>', 'h:You approve,', 'h:we start.', 'b:The team and the dates are booked.'] ], cover: 64 },
 
 { id: '12-fix-the-website-first', scenes: [
-	[96, 'type', 'paper'], [72, 'type', 'orange'], [132, 'type', 'ink'], [60, 'type', 'paper'], END('Send us your link') ],
-  text: [ [-7, 94, 'mid', 'paper', 'h:Fix', 'h:the website', 'h:<em>before you buy</em>', 'h:<em>the traffic.</em>'], [102, 166, 'mid', 'orange', 'h:Ads multiply', 'h:whatever', 'h:they land on.'],
-	[174, 298, 'mid', 'ink', 'h:Opens', 'h:<em>in a second.</em>', 'h@32:Says', 'h@32:<em>who you are.</em>', 'h@64:Shows', 'h@64:<em>what to do next.</em>'], [306, 358, 'mid', 'paper', 'h:Site first.', 'h:<em>Then ads.</em>'] ], cover: 60 },
+	[96, 'type', 'ink'], [72, 'type', 'orange'], [132, 'type', 'ink'], [60, 'type', 'orange'], END('Send us your link') ],
+  text: [ [-7, 94, 'mid', 'ink', 'h:Fix', 'h:the website', 'h:<em>before you buy</em>', 'h:<em>the traffic.</em>'], [102, 166, 'mid', 'orange', 'h:Ads multiply', 'h:whatever', 'h:they land on.'],
+	[174, 298, 'mid', 'ink', 'h:Opens', 'h:<em>in a second.</em>', 'h@32:Says', 'h@32:<em>who you are.</em>', 'h@64:Shows', 'h@64:<em>what to do next.</em>'], [306, 358, 'mid', 'orange', 'h:Site first.', 'h:<em>Then ads.</em>'] ], cover: 60 },
 
 { id: '13-what-a-fashion-show-costs', scenes: [
 	F(72, 's7@22.84:36', 's7@26.38:24', 's7@11.98:12'), [156, 'cost', ''], F(60, 's7@37.6:36', 's8@17.0:12', 's7@34.14:12'), END('Talk to us first') ],
@@ -88,7 +88,7 @@ window.FILMS = [
   text: [ [3, 70, 'low', 'dark', 'h:Your company is', 'h:<em>not your</em>', 'h:<em>personal brand.</em>'], [200, 250, 'low', 'dark', 'h:Two accounts,', 'h:<em>two jobs.</em>'] ], cover: 62 },
 
 { id: '15-six-questions-one-studio', scenes: [
-	[36, 'type', 'ink'], [36, 'type', 'paper'], [36, 'type', 'orange'], [36, 'type', 'ink'], [36, 'type', 'paper'], [36, 'type', 'orange'], F(72, 'c8@8.23:12', 's8@24.42:12', 's7@24.35:12', 'c8@5.85:12', 's8@16.42:12', 's7@14.07:12'), END('Ask us') ],
-  text: [ [-7, 34, 'mid', 'ink', 'h:Who', 'h:<em>are we?</em>'], [38, 70, 'mid', 'paper', 'h:What do we', 'h:<em>look like?</em>'], [74, 106, 'mid', 'orange', 'h:Who builds', 'h:<em>the site?</em>'], [110, 142, 'mid', 'ink', 'h:Who shoots', 'h:<em>this?</em>'], [146, 178, 'mid', 'paper', 'h:Who produces', 'h:<em>the show?</em>'], [182, 214, 'mid', 'orange', 'h:Who gets', 'h:<em>us seen?</em>'],
+	[36, 'type', 'ink'], [36, 'type', 'orange'], [36, 'type', 'ink'], [36, 'type', 'orange'], [36, 'type', 'ink'], [36, 'type', 'orange'], F(72, 'c8@8.23:12', 's8@24.42:12', 's7@24.35:12', 'c8@5.85:12', 's8@16.42:12', 's7@14.07:12'), END('Ask us') ],
+  text: [ [-7, 34, 'mid', 'ink', 'h:Who', 'h:<em>are we?</em>'], [38, 70, 'mid', 'orange', 'h:What do we', 'h:<em>look like?</em>'], [74, 106, 'mid', 'ink', 'h:Who builds', 'h:<em>the site?</em>'], [110, 142, 'mid', 'orange', 'h:Who shoots', 'h:<em>this?</em>'], [146, 178, 'mid', 'ink', 'h:Who produces', 'h:<em>the show?</em>'], [182, 214, 'mid', 'orange', 'h:Who gets', 'h:<em>us seen?</em>'],
 	[224, 286, 'low', 'dark', 'h:Six questions.', 'h:<em>One studio.</em>'] ], cover: 249 },
 ];
